@@ -86,9 +86,9 @@ publicRouter.get('/creators/:username', async (req, res) => {
       settings: true,
     },
   })
-  if (!creator || creator.donationPageEnabled === false) throw ApiError.notFound('Halaman creator tidak ditemukan', 'CREATOR_NOT_FOUND')
+  if (!creator || creator.donationPageEnabled === false) throw ApiError.notFound('Creator page not found', 'CREATOR_NOT_FOUND')
   if (creator.user.isSuspended || creator.user.deletedAt) {
-    throw ApiError.notFound('Halaman creator tidak tersedia', 'CREATOR_UNAVAILABLE')
+    throw ApiError.notFound('Creator page is unavailable', 'CREATOR_UNAVAILABLE')
   }
 
   const now = new Date()
@@ -260,7 +260,7 @@ publicRouter.get('/creators/:username', async (req, res) => {
 publicRouter.get('/creators/:username/qr', async (req, res) => {
   const username = String(req.params.username).replace(/^@/, '').toLowerCase()
   const creator = await prisma.creatorProfile.findUnique({ where: { username }, select: { username: true, donationPageEnabled: true } })
-  if (!creator || !creator.donationPageEnabled) throw ApiError.notFound('Creator tidak ditemukan', 'CREATOR_NOT_FOUND')
+  if (!creator || !creator.donationPageEnabled) throw ApiError.notFound('Creator not found', 'CREATOR_NOT_FOUND')
   const url = `${env.APP_URL}/@${creator.username}`
   const format = String(req.query.format ?? 'png').toLowerCase() === 'svg' ? 'svg' : 'png'
   if (format === 'svg') {
@@ -295,7 +295,7 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
     include: { settings: true, user: { select: { id: true, isSuspended: true } } },
   })
   if (!creator || !creator.donationPageEnabled || creator.user.isSuspended) {
-    throw ApiError.notFound('Halaman creator tidak ditemukan', 'CREATOR_NOT_FOUND')
+    throw ApiError.notFound('Creator page not found', 'CREATOR_NOT_FOUND')
   }
   const settings = creator.settings
   if (!settings) throw ApiError.badRequest('Creator belum mengatur halaman donasi', 'SETTINGS_MISSING')

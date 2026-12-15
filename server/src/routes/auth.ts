@@ -115,8 +115,8 @@ authRouter.post('/register', authLimiter, async (req, res) => {
     select: { email: true, creatorProfile: { select: { username: true } } },
   })
   if (existing) {
-    if (existing.email === email) throw ApiError.conflict('Email sudah terdaftar', 'EMAIL_TAKEN')
-    throw ApiError.conflict('Username sudah digunakan', 'USERNAME_TAKEN')
+    if (existing.email === email) throw ApiError.conflict('Email is already registered', 'EMAIL_TAKEN')
+    throw ApiError.conflict('Username is already taken', 'USERNAME_TAKEN')
   }
   const passwordHash = await bcrypt.hash(input.password, 10)
   const user = await prisma.$transaction(async (tx) => {
@@ -145,7 +145,7 @@ authRouter.post('/register', authLimiter, async (req, res) => {
       otpSent: otp.sent,
       cooldownSeconds: otp.cooldownSeconds,
       devOtp: otp.devOtp,
-      message: 'Akun dibuat. Cek email untuk kode verifikasi 6 digit.',
+      message: 'Account created. Check your email for the 6-digit verification code.',
     },
   })
 })
@@ -156,9 +156,9 @@ authRouter.post('/verify-email', otpLimiter, async (req, res) => {
     where: { email: input.email.trim().toLowerCase() },
     select: { id: true, role: true, email: true, emailVerifiedAt: true },
   })
-  if (!user) throw ApiError.badRequest('Kode OTP tidak valid', 'OTP_INVALID')
+  if (!user) throw ApiError.badRequest('Invalid OTP code', 'OTP_INVALID')
   if (user.emailVerifiedAt) {
-    throw ApiError.badRequest('Email sudah terverifikasi. Silakan masuk.', 'ALREADY_VERIFIED')
+    throw ApiError.badRequest('Email is already verified. Please sign in.', 'ALREADY_VERIFIED')
   }
   await verifyOtp(user.id, 'EMAIL_VERIFICATION', input.code)
   await prisma.user.update({
@@ -194,10 +194,10 @@ authRouter.post('/resend-otp', otpLimiter, async (req, res) => {
 authRouter.post('/login', authLimiter, async (req, res) => {
   const input = loginSchema.parse(req.body)
   const user = await prisma.user.findUnique({ where: { email: input.email.trim().toLowerCase() } })
-  if (!user || user.deletedAt) throw ApiError.unauthorized('Email atau password salah', 'INVALID_CREDENTIALS')
+  if (!user || user.deletedAt) throw ApiError.unauthorized('Incorrect email or password', 'INVALID_CREDENTIALS')
   if (user.isSuspended) throw ApiError.forbidden('Akun ditangguhkan. Hubungi admin.', 'ACCOUNT_SUSPENDED')
   const valid = await bcrypt.compare(input.password, user.passwordHash)
-  if (!valid) throw ApiError.unauthorized('Email atau password salah', 'INVALID_CREDENTIALS')
+  if (!valid) throw ApiError.unauthorized('Incorrect email or password', 'INVALID_CREDENTIALS')
   if (!user.emailVerifiedAt) {
     const otp = await requestOtp(user, 'EMAIL_VERIFICATION')
     throw new ApiError(403, 'Verifikasi email terlebih dahulu. Kode baru telah dikirim.', 'EMAIL_NOT_VERIFIED', {
@@ -301,7 +301,7 @@ authRouter.post('/forgot-password', otpLimiter, async (req, res) => {
 authRouter.post('/reset-password', otpLimiter, async (req, res) => {
   const input = resetPasswordSchema.parse(req.body)
   const user = await prisma.user.findUnique({ where: { email: input.email.trim().toLowerCase() } })
-  if (!user) throw ApiError.badRequest('Kode reset tidak valid', 'OTP_INVALID')
+  if (!user) throw ApiError.badRequest('Invalid reset code', 'OTP_INVALID')
   await verifyOtp(user.id, 'PASSWORD_RESET', input.code)
   const passwordHash = await bcrypt.hash(input.password, 10)
   await prisma.$transaction([
@@ -342,7 +342,7 @@ authRouter.patch('/profile', authenticate, async (req, res) => {
   const username = input.username?.trim().toLowerCase()
   if (username && username !== user.creatorProfile?.username) {
     const taken = await prisma.creatorProfile.findUnique({ where: { username } })
-    if (taken) throw ApiError.conflict('Username sudah digunakan', 'USERNAME_TAKEN')
+    if (taken) throw ApiError.conflict('Username is already taken', 'USERNAME_TAKEN')
   }
   await prisma.$transaction(async (tx) => {
     await tx.user.update({
@@ -379,7 +379,7 @@ authRouter.post('/change-password', authenticate, async (req, res) => {
   }
   const user = await prisma.user.findUniqueOrThrow({ where: { id: req.auth!.userId } })
   const valid = await bcrypt.compare(currentPassword, user.passwordHash)
-  if (!valid) throw ApiError.badRequest('Password saat ini salah', 'INVALID_PASSWORD')
+  if (!valid) throw ApiError.badRequest('Current password is incorrect', 'INVALID_PASSWORD')
   await prisma.user.update({
     where: { id: user.id },
     data: { passwordHash: await bcrypt.hash(newPassword, 10) },

@@ -332,6 +332,8 @@ model CreatorSettings {
   donationMessageLimit     Int     @default(200)
   anonymousAllowed         Boolean @default(true)
   mediaMinDonation         Int     @default(25000)
+  musicMinDonation         Int     @default(0)
+  alertMinDonation         Int     @default(0)
   mediaMaxDurationSec      Int     @default(300)
   mediaAutoApprove         Boolean @default(false)
   imageUploadAllowed       Boolean @default(true)

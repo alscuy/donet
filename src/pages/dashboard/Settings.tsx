@@ -52,6 +52,8 @@ type CreatorSettings = {
   mediaMinDonation: number
   mediaMaxDurationSec: number
   mediaAutoApprove: boolean
+  musicMinDonation: number
+  alertMinDonation: number
   imageUploadAllowed: boolean
   videoUploadAllowed: boolean
   mediaLinkAllowed: boolean
@@ -124,12 +126,19 @@ const emptyProfile: ProfileForm = {
 }
 
 function ConnectedAccountsPanel() {
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['connected-accounts'],
     queryFn: () => api.get<{ accounts: Array<{ id: string; provider: string; displayName: string | null; avatarUrl: string | null; isActive: boolean }> }>('/creator/connected-accounts'),
   })
   const queryClient = useQueryClient()
   const [connecting, setConnecting] = useState<string | null>(null)
+  const spotifyConnected = Boolean(data?.accounts?.some((a) => a.provider === 'SPOTIFY' && a.isActive))
+  const nowPlaying = useQuery({
+    queryKey: ['spotify-now-playing'],
+    queryFn: () => api.get<{ isPlaying: boolean; track: { title: string; artist: string; albumArt?: string | null; url?: string | null } | null }>('/creator/spotify/now-playing'),
+    enabled: spotifyConnected,
+    refetchInterval: 15000,
+  })
 
   const connect = async (provider: string) => {
     setConnecting(provider)
@@ -165,7 +174,7 @@ function ConnectedAccountsPanel() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-xs text-muted">Connect your accounts to enable live chat overlays, music requests, and now-playing status.</p>
+        <p className="text-xs text-muted">Connect your accounts for live chat, music requests, and now-playing status.</p>
         {isLoading ? <Skeleton className="h-24 w-full" /> : (
           <div className="grid gap-3 sm:grid-cols-2">
             {providers.map(provider => {
@@ -191,6 +200,22 @@ function ConnectedAccountsPanel() {
             })}
           </div>
         )}
+        {spotifyConnected ? (
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Spotify now playing</p>
+            {nowPlaying.data?.track ? (
+              <div className="mt-2 flex items-center gap-3">
+                {nowPlaying.data.track.albumArt ? <img src={nowPlaying.data.track.albumArt} alt="" className="h-10 w-10 rounded-lg object-cover" /> : null}
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-ink">{nowPlaying.data.track.title}</p>
+                  <p className="truncate text-[10px] text-muted">{nowPlaying.data.track.artist}</p>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-2 text-[11px] text-muted">No track playing.</p>
+            )}
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   )
@@ -239,7 +264,9 @@ export function SettingsPage() {
         videoUploadAllowed: data.settings.videoUploadAllowed ?? true,
         mediaLinkAllowed: data.settings.mediaLinkAllowed ?? true,
         mediaUploadMaxMb: data.settings.mediaUploadMaxMb ?? 25,
-        enabledProviders: Array.isArray(data.settings.enabledProviders) ? data.settings.enabledProviders : ['YOUTUBE'],
+        musicMinDonation: Number((data.settings as any).musicMinDonation ?? 0),
+        alertMinDonation: Number((data.settings as any).alertMinDonation ?? 0),
+        enabledProviders: Array.isArray(data.settings.enabledProviders) ? data.settings.enabledProviders : ['YOUTUBE', 'TIKTOK', 'SPOTIFY'],
       })
     }
   }, [data, currentUser?.name])
@@ -316,6 +343,8 @@ export function SettingsPage() {
         donationMessageLimit: merged.donationMessageLimit,
         anonymousAllowed: merged.anonymousAllowed,
         mediaMinDonation: merged.mediaMinDonation,
+        musicMinDonation: merged.musicMinDonation,
+        alertMinDonation: merged.alertMinDonation,
         mediaMaxDurationSec: merged.mediaMaxDurationSec,
         mediaAutoApprove: merged.mediaAutoApprove,
         imageUploadAllowed: merged.imageUploadAllowed,
@@ -727,6 +756,15 @@ export function SettingsPage() {
                       step={1000}
                       value={settings.mediaMinDonation}
                       onChange={(event) => patchSettings({ mediaMinDonation: Number(event.target.value) })}
+                    />
+                  </Field>
+                  <Field label="Minimum song/music request (IDR)" hint="Applies to Spotify links and audio uploads. 0 = no extra minimum.">
+                    <Input
+                      type="number"
+                      min={0}
+                      step={1000}
+                      value={settings.musicMinDonation}
+                      onChange={(event) => patchSettings({ musicMinDonation: Number(event.target.value) })}
                     />
                   </Field>
                   <Field label="Maximum video length (seconds)" required hint="15–3600 seconds.">

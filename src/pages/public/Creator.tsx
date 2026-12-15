@@ -87,7 +87,9 @@ type UploadState = {
 const IDLE_UPLOAD: UploadState = { status: 'idle', progress: 0, file: null, previewUrl: null, result: null, error: null }
 
 export function CreatorPage() {
-  const { username = '' } = useParams()
+  const { username: rawUsername = '' } = useParams()
+  const isHandle = rawUsername.startsWith('@')
+  const username = rawUsername.replace(/^@/, '')
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const reduce = useReducedMotion()

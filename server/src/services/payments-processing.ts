@@ -349,10 +349,13 @@ async function afterPaymentPaid(result: PaymentProcessResult) {
     data: { reference: donation.reference, donationId: donation.id },
   })
 
+  const creatorSettings = await prisma.creatorSettings.findUnique({ where: { creatorId: donation.creatorId } }) as any
+  const alertMin = (creatorSettings as any)?.alertMinDonation ?? 0
+
   const publicPayload = {
     donationId: donation.id,
     reference: donation.reference,
-    donorName: donation.isAnonymous ? 'Anonim' : donation.donorName,
+    donorName: donation.isAnonymous ? 'Anonymous' : donation.donorName,
     amountIdr: num(donation.amountIdr),
     originalAmount: num(donation.originalAmount),
     originalCurrency: donation.originalCurrency as Currency,
@@ -364,21 +367,23 @@ async function afterPaymentPaid(result: PaymentProcessResult) {
     goal: result.goal,
     createdAt: new Date().toISOString(),
   }
-  emitCreatorEvent(result.creatorId, result.creatorUserId, 'donation:new', publicPayload)
+  if (num(donation.amountIdr) >= alertMin) {
+    emitCreatorEvent(result.creatorId, result.creatorUserId, 'donation:new', publicPayload)
+  }
   if (result.goal) {
     emitCreatorEvent(result.creatorId, result.creatorUserId, 'goal:updated', result.goal)
   }
   if (result.unlocked?.length) {
     emitCreatorEvent(result.creatorId, result.creatorUserId, 'achievement:unlocked', {
       achievements: result.unlocked,
-      donorName: donation.isAnonymous ? 'Anonim' : donation.donorName,
+      donorName: donation.isAnonymous ? 'Anonymous' : donation.donorName,
     })
     for (const achievement of result.unlocked) {
       if (donation.viewerId) {
         await notifyUser({
           userId: donation.viewerId,
           type: 'ACHIEVEMENT',
-          title: `Achievement terbuka: ${achievement.name}`,
+          title: `Achievement unlocked: ${achievement.name}`,
           body: achievement.description,
           data: { achievementId: achievement.id },
         })

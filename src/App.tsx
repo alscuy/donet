@@ -84,7 +84,7 @@ export function App() {
           <Route element={<PublicLayout />}>
             <Route index element={<Page><LandingPage /></Page>} />
             <Route path="explore" element={<Page><ExplorePage /></Page>} />
-            <Route path="@:username" element={<Page><CreatorPage /></Page>} />
+            <Route path=":username" element={<Page><CreatorPage /></Page>} />
             <Route path="pay/:reference" element={<Page><CheckoutPage /></Page>} />
             <Route path="receipt/:reference" element={<Page><CheckoutPage receipt /></Page>} />
             <Route path="passport/:id" element={<Page><PassportPage /></Page>} />

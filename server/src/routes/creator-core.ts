@@ -621,7 +621,7 @@ const settingsSchema = z.object({
   videoUploadAllowed: z.boolean().optional(),
   mediaLinkAllowed: z.boolean().optional(),
   mediaUploadMaxMb: z.coerce.number().int().min(1).max(100).optional(),
-  enabledProviders: z.array(z.enum(['YOUTUBE', 'TIKTOK'])).optional(),
+  enabledProviders: z.array(z.enum(['YOUTUBE', 'TIKTOK', 'SPOTIFY'])).optional(),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   alertDurationSec: z.coerce.number().int().min(2).max(30).optional(),
   notifyEmail: z.boolean().optional(),
@@ -670,7 +670,7 @@ creatorCoreRouter.patch('/settings', async (req, res) => {
     where: { creatorId },
     data: creatorPreferenceData(input),
   })
-  res.json({ data: { settings: { ...settings, platformFeePercent: num(settings.platformFeePercent) }, message: 'Pengaturan disimpan.' } })
+  res.json({ data: { settings: { ...settings, platformFeePercent: num(settings.platformFeePercent) }, message: 'Settings saved.' } })
 })
 
 creatorCoreRouter.patch('/donation-page', async (req, res) => {

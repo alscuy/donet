@@ -20,11 +20,16 @@ import {
   Sparkles,
   Trophy,
   Users,
+  Radio,
 } from 'lucide-react'
 import {
   Alert,
   Badge,
   Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
   ConfirmDialog,
   EmptyState,
   Field,
@@ -495,6 +500,24 @@ export function OverlaysPage() {
           </div>
         ) : null}
       </Modal>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Radio className="h-4 w-4" /> Live chat sources</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-xs text-muted">Connect platforms in Settings &gt; Connections. Connected accounts can be used for live chat and music requests.</p>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            {['SPOTIFY','YOUTUBE','TIKTOK','TWITCH','KICK'].map((p) => (
+              <div key={p} className="rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2">
+                <p className="text-[10px] font-semibold text-ink">{p}</p>
+                <p className="mt-0.5 text-[9px] text-muted">Manage in Settings</p>
+              </div>
+            ))}
+          </div>
+          <a href="/dashboard/settings" className="inline-flex text-[11px] font-semibold text-ink underline underline-offset-4">Open Connections settings</a>
+        </CardContent>
+      </Card>
 
       <ConfirmDialog
         open={Boolean(regenerateTarget)}

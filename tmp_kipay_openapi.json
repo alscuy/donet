@@ -1,0 +1,1621 @@
+﻿{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KiPay Checkout API",
+    "version": "1.3.0",
+    "description": "API checkout publik KiPay untuk membuat QRIS, membaca status, dan menguji alur sandbox. Parameter `apiKey` di URL adalah API Key publik project, bukan credential rahasia. Jangan gunakan endpoint ini sebagai sumber otorisasi fulfillment. Fulfillment hanya boleh berjalan setelah status diverifikasi dari backend dan event webhook bertanda tangan lolos verifikasi. Rate limit dibagi secara konsisten antar-instance melalui PostgreSQL.",
+    "contact": {
+      "name": "QRIS Payment Gateway"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.kipay.biz.id",
+      "description": "Production API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Public Payment API",
+      "description": "Endpoint checkout per project dengan API Key publik."
+    },
+    {
+      "name": "Outgoing Webhook",
+      "description": "Notifikasi status transaksi yang backend KIRIM ke Webhook URL milik project kamu (diatur dari /dashboard/projects) — bukan endpoint yang kamu panggil, tapi payload yang kamu TERIMA di server kamu sendiri."
+    },
+    {
+      "name": "SNAP API",
+      "description": "Versi KiPay dari SNAP BI. Access token B2B + signature HMAC-SHA512. Panduan lengkap & contoh kode: https://kipay.biz.id/docs/snap"
+    }
+  ],
+  "webhooks": {
+    "transaction.paid": {
+      "post": {
+        "tags": [
+          "Outgoing Webhook"
+        ],
+        "summary": "transaction.paid — Transaksi berhasil dibayar",
+        "description": "KiPay mengirim event ini setelah transaksi berubah menjadi `paid`. Verifikasi `X-Webhook-Timestamp`, `X-Webhook-Delivery`, dan `X-Webhook-Signature` sebelum fulfillment. String HMAC adalah `<timestamp>.<delivery_id>.<raw_body>`. Tolak timestamp lama dan simpan delivery ID untuk idempotency. Delivery diproses melalui durable outbox dengan timeout 8 detik dan maksimal 6 percobaan.",
+        "operationId": "webhookTransactionPaid",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "transaction.paid",
+                "sent_at": "2026-08-26T07:10:00.000Z",
+                "transaction": {
+                  "trx_id": "QRIS-20260825-XXXXXX",
+                  "mode": "production",
+                  "requested_amount": 50000,
+                  "unique_code": 215,
+                  "amount": 50215,
+                  "fee_amount": 572,
+                  "net_amount": 49643,
+                  "fee_bearer": "merchant",
+                  "status": "paid",
+                  "provider": "gopay",
+                  "note": "Contoh dokumentasi",
+                  "matched_at": "2026-08-26 07:09:58",
+                  "created_at": "2026-08-26 06:35:08",
+                  "expires_at": "2026-08-26 06:50:08"
+                }
+              }
+            }
+          },
+          "x-headers": [
+            {
+              "name": "X-Webhook-Event",
+              "example": "transaction.paid",
+              "description": "Nama event, selalu sama dengan field event di body."
+            },
+            {
+              "name": "X-Webhook-Delivery",
+              "example": "9c16a104-1f71-4558-a0e0-8cf37a631746",
+              "description": "ID delivery stabil untuk idempotency."
+            },
+            {
+              "name": "X-Webhook-Timestamp",
+              "example": "2026-08-26T07:10:00.000Z",
+              "description": "Timestamp yang ikut ditandatangani."
+            },
+            {
+              "name": "X-Webhook-Signature",
+              "example": "sha256=e6991930a46e59a8671795433f7f2d719cb75bd97bb07870e6ea8d5828ba2afb",
+              "description": "HMAC-SHA256 dari timestamp, delivery ID, dan raw body."
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Server kamu diharapkan balas 2xx untuk mengonfirmasi diterima. Balasan bukan 2xx atau timeout 8 detik akan memicu retry sampai maksimal 6 percobaan."
+          }
+        }
+      }
+    },
+    "transaction.expired": {
+      "post": {
+        "tags": [
+          "Outgoing Webhook"
+        ],
+        "summary": "transaction.expired — Transaksi kedaluwarsa tanpa dibayar",
+        "description": "Sama seperti `transaction.paid`, tapi dikirim saat auto-expire sweep (berjalan tiap 30 detik) menemukan transaksi `pending` yang sudah lewat `expires_at`. Struktur payload identik, `event` menjadi `transaction.expired` dan `transaction.status` menjadi `expired`.",
+        "operationId": "webhookTransactionExpired",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "transaction.expired",
+                "sent_at": "2026-08-26T07:10:00.000Z",
+                "transaction": {
+                  "trx_id": "QRIS-20260825-YYYYYY",
+                  "mode": "production",
+                  "requested_amount": 50000,
+                  "unique_code": 481,
+                  "amount": 50481,
+                  "fee_amount": 573,
+                  "net_amount": 49908,
+                  "fee_bearer": "merchant",
+                  "status": "expired",
+                  "provider": null,
+                  "note": null,
+                  "matched_at": null,
+                  "created_at": "2026-08-26 06:35:08",
+                  "expires_at": "2026-08-26 06:50:08"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Server kamu diharapkan balas 2xx untuk mengonfirmasi diterima."
+          }
+        }
+      }
+    },
+    "transaction.cancelled": {
+      "post": {
+        "tags": ["Outgoing Webhook"],
+        "summary": "Transaksi dibatalkan",
+        "description": "Dikirim setelah pembatalan berhasil. transaction.status bernilai cancelled.",
+        "operationId": "webhookTransactionCancelled",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WebhookPayload" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Webhook diterima" }
+        }
+      }
+    },
+    "webhook.test": {
+      "post": {
+        "tags": [
+          "Outgoing Webhook"
+        ],
+        "summary": "webhook.test — Payload contoh dari tombol Test Webhook",
+        "description": "Dikirim saat kamu klik tombol **Test Webhook** di halaman `/dashboard/projects` — dipakai untuk memverifikasi endpoint kamu sudah benar sebelum ada transaksi sungguhan. `transaction.trx_id` selalu berprefix `TEST-` dan bukan transaksi nyata (tidak ada di database transaksi).",
+        "operationId": "webhookTest",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookPayload"
+              },
+              "example": {
+                "event": "webhook.test",
+                "sent_at": "2026-08-25T23:17:22.951Z",
+                "transaction": {
+                  "trx_id": "TEST-1787699842951",
+                  "mode": "production",
+                  "requested_amount": 10000,
+                  "unique_code": 123,
+                  "amount": 10123,
+                  "fee_amount": 291,
+                  "net_amount": 9832,
+                  "fee_bearer": "merchant",
+                  "status": "paid",
+                  "provider": "shopeepay",
+                  "note": "Ini adalah test webhook, bukan transaksi sungguhan.",
+                  "matched_at": "2026-08-25T23:17:22.951Z",
+                  "created_at": "2026-08-25T23:17:22.951Z",
+                  "expires_at": null
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Server kamu diharapkan balas 2xx. Hasilnya (sukses/gagal) langsung ditampilkan di UI /dashboard/projects."
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/pay/{apiKey}/transactions": {
+      "post": {
+        "tags": [
+          "Public Payment API"
+        ],
+        "summary": "Buat Transaksi",
+        "description": "Membuat transaksi pembayaran baru untuk sebuah project. Backend otomatis menghitung kode unik acak (1-999), biaya admin, dan generate QR dinamis dari QRIS statis merchant. Mode transaksi (sandbox/production) mengikuti mode project saat ini secara otomatis.",
+        "operationId": "createTransaction",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApiKeyPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransactionRequest"
+              },
+              "example": {
+                "amount": 50000,
+                "note": "Contoh dokumentasi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transaksi berhasil dibuat. Simpan cancel_token secara privat jika perlu membatalkan transaksi.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedTransaction"
+                },
+                "example": {
+                  "trx_id": "SBX-20260825-VG57V5",
+                  "mode": "sandbox",
+                  "requested_amount": 50000,
+                  "unique_code": 215,
+                  "amount": 50215,
+                  "fee_amount": 572,
+                  "fee_bearer": "merchant",
+                  "status": "pending",
+                  "cancel_token": "<token-pembatalan>",
+                  "provider": null,
+                  "note": "Contoh dokumentasi",
+                  "qr_payload": "0002010102122661...",
+                  "qr_url": "https://api.kipay.biz.id/api/pay/qpg_pub_4X9xv3qJmGkz47XfL2d8nQ/transactions/SBX-20260825-VG57V5/qr.png",
+                  "matched_at": null,
+                  "created_at": "2026-08-26 06:35:08",
+                  "expires_at": "2026-08-26 06:50:08"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak valid, atau QRIS statis merchant belum diatur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "amount_invalid": {
+                    "value": {
+                      "error": "amount wajib diisi & > 0"
+                    }
+                  },
+                  "qris_not_configured": {
+                    "value": {
+                      "error": "QRIS statis merchant belum diatur oleh Admin. Hubungi Admin untuk konfigurasi awal."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ProjectNotFound"
+          },
+          "409": {
+            "description": "Gagal generate kode unik yang tidak bentrok (sangat jarang terjadi)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Gagal generate kode unik yang tidak bentrok, coba lagi."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pay/{apiKey}/transactions/{trxId}": {
+      "get": {
+        "tags": [
+          "Public Payment API"
+        ],
+        "summary": "Cek Status Transaksi",
+        "description": "Dipakai untuk polling status pembayaran hingga status berubah dari pending menjadi paid, expired, atau cancelled. Respons ini tidak mengembalikan cancel_token.",
+        "operationId": "getTransactionStatus",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApiKeyPath"
+          },
+          {
+            "$ref": "#/components/parameters/TrxIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail transaksi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                },
+                "example": {
+                  "trx_id": "SBX-20260825-VG57V5",
+                  "mode": "sandbox",
+                  "requested_amount": 50000,
+                  "unique_code": 215,
+                  "amount": 50215,
+                  "fee_amount": 572,
+                  "fee_bearer": "merchant",
+                  "status": "paid",
+                  "provider": "shopeepay",
+                  "note": "Contoh dokumentasi",
+                  "qr_payload": "0002010102122661...",
+                  "qr_url": "https://api.kipay.biz.id/api/pay/qpg_pub_4X9xv3qJmGkz47XfL2d8nQ/transactions/SBX-20260825-VG57V5/qr.png",
+                  "matched_at": "2026-08-26 06:35:14",
+                  "created_at": "2026-08-26 06:35:08",
+                  "expires_at": "2026-08-26 06:50:08"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "api_key tidak valid, atau trxId tidak ditemukan / bukan milik project ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "value": {
+                      "error": "Project tidak ditemukan."
+                    }
+                  },
+                  "trx_not_found": {
+                    "value": {
+                      "error": "Transaksi tidak ditemukan."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pay/{apiKey}/transactions/{trxId}/cancel": {
+      "post": {
+        "tags": ["Public Payment API"],
+        "summary": "Batalkan transaksi QRIS",
+        "description": "Batalkan transaksi yang masih pending sebelum expires_at. Integrasi Direct mengirim cancel_token dari respons pembuatan sebagai Bearer token. Siapa pun yang membuka link checkout dengan trx yang tepat juga dapat membatalkan transaksi tanpa login. Pengulangan untuk transaksi yang sudah dibatalkan mengembalikan status cancelled. Pembatalan berlaku di KiPay dan tidak menarik kembali QR yang sudah disimpan.",
+        "operationId": "cancelTransaction",
+        "security": [{ "CheckoutCancelToken": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ApiKeyPath" },
+          { "$ref": "#/components/parameters/TrxIdPath" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaksi dibatalkan",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Transaction" }
+              }
+            }
+          },
+          "401": { "description": "Bearer token tidak ada atau formatnya tidak valid" },
+          "403": { "description": "Asal request browser ditolak" },
+          "404": { "description": "Transaksi tidak ditemukan atau token tidak cocok" },
+          "409": {
+            "description": "Transaksi sudah dibayar atau melewati batas waktu pembatalan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error", "transaction"],
+                  "properties": {
+                    "error": { "type": "string" },
+                    "transaction": { "$ref": "#/components/schemas/Transaction" }
+                  }
+                }
+              }
+            }
+          },
+          "429": { "description": "Terlalu banyak permintaan pembatalan" }
+        }
+      }
+    },
+    "/api/pay/{apiKey}/transactions/{trxId}/qr.png": {
+      "get": {
+        "tags": [
+          "Public Payment API"
+        ],
+        "summary": "Ambil Gambar QR",
+        "description": "Mengembalikan gambar QR (PNG 500x500px) siap tampil, dibuat dari qr_payload transaksi. Bisa dipakai langsung sebagai src pada tag <img>.",
+        "operationId": "getTransactionQrImage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApiKeyPath"
+          },
+          {
+            "$ref": "#/components/parameters/TrxIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gambar QR",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "api_key/trxId tidak valid, atau transaksi belum punya qr_payload",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Not found"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pay/{apiKey}/transactions/{trxId}/simulate": {
+      "post": {
+        "tags": [
+          "Public Payment API"
+        ],
+        "summary": "Simulasi Pembayaran (Sandbox Only)",
+        "description": "Menandai transaksi langsung menjadi `paid` tanpa notifikasi HP asli — HANYA berlaku untuk project mode `sandbox`. Ditolak keras (400) kalau dipanggil untuk project mode production.",
+        "operationId": "simulateSandboxPayment",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApiKeyPath"
+          },
+          {
+            "$ref": "#/components/parameters/TrxIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateRequest"
+              },
+              "example": {
+                "provider": "shopeepay"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transaksi berhasil ditandai paid (simulasi)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                },
+                "example": {
+                  "trx_id": "SBX-20260825-VG57V5",
+                  "mode": "sandbox",
+                  "requested_amount": 50000,
+                  "unique_code": 215,
+                  "amount": 50215,
+                  "fee_amount": 572,
+                  "fee_bearer": "merchant",
+                  "status": "paid",
+                  "provider": "shopeepay",
+                  "note": "Contoh dokumentasi",
+                  "qr_payload": "0002010102122661...",
+                  "qr_url": "https://api.kipay.biz.id/api/pay/qpg_pub_4X9xv3qJmGkz47XfL2d8nQ/transactions/SBX-20260825-VG57V5/qr.png",
+                  "matched_at": "2026-08-26 06:35:14",
+                  "created_at": "2026-08-26 06:35:08",
+                  "expires_at": "2026-08-26 06:50:08"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Project mode production, transaksi bukan pending, atau transaksi tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_sandbox": {
+                    "value": {
+                      "error": "Simulator hanya tersedia di mode sandbox."
+                    }
+                  },
+                  "not_pending": {
+                    "value": {
+                      "error": "Transaksi berstatus \"paid\", tidak bisa disimulasikan."
+                    }
+                  },
+                  "not_found": {
+                    "value": {
+                      "error": "Transaksi tidak ditemukan."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ProjectNotFound"
+          }
+        }
+      }
+    },
+    "/snap/v1.0/access-token/b2b": {
+      "post": {
+        "tags": [
+          "SNAP API"
+        ],
+        "summary": "Access token B2B",
+        "operationId": "snapAccessToken",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SnapTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/SnapClientKey"
+          },
+          {
+            "$ref": "#/components/parameters/SnapB2bSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "grantType"
+                ],
+                "properties": {
+                  "grantType": {
+                    "type": "string",
+                    "enum": [
+                      "client_credentials"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "2007300 Successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "responseCode": {
+                      "type": "string",
+                      "example": "2007300"
+                    },
+                    "responseMessage": {
+                      "type": "string"
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "tokenType": {
+                      "type": "string",
+                      "example": "Bearer"
+                    },
+                    "expiresIn": {
+                      "type": "string",
+                      "example": "900"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/snap/v1.0/qr/qr-mpm-generate": {
+      "post": {
+        "tags": [
+          "SNAP API"
+        ],
+        "summary": "Generate QR (buat transaksi)",
+        "operationId": "snapQrGenerate",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SnapAuthorization"
+          },
+          {
+            "$ref": "#/components/parameters/SnapTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/SnapPartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/SnapExternalId"
+          },
+          {
+            "$ref": "#/components/parameters/SnapSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "partnerReferenceNo",
+                  "amount"
+                ],
+                "properties": {
+                  "partnerReferenceNo": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._-]{1,64}$"
+                  },
+                  "amount": {
+                    "$ref": "#/components/schemas/SnapAmount"
+                  },
+                  "validityPeriod": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "1-120 menit dari sekarang"
+                  },
+                  "additionalInfo": {
+                    "type": "object",
+                    "properties": {
+                      "note": {
+                        "type": "string",
+                        "maxLength": 160
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "partnerReferenceNo": "ORDER-2048",
+                "amount": {
+                  "value": "285000.00",
+                  "currency": "IDR"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "2004700 Successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapGenerateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/snap/v1.0/qr/qr-mpm-query": {
+      "post": {
+        "tags": [
+          "SNAP API"
+        ],
+        "summary": "Query status transaksi",
+        "operationId": "snapQrQuery",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SnapAuthorization"
+          },
+          {
+            "$ref": "#/components/parameters/SnapTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/SnapPartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/SnapExternalId"
+          },
+          {
+            "$ref": "#/components/parameters/SnapSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "originalReferenceNo": {
+                    "type": "string"
+                  },
+                  "originalPartnerReferenceNo": {
+                    "type": "string"
+                  },
+                  "serviceCode": {
+                    "type": "string",
+                    "enum": [
+                      "47"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "originalPartnerReferenceNo": "ORDER-2048",
+                "serviceCode": "47"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "2005100 Successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapQueryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/snap/v1.0/qr/qr-mpm-simulate": {
+      "post": {
+        "tags": [
+          "SNAP API"
+        ],
+        "summary": "Simulasi pembayaran (sandbox)",
+        "description": "Ekstensi KiPay, hanya untuk project sandbox.",
+        "operationId": "snapQrSimulate",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SnapAuthorization"
+          },
+          {
+            "$ref": "#/components/parameters/SnapTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/SnapPartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/SnapExternalId"
+          },
+          {
+            "$ref": "#/components/parameters/SnapSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "originalReferenceNo": {
+                    "type": "string"
+                  },
+                  "originalPartnerReferenceNo": {
+                    "type": "string"
+                  },
+                  "additionalInfo": {
+                    "type": "object",
+                    "properties": {
+                      "provider": {
+                        "type": "string",
+                        "enum": [
+                          "shopeepay",
+                          "gopay",
+                          "dana"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "originalReferenceNo": "SBX-20261123-CRE2EN"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "2004700 Successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapQueryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error SNAP (lihat responseCode)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "CheckoutCancelToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token khusus satu transaksi yang diterima dari respons pembuatan transaksi Direct."
+      }
+    },
+    "parameters": {
+      "ApiKeyPath": {
+        "name": "apiKey",
+        "in": "path",
+        "required": true,
+        "description": "API Key publik milik project. Nilai ini bukan secret.",
+        "schema": {
+          "type": "string",
+          "example": "qpg_pub_4X9xv3qJmGkz47XfL2d8nQ"
+        }
+      },
+      "TrxIdPath": {
+        "name": "trxId",
+        "in": "path",
+        "required": true,
+        "description": "trx_id transaksi, format QRIS-YYYYMMDD-XXXXXX (production) atau SBX-YYYYMMDD-XXXXXX (sandbox)",
+        "schema": {
+          "type": "string",
+          "example": "SBX-20260825-VG57V5"
+        }
+      },
+      "SnapTimestamp": {
+        "name": "X-TIMESTAMP",
+        "in": "header",
+        "required": true,
+        "description": "ISO-8601 dengan zona waktu, maksimal selisih 5 menit dari waktu server.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "2026-11-23T02:00:00Z"
+      },
+      "SnapClientKey": {
+        "name": "X-CLIENT-KEY",
+        "in": "header",
+        "required": true,
+        "description": "Client Key project (kpc_…).",
+        "schema": {
+          "type": "string"
+        },
+        "example": "kpc_0123456789abcdef0123456789abcdef"
+      },
+      "SnapPartnerId": {
+        "name": "X-PARTNER-ID",
+        "in": "header",
+        "required": true,
+        "description": "Client Key project (kpc_…).",
+        "schema": {
+          "type": "string"
+        },
+        "example": "kpc_0123456789abcdef0123456789abcdef"
+      },
+      "SnapExternalId": {
+        "name": "X-EXTERNAL-ID",
+        "in": "header",
+        "required": true,
+        "description": "ID unik per request (maks 36 karakter [A-Za-z0-9-]), unik per project per hari.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "6f1c2e0a-3b4d-4c5e-8f90-1a2b3c4d5e6f"
+      },
+      "SnapB2bSignature": {
+        "name": "X-SIGNATURE",
+        "in": "header",
+        "required": true,
+        "description": "Base64(HMAC-SHA512(clientSecret, clientKey + \"|\" + X-TIMESTAMP)).",
+        "schema": {
+          "type": "string"
+        },
+        "example": "<base64>"
+      },
+      "SnapSignature": {
+        "name": "X-SIGNATURE",
+        "in": "header",
+        "required": true,
+        "description": "Base64(HMAC-SHA512(clientSecret, \"POST:\" + path + \":\" + accessToken + \":\" + lowercase(hex(sha256(minify(body)))) + \":\" + X-TIMESTAMP)).",
+        "schema": {
+          "type": "string"
+        },
+        "example": "<base64>"
+      },
+      "SnapAuthorization": {
+        "name": "Authorization",
+        "in": "header",
+        "required": true,
+        "description": "Bearer {accessToken}",
+        "schema": {
+          "type": "string"
+        },
+        "example": "Bearer Xb3Z…"
+      }
+    },
+    "responses": {
+      "ProjectNotFound": {
+        "description": "api_key tidak valid / project dinonaktifkan",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": "Project tidak ditemukan."
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "CreateTransactionRequest": {
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "description": "Nominal yang diminta sebelum kode unik.",
+            "example": 50000
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 160,
+            "nullable": true,
+            "description": "Catatan singkat seperti nomor pesanan.",
+            "example": "ORDER-2048"
+          }
+        }
+      },
+      "SimulateRequest": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "shopeepay",
+              "gopay"
+            ],
+            "default": "shopeepay",
+            "description": "Provider yang disimulasikan."
+          }
+        }
+      },
+      "CreatedTransaction": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Transaction" },
+          {
+            "type": "object",
+            "required": ["cancel_token"],
+            "properties": {
+              "cancel_token": {
+                "type": "string",
+                "description": "Kredensial pembatalan untuk transaksi ini. Jangan bagikan lewat link pembayaran."
+              }
+            }
+          }
+        ]
+      },
+      "Transaction": {
+        "type": "object",
+        "description": "Object transaksi yang dikembalikan di banyak endpoint.",
+        "properties": {
+          "trx_id": {
+            "type": "string",
+            "description": "ID publik, format QRIS-YYYYMMDD-XXXXXX (production) atau SBX-YYYYMMDD-XXXXXX (sandbox)."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "sandbox",
+              "production"
+            ],
+            "description": "Disalin dari mode project saat transaksi dibuat."
+          },
+          "requested_amount": {
+            "type": "integer",
+            "description": "Nominal yang diminta, SEBELUM kode unik."
+          },
+          "unique_code": {
+            "type": "integer",
+            "description": "Kode unik acak 1-999."
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Gross, di-QR-kan & harus dibayar pembeli PERSIS. Kalau fee_bearer='merchant': requested_amount + unique_code. Kalau fee_bearer='user': requested_amount + unique_code + fee_amount."
+          },
+          "fee_amount": {
+            "type": "integer",
+            "description": "Biaya admin. Rumus tergantung fee_bearer (lihat deskripsi field fee_bearer)."
+          },
+          "fee_bearer": {
+            "type": "string",
+            "enum": [
+              "merchant",
+              "user"
+            ],
+            "description": "Siapa yang menanggung fee admin, diatur per-project di dashboard, disalin ke transaksi saat dibuat."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "expired",
+              "cancelled"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "shopeepay",
+              "api_shopeepay",
+              "gopay",
+              "api_gopay",
+              null
+            ],
+            "description": "api_shopeepay dan api_gopay menandai pembayaran yang dikonfirmasi melalui portal merchant."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "qr_payload": {
+            "type": "string",
+            "nullable": true,
+            "description": "String QRIS mentah untuk dirender. Bernilai null untuk transaksi yang dibatalkan."
+          },
+          "qr_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Link gambar QR. Bernilai null untuk transaksi yang dibatalkan."
+          },
+          "matched_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "Timestamp saat status jadi paid, format YYYY-MM-DD HH:MM:SS dalam WIB (Asia/Jakarta, UTC+7)."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Waktu tanpa offset menggunakan WIB (Asia/Jakarta, UTC+7)."
+          },
+          "expires_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "Waktu tanpa offset menggunakan WIB (Asia/Jakarta, UTC+7)."
+          },
+          "partner_reference_no": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "partnerReferenceNo dari SNAP; null untuk transaksi API Direct"
+          }
+        }
+      },
+      "WebhookTransaction": {
+        "type": "object",
+        "description": "Transaction di dalam payload webhook. Bukan Transaction dari API checkout ditambah field — dienumerasi terpisah karena bentuknya memang beda: net_amount ada di sini (dan di dashboard) tapi tidak pernah ada di response API checkout publik, sedangkan qr_payload/qr_url (yang cuma relevan saat transaksi baru dibuat) tidak pernah dikirim di webhook.",
+        "properties": {
+          "trx_id": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "sandbox",
+              "production"
+            ]
+          },
+          "requested_amount": {
+            "type": "integer"
+          },
+          "unique_code": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "fee_amount": {
+            "type": "integer"
+          },
+          "net_amount": {
+            "type": "integer",
+            "description": "Nominal bersih yang dibukukan untuk merchant setelah perhitungan fee."
+          },
+          "fee_bearer": {
+            "type": "string",
+            "enum": [
+              "merchant",
+              "user"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "expired",
+              "cancelled"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "shopeepay",
+              "api_shopeepay",
+              "gopay",
+              "api_gopay",
+              null
+            ],
+            "description": "api_shopeepay dan api_gopay menandai pembayaran yang dikonfirmasi melalui portal merchant."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "matched_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "Waktu tanpa offset menggunakan WIB (Asia/Jakarta, UTC+7)."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Waktu tanpa offset menggunakan WIB (Asia/Jakarta, UTC+7)."
+          },
+          "expires_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "Waktu tanpa offset menggunakan WIB (Asia/Jakarta, UTC+7)."
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "WebhookPayload": {
+        "type": "object",
+        "description": "Body yang dikirim ke Webhook URL milik project kamu setiap event terjadi.",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "transaction.paid",
+              "transaction.expired",
+              "transaction.cancelled",
+              "webhook.test"
+            ],
+            "description": "Jenis event, sama dengan header X-Webhook-Event."
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Waktu webhook dikirim (ISO 8601, UTC)."
+          },
+          "transaction": {
+            "$ref": "#/components/schemas/WebhookTransaction"
+          }
+        }
+      },
+      "SnapAmount": {
+        "type": "object",
+        "required": [
+          "value",
+          "currency"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^\\d{1,12}\\.00$",
+            "example": "285000.00"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "IDR"
+            ]
+          }
+        }
+      },
+      "SnapError": {
+        "type": "object",
+        "required": [
+          "responseCode",
+          "responseMessage"
+        ],
+        "properties": {
+          "responseCode": {
+            "type": "string",
+            "example": "4004701",
+            "description": "HTTP(3) + service code(2) + kasus(2)"
+          },
+          "responseMessage": {
+            "type": "string",
+            "example": "Invalid Field Format [amount.value]"
+          }
+        }
+      },
+      "SnapGenerateResponse": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "string",
+            "example": "2004700"
+          },
+          "responseMessage": {
+            "type": "string",
+            "example": "Successful"
+          },
+          "referenceNo": {
+            "type": "string",
+            "example": "SBX-20261123-CRE2EN"
+          },
+          "partnerReferenceNo": {
+            "type": "string",
+            "example": "ORDER-2048"
+          },
+          "qrContent": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/SnapAmount"
+          },
+          "additionalInfo": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "sandbox",
+                  "production"
+                ]
+              },
+              "requestedAmount": {
+                "$ref": "#/components/schemas/SnapAmount"
+              },
+              "uniqueCode": {
+                "type": "integer"
+              },
+              "feeAmount": {
+                "$ref": "#/components/schemas/SnapAmount"
+              },
+              "feeBearer": {
+                "type": "string",
+                "enum": [
+                  "merchant",
+                  "user"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "provider": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Hanya pada query/simulate"
+              }
+            }
+          }
+        }
+      },
+      "SnapQueryResponse": {
+        "type": "object",
+        "properties": {
+          "responseCode": {
+            "type": "string",
+            "example": "2005100"
+          },
+          "responseMessage": {
+            "type": "string"
+          },
+          "originalReferenceNo": {
+            "type": "string"
+          },
+          "originalPartnerReferenceNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serviceCode": {
+            "type": "string",
+            "example": "47"
+          },
+          "latestTransactionStatus": {
+            "type": "string",
+            "enum": [
+              "00",
+              "03",
+              "06"
+            ],
+            "description": "00 Success, 03 Pending, 06 Failed (expired or cancelled)"
+          },
+          "transactionStatusDesc": {
+            "type": "string"
+          },
+          "paidTime": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/SnapAmount"
+          },
+          "additionalInfo": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "sandbox",
+                  "production"
+                ]
+              },
+              "requestedAmount": {
+                "$ref": "#/components/schemas/SnapAmount"
+              },
+              "uniqueCode": {
+                "type": "integer"
+              },
+              "feeAmount": {
+                "$ref": "#/components/schemas/SnapAmount"
+              },
+              "feeBearer": {
+                "type": "string",
+                "enum": [
+                  "merchant",
+                  "user"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "provider": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Hanya pada query/simulate"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+

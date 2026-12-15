@@ -1,0 +1,1083 @@
+// DONET — Prisma schema (MySQL 8)
+// Financial data is append-only through wallet_transactions. Balances are cached,
+// but always mutated inside a database transaction together with a ledger row.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum Currency {
+  IDR
+  USD
+  MYR
+  SGD
+  EUR
+  GBP
+  JPY
+}
+
+enum OtpPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum DonationStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  SANDBOX
+  KIPAY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  EXPIRED
+  FAILED
+  REFUNDED
+}
+
+enum SettlementStatus {
+  PENDING
+  SETTLED
+}
+
+enum WalletTxType {
+  DONATION_PENDING
+  DONATION_AVAILABLE
+  PAYOUT_HOLD
+  PAYOUT_RELEASE
+  PAYOUT_COMPLETED
+  ADJUSTMENT
+}
+
+enum WalletTxStatus {
+  PENDING
+  AVAILABLE
+  RESERVED
+  COMPLETED
+  FAILED
+}
+
+enum PayoutMethodType {
+  BANK
+  EWALLET
+}
+
+enum PayoutStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  PROCESSING
+  COMPLETED
+  REJECTED
+  FAILED
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum AchievementCriteria {
+  TOTAL_AMOUNT
+  DONATION_COUNT
+  GOAL_COMPLETED
+  MEDIA_COUNT
+  SINGLE_DONATION
+}
+
+enum MediaProvider {
+  YOUTUBE
+  TIKTOK
+  UPLOAD
+  OTHER
+}
+
+enum MediaKind {
+  LINK
+  IMAGE
+  VIDEO
+}
+
+enum MediaStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PLAYED
+  SKIPPED
+}
+
+enum QueueStatus {
+  QUEUED
+  PLAYING
+  PAUSED
+  PLAYED
+  SKIPPED
+}
+
+enum PlaylistItemStatus {
+  QUEUED
+  PLAYING
+  PLAYED
+  SKIPPED
+}
+
+enum OverlayType {
+  DONATION_ALERT
+  GOAL
+  MEDIA
+  PLAYLIST
+  TOP_SUPPORTER
+  RECENT_DONOR
+  ACHIEVEMENT
+  CHALLENGE
+  LEADERBOARD
+}
+
+enum WebhookStatus {
+  PENDING
+  DELIVERING
+  SUCCESS
+  FAILED
+}
+
+enum NotificationType {
+  DONATION
+  PAYMENT
+  GOAL
+  MILESTONE
+  MEDIA
+  ACHIEVEMENT
+  SUPPORTER
+  PAYOUT
+  SETTLEMENT
+  SECURITY
+  SYSTEM
+  MODERATION
+}
+
+enum ChallengeStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum PollStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+enum ActionType {
+  SOUND
+  ANIMATION
+  ALERT
+  CUSTOM
+}
+
+model User {
+  id                String            @id @default(cuid())
+  email             String            @unique @db.VarChar(191)
+  passwordHash      String            @db.VarChar(255)
+  name              String            @db.VarChar(120)
+  role              Role              @default(USER)
+  avatarUrl         String?           @db.Text
+  emailVerifiedAt   DateTime?
+  isSuspended       Boolean           @default(false)
+  lastLoginAt       DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  deletedAt         DateTime?
+
+  creatorProfile    CreatorProfile?
+  otpVerifications  OtpVerification[]
+  refreshTokens     RefreshToken[]
+  notifications     Notification[]
+  notificationSettings NotificationSettings?
+  activityLogs      ActivityLog[]     @relation("ActorLogs")
+  reportsCreated    Report[]          @relation("Reporter")
+  reportsResolved   Report[]          @relation("ResolvedReports")
+  payoutsReviewed   Payout[]          @relation("ReviewedPayouts")
+  donations         Donation[]
+  supporters        Supporter[]
+  pollVotes         PollVote[]
+
+  @@index([role])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model OtpVerification {
+  id        String     @id @default(cuid())
+  userId    String
+  purpose   OtpPurpose
+  codeHash  String     @db.VarChar(255)
+  expiresAt DateTime
+  attempts  Int        @default(0)
+  maxAttempts Int      @default(5)
+  lastSentAt DateTime  @default(now())
+  consumedAt DateTime?
+  createdAt DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, createdAt])
+  @@index([expiresAt])
+  @@map("otp_verifications")
+}
+
+model RefreshToken {
+  id           String    @id @default(cuid())
+  userId       String
+  tokenHash    String    @unique @db.VarChar(255)
+  familyId     String    @db.VarChar(64)
+  replacedById String?   @db.VarChar(64)
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  userAgent    String?   @db.Text
+  ip           String?   @db.VarChar(64)
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model CreatorProfile {
+  id                 String    @id @default(cuid())
+  userId             String    @unique
+  username           String    @unique @db.VarChar(40)
+  displayName        String    @db.VarChar(120)
+  bio                String?   @db.Text
+  category           String?   @db.VarChar(60)
+  avatarUrl          String?   @db.Text
+  bannerUrl          String?   @db.Text
+  socialLinks        Json?
+  donationPageEnabled Boolean  @default(true)
+  isVerified         Boolean   @default(false)
+  isFeatured         Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  settings          CreatorSettings?
+  donations         Donation[]
+  supporters        Supporter[]
+  wallet            Wallet?
+  payoutAccounts    PayoutAccount[]
+  payouts           Payout[]
+  goals             DonationGoal[]
+  achievements      Achievement[]
+  supporterLevels   SupporterLevel[]
+  mediaRequests     MediaRequest[]
+  mediaQueue        MediaQueue[]
+  playlists         Playlist[]
+  overlayConfigs    OverlayConfig[]
+  overlayTokens     OverlayToken[]
+  webhookEndpoints  WebhookEndpoint[]
+  paymentTransactions PaymentTransaction[]
+  polls             Poll[]
+  challenges        CommunityChallenge[]
+  interactiveActions InteractiveAction[]
+  streamRecaps      StreamRecap[]
+  reports           Report[]
+
+  @@index([isFeatured])
+  @@index([category])
+  @@map("creator_profiles")
+}
+
+model CreatorSettings {
+  id                       String  @id @default(cuid())
+  creatorId                String  @unique
+  currency                 Currency @default(IDR)
+  donationMin              Int     @default(10000)
+  donationMax              Int     @default(50000000)
+  donationMessageLimit     Int     @default(200)
+  anonymousAllowed         Boolean @default(true)
+  mediaMinDonation         Int     @default(25000)
+  mediaMaxDurationSec      Int     @default(300)
+  mediaAutoApprove         Boolean @default(false)
+  imageUploadAllowed       Boolean @default(true)
+  videoUploadAllowed       Boolean @default(true)
+  mediaLinkAllowed         Boolean @default(true)
+  mediaUploadMaxMb         Int     @default(25)
+  enabledProviders         Json?
+  alertSound               String? @db.Text
+  alertDurationSec         Int     @default(8)
+  accentColor              String  @default("#F4F4F2")
+  timezone                 String  @default("Asia/Jakarta")
+  notifyEmail              Boolean @default(true)
+  notifyDonations          Boolean @default(true)
+  notifyPayouts            Boolean @default(true)
+  autoSettleMinutes        Int     @default(2)
+  platformFeePercent       Decimal @default(5.00) @db.Decimal(5, 2)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@map("creator_settings")
+}
+
+model CurrencyRate {
+  id        String   @id @default(cuid())
+  base      Currency
+  quote     Currency
+  rate      Decimal  @db.Decimal(18, 8)
+  source    String   @db.VarChar(100)
+  fetchedAt DateTime @default(now())
+
+  @@unique([base, quote])
+  @@map("currency_rates")
+}
+
+model Supporter {
+  id             String   @id @default(cuid())
+  creatorId      String
+  userId         String?
+  levelId        String?
+  supporterKey   String   @db.VarChar(64)
+  displayName    String   @db.VarChar(120)
+  email          String?  @db.VarChar(191)
+  isAnonymous    Boolean  @default(false)
+  totalAmount    Decimal  @default(0) @db.Decimal(18, 2)
+  donationCount  Int      @default(0)
+  firstSupportedAt DateTime @default(now())
+  lastSupportedAt  DateTime @default(now())
+  showOnLeaderboard Boolean @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  creator    CreatorProfile    @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  user       User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  level      SupporterLevel?   @relation(fields: [levelId], references: [id], onDelete: SetNull)
+  donations  Donation[]
+  achievements UserAchievement[]
+  pollVotes  PollVote[]
+  mediaRequests MediaRequest[]
+
+  @@unique([creatorId, supporterKey])
+  @@index([creatorId, totalAmount])
+  @@index([creatorId, lastSupportedAt])
+  @@map("supporters")
+}
+
+model SupporterLevel {
+  id          String  @id @default(cuid())
+  creatorId   String
+  name        String  @db.VarChar(60)
+  minAmount   Decimal @db.Decimal(18, 2)
+  color       String  @default("#8875FF") @db.VarChar(20)
+  icon        String? @db.VarChar(60)
+  position    Int     @default(0)
+  createdAt   DateTime @default(now())
+
+  creator   CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  supporters Supporter[]
+
+  @@unique([creatorId, name])
+  @@index([creatorId, position])
+  @@map("supporter_levels")
+}
+
+model Donation {
+  id               String         @id @default(cuid())
+  creatorId        String
+  supporterId      String?
+  goalId           String?
+  viewerId         String?
+  reference        String         @unique @db.VarChar(40)
+  donorName        String         @db.VarChar(120)
+  donorEmail       String?        @db.VarChar(191)
+  isAnonymous      Boolean        @default(false)
+  originalAmount   Decimal        @db.Decimal(18, 2)
+  originalCurrency Currency       @default(IDR)
+  exchangeRate     Decimal        @default(1) @db.Decimal(18, 8)
+  amountIdr        Decimal        @db.Decimal(18, 2)
+  status           DonationStatus @default(PENDING)
+  paidAt           DateTime?
+  expiresAt        DateTime
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  creator     CreatorProfile      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  supporter   Supporter?          @relation(fields: [supporterId], references: [id], onDelete: SetNull)
+  user        User?               @relation(fields: [viewerId], references: [id], onDelete: SetNull)
+  goal        DonationGoal?       @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  message     DonationMessage?
+  payment     PaymentTransaction?
+  mediaRequest MediaRequest?
+  walletTransactions WalletTransaction[]
+  pollVote    PollVote?
+
+  @@index([creatorId, status, paidAt])
+  @@index([creatorId, createdAt])
+  @@index([supporterId])
+  @@index([goalId])
+  @@map("donations")
+}
+
+model DonationMessage {
+  id         String   @id @default(cuid())
+  donationId String   @unique
+  content    String   @db.Text
+  charCount  Int
+  isApproved Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  donation Donation @relation(fields: [donationId], references: [id], onDelete: Cascade)
+
+  @@map("donation_messages")
+}
+
+model PaymentMethod {
+  id        String          @id @default(cuid())
+  provider  PaymentProvider
+  type      String          @default("QRIS") @db.VarChar(40)
+  isEnabled Boolean         @default(true)
+  config    Json?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([provider, type])
+  @@map("payment_methods")
+}
+
+model PaymentTransaction {
+  id                  String           @id @default(cuid())
+  donationId          String           @unique
+  creatorId           String
+  provider            PaymentProvider
+  providerRef         String           @unique @db.VarChar(120)
+  providerTransactionId String?        @db.VarChar(191)
+  grossAmount         Decimal          @db.Decimal(18, 2)
+  gatewayFee          Decimal          @default(0) @db.Decimal(18, 2)
+  platformFee         Decimal          @default(0) @db.Decimal(18, 2)
+  netAmount           Decimal          @db.Decimal(18, 2)
+  currency            Currency         @default(IDR)
+  status              PaymentStatus    @default(PENDING)
+  settlementStatus    SettlementStatus @default(PENDING)
+  qrString            String?          @db.Text
+  qrUrl               String?          @db.Text
+  expiresAt           DateTime
+  paidAt              DateTime?
+  settledAt           DateTime?
+  rawResponse         Json?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  donation Donation       @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  creator  CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId, status])
+  @@index([settlementStatus, paidAt])
+  @@map("payment_transactions")
+}
+
+model PaymentWebhook {
+  id          String          @id @default(cuid())
+  provider    PaymentProvider
+  eventId     String          @db.VarChar(191)
+  providerRef String?         @db.VarChar(120)
+  payload     Json
+  signature   String?         @db.Text
+  verified    Boolean         @default(false)
+  processedAt DateTime?
+  error       String?         @db.Text
+  createdAt   DateTime        @default(now())
+
+  @@unique([provider, eventId])
+  @@index([provider, createdAt])
+  @@map("payment_webhooks")
+}
+
+model Wallet {
+  id               String   @id @default(cuid())
+  creatorId        String   @unique
+  currency         Currency @default(IDR)
+  pendingBalance   Decimal  @default(0) @db.Decimal(18, 2)
+  availableBalance Decimal  @default(0) @db.Decimal(18, 2)
+  reservedBalance  Decimal  @default(0) @db.Decimal(18, 2)
+  totalEarned      Decimal  @default(0) @db.Decimal(18, 2)
+  totalWithdrawn   Decimal  @default(0) @db.Decimal(18, 2)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  creator      CreatorProfile      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  transactions WalletTransaction[]
+
+  @@map("wallets")
+}
+
+model WalletTransaction {
+  id          String         @id @default(cuid())
+  walletId    String
+  type        WalletTxType
+  status      WalletTxStatus
+  amount      Decimal        @db.Decimal(18, 2)
+  balanceAfter Decimal       @db.Decimal(18, 2)
+  reference   String         @unique @db.VarChar(80)
+  description String         @db.VarChar(255)
+  donationId  String?
+  payoutId    String?
+  metadata    Json?
+  createdAt   DateTime       @default(now())
+
+  wallet   Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  donation Donation? @relation(fields: [donationId], references: [id], onDelete: SetNull)
+  payout   Payout?   @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  @@index([walletId, createdAt])
+  @@index([donationId])
+  @@map("wallet_transactions")
+}
+
+model PayoutAccount {
+  id            String           @id @default(cuid())
+  creatorId     String
+  type          PayoutMethodType
+  provider      String           @db.VarChar(80)
+  accountNumber String           @db.VarChar(100)
+  accountName   String           @db.VarChar(120)
+  isVerified    Boolean          @default(false)
+  isDefault     Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  payouts Payout[]
+
+  @@index([creatorId])
+  @@map("payout_accounts")
+}
+
+model Payout {
+  id              String           @id @default(cuid())
+  creatorId       String
+  payoutAccountId String
+  amount          Decimal          @db.Decimal(18, 2)
+  fee             Decimal          @default(0) @db.Decimal(18, 2)
+  netAmount       Decimal          @db.Decimal(18, 2)
+  status          PayoutStatus     @default(PENDING)
+  note            String?          @db.Text
+  rejectionReason String?          @db.Text
+  providerRef     String?          @db.VarChar(120)
+  requestedAt     DateTime         @default(now())
+  reviewedAt      DateTime?
+  reviewedById    String?
+  completedAt     DateTime?
+  updatedAt       DateTime         @updatedAt
+
+  creator       CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  payoutAccount PayoutAccount @relation(fields: [payoutAccountId], references: [id])
+  reviewedBy    User?          @relation("ReviewedPayouts", fields: [reviewedById], references: [id], onDelete: SetNull)
+  walletTransactions WalletTransaction[]
+
+  @@index([creatorId, status])
+  @@index([status, requestedAt])
+  @@map("payouts")
+}
+
+model DonationGoal {
+  id            String     @id @default(cuid())
+  creatorId     String
+  title         String     @db.VarChar(160)
+  description   String?    @db.Text
+  imageUrl      String?    @db.Text
+  targetAmount  Decimal    @db.Decimal(18, 2)
+  currentAmount Decimal    @default(0) @db.Decimal(18, 2)
+  startDate     DateTime?
+  endDate       DateTime?
+  status        GoalStatus @default(ACTIVE)
+  isActive      Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  creator    CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  milestones GoalMilestone[]
+  donations  Donation[]
+
+  @@index([creatorId, isActive, status])
+  @@map("donation_goals")
+}
+
+model GoalMilestone {
+  id          String    @id @default(cuid())
+  goalId      String
+  percentage  Int
+  title       String    @db.VarChar(160)
+  description String?   @db.Text
+  isReached   Boolean   @default(false)
+  reachedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  goal DonationGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@unique([goalId, percentage])
+  @@index([goalId])
+  @@map("goal_milestones")
+}
+
+model Achievement {
+  id          String             @id @default(cuid())
+  creatorId   String
+  slug        String             @db.VarChar(80)
+  name        String             @db.VarChar(120)
+  description String             @db.Text
+  icon        String             @default("trophy") @db.VarChar(60)
+  color       String             @default("#8875FF") @db.VarChar(20)
+  criteria    AchievementCriteria @default(TOTAL_AMOUNT)
+  threshold   Decimal            @db.Decimal(18, 2)
+  isActive    Boolean            @default(true)
+  isSystem    Boolean            @default(false)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  creator  CreatorProfile   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  unlocks  UserAchievement[]
+
+  @@unique([creatorId, slug])
+  @@index([creatorId])
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id          String    @id @default(cuid())
+  achievementId String
+  supporterId String
+  progress    Decimal   @default(0) @db.Decimal(18, 2)
+  unlockedAt  DateTime  @default(now())
+  metadata    Json?
+
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  supporter   Supporter   @relation(fields: [supporterId], references: [id], onDelete: Cascade)
+
+  @@unique([achievementId, supporterId])
+  @@index([supporterId])
+  @@map("user_achievements")
+}
+
+model MediaRequest {
+  id            String        @id @default(cuid())
+  creatorId     String
+  supporterId   String?
+  donationId    String?       @unique
+  provider      MediaProvider
+  kind          MediaKind     @default(LINK)
+  url           String        @db.Text
+  publicId      String?       @db.VarChar(255)
+  mimeType      String?       @db.VarChar(100)
+  sizeBytes     Int?
+  videoId       String?       @db.VarChar(191)
+  title         String?       @db.VarChar(255)
+  thumbnailUrl  String?       @db.Text
+  durationSec   Int?
+  message       String?       @db.Text
+  donationAmount Decimal      @default(0) @db.Decimal(18, 2)
+  priority      Int           @default(0)
+  status        MediaStatus   @default(PENDING)
+  rejectionReason String?     @db.Text
+  approvedAt    DateTime?
+  playedAt      DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  creator   CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  supporter Supporter?     @relation(fields: [supporterId], references: [id], onDelete: SetNull)
+  donation  Donation?      @relation(fields: [donationId], references: [id], onDelete: SetNull)
+  queue     MediaQueue?
+  history   MediaHistory[]
+  playlistItems PlaylistItem[]
+
+  @@index([creatorId, status, createdAt])
+  @@map("media_requests")
+}
+
+model MediaQueue {
+  id            String      @id @default(cuid())
+  creatorId     String
+  mediaRequestId String     @unique
+  position      Int         @default(0)
+  status        QueueStatus @default(QUEUED)
+  startedAt     DateTime?
+  endedAt       DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  creator      CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  mediaRequest MediaRequest   @relation(fields: [mediaRequestId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId, status, position])
+  @@map("media_queue")
+}
+
+model MediaHistory {
+  id             String   @id @default(cuid())
+  mediaRequestId String
+  playedAt       DateTime @default(now())
+  durationPlayed Int      @default(0)
+  completed      Boolean  @default(true)
+
+  mediaRequest MediaRequest @relation(fields: [mediaRequestId], references: [id], onDelete: Cascade)
+
+  @@index([mediaRequestId])
+  @@map("media_history")
+}
+
+model Playlist {
+  id        String   @id @default(cuid())
+  creatorId String
+  name      String   @db.VarChar(120)
+  isDefault Boolean  @default(false)
+  shuffle   Boolean  @default(false)
+  autoNext  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  items   PlaylistItem[]
+
+  @@index([creatorId])
+  @@map("playlists")
+}
+
+model PlaylistItem {
+  id            String             @id @default(cuid())
+  playlistId    String
+  mediaRequestId String?
+  position      Int                @default(0)
+  isPriority    Boolean            @default(false)
+  status        PlaylistItemStatus @default(QUEUED)
+  createdAt     DateTime           @default(now())
+
+  playlist     Playlist      @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  mediaRequest MediaRequest? @relation(fields: [mediaRequestId], references: [id], onDelete: SetNull)
+
+  @@index([playlistId, position])
+  @@map("playlist_items")
+}
+
+model OverlayConfig {
+  id          String      @id @default(cuid())
+  creatorId   String
+  type        OverlayType
+  name        String      @db.VarChar(120)
+  theme       Json?
+  font        String      @default("Plus Jakarta Sans") @db.VarChar(120)
+  colors      Json?
+  animation   String      @default("slide-up") @db.VarChar(60)
+  sound       String?     @db.Text
+  durationSec Int         @default(8)
+  width       Int         @default(800)
+  height      Int         @default(300)
+  alignment   String      @default("center") @db.VarChar(20)
+  isEnabled   Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@unique([creatorId, type])
+  @@map("overlay_configs")
+}
+
+model OverlayToken {
+  id        String      @id @default(cuid())
+  creatorId String
+  type      OverlayType
+  token     String      @unique @db.VarChar(80)
+  isActive  Boolean     @default(true)
+  lastUsedAt DateTime?
+  createdAt DateTime    @default(now())
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId, type, isActive])
+  @@map("overlay_tokens")
+}
+
+model WebhookEndpoint {
+  id            String   @id @default(cuid())
+  creatorId     String
+  url           String   @db.Text
+  description   String?  @db.VarChar(255)
+  secret        String   @db.VarChar(128)
+  events        Json
+  isActive      Boolean  @default(true)
+  failureCount  Int      @default(0)
+  lastDeliveryAt DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  creator    CreatorProfile  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  deliveries WebhookEvent[]
+
+  @@index([creatorId])
+  @@map("webhook_endpoints")
+}
+
+model WebhookEvent {
+  id          String        @id @default(cuid())
+  endpointId  String
+  eventType   String        @db.VarChar(80)
+  payload     Json
+  status      WebhookStatus @default(PENDING)
+  attempts    Int           @default(0)
+  nextRetryAt DateTime?
+  deliveredAt DateTime?
+  createdAt   DateTime      @default(now())
+
+  endpoint   WebhookEndpoint  @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@index([endpointId, createdAt])
+  @@index([status, nextRetryAt])
+  @@map("webhook_events")
+}
+
+model WebhookDelivery {
+  id             String   @id @default(cuid())
+  webhookEventId String
+  attempt        Int
+  responseStatus Int?
+  responseBody   String?  @db.Text
+  durationMs     Int?
+  success        Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  webhookEvent WebhookEvent @relation(fields: [webhookEventId], references: [id], onDelete: Cascade)
+
+  @@index([webhookEventId])
+  @@map("webhook_deliveries")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String           @db.VarChar(180)
+  body      String           @db.Text
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model NotificationSettings {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  emailDonations Boolean  @default(true)
+  emailPayouts   Boolean  @default(true)
+  emailGoals     Boolean  @default(true)
+  inAppDonations Boolean  @default(true)
+  inAppPayouts   Boolean  @default(true)
+  inAppMedia     Boolean  @default(true)
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_settings")
+}
+
+model CommunityChallenge {
+  id              String          @id @default(cuid())
+  creatorId       String
+  title           String          @db.VarChar(180)
+  description     String?         @db.Text
+  targetAmount    Decimal         @db.Decimal(18, 2)
+  currentAmount   Decimal         @default(0) @db.Decimal(18, 2)
+  rewardDescription String?       @db.Text
+  startsAt        DateTime
+  endsAt          DateTime
+  status          ChallengeStatus @default(ACTIVE)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId, status])
+  @@map("community_challenges")
+}
+
+model Poll {
+  id          String     @id @default(cuid())
+  creatorId   String
+  question    String     @db.VarChar(255)
+  status      PollStatus @default(DRAFT)
+  minDonation Decimal    @default(0) @db.Decimal(18, 2)
+  allowMultiple Boolean  @default(false)
+  endsAt      DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  options PollOption[]
+  votes   PollVote[]
+
+  @@index([creatorId, status])
+  @@map("polls")
+}
+
+model PollOption {
+  id        String   @id @default(cuid())
+  pollId    String
+  label     String   @db.VarChar(160)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  poll  Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes PollVote[]
+
+  @@index([pollId])
+  @@map("poll_options")
+}
+
+model PollVote {
+  id           String   @id @default(cuid())
+  pollId       String
+  pollOptionId String
+  supporterId  String?
+  userId       String?
+  donationId   String?  @unique
+  voterName    String   @db.VarChar(120)
+  createdAt    DateTime @default(now())
+
+  poll       Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option     PollOption @relation(fields: [pollOptionId], references: [id], onDelete: Cascade)
+  supporter  Supporter? @relation(fields: [supporterId], references: [id], onDelete: SetNull)
+  user       User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  donation   Donation?  @relation(fields: [donationId], references: [id], onDelete: SetNull)
+
+  @@unique([pollId, supporterId])
+  @@index([pollOptionId])
+  @@map("poll_votes")
+}
+
+model InteractiveAction {
+  id             String     @id @default(cuid())
+  creatorId      String
+  name           String     @db.VarChar(120)
+  type           ActionType @default(ALERT)
+  minAmount      Decimal    @db.Decimal(18, 2)
+  config         Json?
+  maxUsesPerStream Int      @default(10)
+  cooldownSec    Int        @default(60)
+  isActive       Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  usages  ActionUsage[]
+
+  @@index([creatorId, isActive])
+  @@map("interactive_actions")
+}
+
+model ActionUsage {
+  id        String   @id @default(cuid())
+  actionId  String
+  donationId String
+  createdAt DateTime @default(now())
+
+  action InteractiveAction @relation(fields: [actionId], references: [id], onDelete: Cascade)
+
+  @@index([actionId, createdAt])
+  @@map("action_usages")
+}
+
+model StreamRecap {
+  id        String   @id @default(cuid())
+  creatorId String
+  title     String   @db.VarChar(180)
+  startedAt DateTime
+  endedAt   DateTime
+  stats     Json
+  createdAt DateTime @default(now())
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId, endedAt])
+  @@map("stream_recaps")
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorRole  Role?
+  action     String   @db.VarChar(80)
+  entityType String   @db.VarChar(60)
+  entityId   String?  @db.VarChar(80)
+  metadata   Json?
+  ip         String?  @db.VarChar(64)
+  userAgent  String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("ActorLogs", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+  @@map("activity_logs")
+}
+
+model SystemSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique @db.VarChar(100)
+  value       Json
+  description String?  @db.VarChar(255)
+  updatedAt   DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+model Report {
+  id           String       @id @default(cuid())
+  creatorId    String?
+  reporterId   String?
+  targetType   String       @db.VarChar(60)
+  targetId     String       @db.VarChar(80)
+  reason       String       @db.VarChar(180)
+  details      String?      @db.Text
+  status       ReportStatus @default(OPEN)
+  resolvedById String?
+  resolution   String?      @db.Text
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  creator  CreatorProfile? @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  reporter User?           @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  resolvedBy User?         @relation("ResolvedReports", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("reports")
+}

@@ -1,0 +1,139 @@
+import express, { type NextFunction, type Request, type Response } from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import compression from 'compression'
+import cookieParser from 'cookie-parser'
+import morgan from 'morgan'
+import rateLimit from 'express-rate-limit'
+import { ZodError } from 'zod'
+import { Prisma } from '@prisma/client'
+import path from 'node:path'
+import fs from 'node:fs'
+import { env } from './config'
+import { prisma } from './db'
+import { ApiError } from './lib/errors'
+import { authRouter } from './routes/auth'
+import { publicRouter } from './routes/public'
+import { webhookRouter } from './routes/webhooks'
+import { creatorCoreRouter } from './routes/creator-core'
+import { bootstrapRouter } from './routes/bootstrap'
+import { creatorContentRouter } from './routes/creator-content'
+import { adminRouter } from './routes/admin'
+import { overlayRouter } from './routes/overlay'
+import { uploadsRouter } from './routes/uploads'
+
+export function createApp() {
+  const app = express()
+  app.set('trust proxy', 1)
+  app.disable('x-powered-by')
+
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: false,
+    }),
+  )
+  app.use(
+    cors({
+      origin: [env.APP_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+      credentials: true,
+      exposedHeaders: ['Content-Disposition'],
+    }),
+  )
+  // Webhook KiPay dibaca sebagai body mentah agar signature HMAC dapat diverifikasi
+  // sebelum express.json menguraikan body menjadi objek.
+  app.use('/api/webhooks/kipay', express.raw({ type: '*/*', limit: '2mb' }))
+  app.use(compression())
+  app.use(express.json({ limit: '2mb' }))
+  app.use(express.urlencoded({ extended: true, limit: '2mb' }))
+  app.use(cookieParser())
+  if (!env.isProduction) app.use(morgan('dev'))
+
+  app.use(
+    '/api',
+    rateLimit({
+      windowMs: 60 * 1000,
+      limit: 300,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      skip: (req) => req.path.startsWith('/overlay'),
+    }),
+  )
+
+  app.get('/api/health', async (_req, res) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`
+      res.json({
+        data: {
+          status: 'ok',
+          service: 'donet-api',
+          database: 'connected',
+          paymentProvider: env.PAYMENT_PROVIDER,
+          sandbox: env.sandboxEnabled,
+          timestamp: new Date().toISOString(),
+        },
+      })
+    } catch {
+      res.status(503).json({ data: { status: 'degraded', database: 'unavailable' } })
+    }
+  })
+
+  app.use('/api/auth', authRouter)
+  app.use('/api/setup', bootstrapRouter)
+  app.use('/api', publicRouter)
+  app.use('/api/webhooks', webhookRouter)
+  app.use('/api/creator', creatorCoreRouter)
+  app.use('/api/creator', creatorContentRouter)
+  app.use('/api/uploads', uploadsRouter)
+  app.use('/uploads', express.static(path.resolve(process.cwd(), 'server', 'uploads'), { maxAge: '1d', fallthrough: true }))
+  app.use('/api/admin', adminRouter)
+  app.use('/api/overlay', overlayRouter)
+
+  app.use('/api', (_req, _res, next) => next(ApiError.notFound('Endpoint API tidak ditemukan', 'ROUTE_NOT_FOUND')))
+
+  const distPath = path.resolve(process.cwd(), 'dist')
+  if (env.isProduction && fs.existsSync(distPath)) {
+    app.use(express.static(distPath, { index: false, maxAge: '1h' }))
+    app.get(/^(?!\/api|\/socket\.io).*/, (_req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'))
+    })
+  }
+
+  app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (error instanceof ZodError) {
+      res.status(422).json({
+        error: {
+          message: error.issues[0]?.message ?? 'Data tidak valid',
+          code: 'VALIDATION_ERROR',
+          fields: error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+        },
+      })
+      return
+    }
+    if (error instanceof ApiError) {
+      res.status(error.status).json({
+        error: { message: error.message, code: error.code, details: error.details },
+      })
+      return
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002') {
+        res.status(409).json({ error: { message: 'Data sudah ada (duplikat).', code: 'DUPLICATE', details: error.meta } })
+        return
+      }
+      if (error.code === 'P2025') {
+        res.status(404).json({ error: { message: 'Data tidak ditemukan.', code: 'NOT_FOUND' } })
+        return
+      }
+    }
+    console.error('Unhandled error:', error)
+    res.status(500).json({
+      error: {
+        message: env.isProduction ? 'Terjadi kesalahan pada server.' : error instanceof Error ? error.message : 'Internal server error',
+        code: 'INTERNAL_ERROR',
+      },
+    })
+  })
+
+  return app
+}

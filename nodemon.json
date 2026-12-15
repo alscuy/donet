@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/nodemon.json",
+  "watch": ["server/src", "shared", "prisma/schema.prisma"],
+  "ext": "ts,json,prisma",
+  "ignore": ["src/**", "dist/**", "tests/**", "server/uploads/**"],
+  "delay": 250,
+  "signal": "SIGTERM",
+  "exec": "tsx server/src/index.ts"
+}

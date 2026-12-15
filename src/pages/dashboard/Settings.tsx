@@ -35,11 +35,13 @@ import {
   Skeleton,
   Switch,
   Textarea,
+  buttonClasses,
 } from '@/components/ui'
 import { api, errorMessage } from '@/lib/api'
 import type { AuthUser, CurrencyCode } from '@/lib/types'
 import { useAuthStore } from '@/stores/auth'
 import { CURRENCIES, cn } from '@/lib/utils'
+import { uploadProfileImage } from '@/lib/upload'
 
 type CreatorSettings = {
   currency: CurrencyCode
@@ -130,6 +132,8 @@ export function SettingsPage() {
   const [settings, setSettings] = useState<CreatorSettings | null>(null)
   const [savingProfile, setSavingProfile] = useState(false)
   const [savingSettings, setSavingSettings] = useState(false)
+  const [avatarUploading, setAvatarUploading] = useState(false)
+  const [bannerUploading, setBannerUploading] = useState(false)
   const [profileError, setProfileError] = useState<string | null>(null)
   const [settingsError, setSettingsError] = useState<string | null>(null)
 
@@ -363,11 +367,71 @@ export function SettingsPage() {
                 />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Avatar URL">
-                  <Input value={profile.avatarUrl} onChange={(event) => setProfile({ ...profile, avatarUrl: event.target.value })} placeholder="https://…" />
+                <Field label="Avatar" hint="Use an image URL or upload from your device.">
+                  <div className="space-y-2">
+                    <Input value={profile.avatarUrl} onChange={(event) => setProfile({ ...profile, avatarUrl: event.target.value })} placeholder="https://..." />
+                    <div className="flex items-center gap-2">
+                      <label className={cn(buttonClasses('outline','sm'), 'cursor-pointer')}>
+                        <UploadCloud className="h-3.5 w-3.5" />
+                        {avatarUploading ? 'Uploading...' : 'Upload image'}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="hidden"
+                          disabled={avatarUploading}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0]
+                            e.target.value = ''
+                            if (!file) return
+                            setAvatarUploading(true)
+                            try {
+                              const uploaded = await uploadProfileImage(file)
+                              setProfile((p) => ({ ...p, avatarUrl: uploaded.url }))
+                              toast.success('Avatar uploaded.')
+                            } catch (err) {
+                              toast.error(errorMessage(err))
+                            } finally {
+                              setAvatarUploading(false)
+                            }
+                          }}
+                        />
+                      </label>
+                      {profile.avatarUrl ? <img src={profile.avatarUrl} alt="Avatar preview" className="h-9 w-9 rounded-xl border border-white/[0.08] object-cover" /> : null}
+                    </div>
+                  </div>
                 </Field>
-                <Field label="Banner URL">
-                  <Input value={profile.bannerUrl} onChange={(event) => setProfile({ ...profile, bannerUrl: event.target.value })} placeholder="https://…" />
+                <Field label="Banner" hint="Use an image URL or upload from your device.">
+                  <div className="space-y-2">
+                    <Input value={profile.bannerUrl} onChange={(event) => setProfile({ ...profile, bannerUrl: event.target.value })} placeholder="https://..." />
+                    <div className="flex items-center gap-2">
+                      <label className={cn(buttonClasses('outline','sm'), 'cursor-pointer')}>
+                        <UploadCloud className="h-3.5 w-3.5" />
+                        {bannerUploading ? 'Uploading...' : 'Upload image'}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="hidden"
+                          disabled={bannerUploading}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0]
+                            e.target.value = ''
+                            if (!file) return
+                            setBannerUploading(true)
+                            try {
+                              const uploaded = await uploadProfileImage(file)
+                              setProfile((p) => ({ ...p, bannerUrl: uploaded.url }))
+                              toast.success('Banner uploaded.')
+                            } catch (err) {
+                              toast.error(errorMessage(err))
+                            } finally {
+                              setBannerUploading(false)
+                            }
+                          }}
+                        />
+                      </label>
+                      {profile.bannerUrl ? <img src={profile.bannerUrl} alt="Banner preview" className="h-9 w-16 rounded-xl border border-white/[0.08] object-cover" /> : null}
+                    </div>
+                  </div>
                 </Field>
               </div>
               <div>

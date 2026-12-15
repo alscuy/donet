@@ -126,7 +126,7 @@ export function PlaylistPage() {
     <div>
       <PageHeader
         eyebrow="Live studio"
-        title="Smart playlist"
+        title="Playlist"
         description="The fallback playlist plays when the supporter media queue is empty. Enable shuffle or auto-next for a seamless live experience."
         actions={
           <Button variant="outline" size="sm" onClick={() => void refetch()}>

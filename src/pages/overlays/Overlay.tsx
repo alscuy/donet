@@ -64,6 +64,20 @@ function mediaFrame(item: QueueItem) {
       />
     )
   }
+  if ((media.provider as string) === 'SPOTIFY') {
+    const embed = media.embedUrl || (media.url ? media.url.replace('open.spotify.com/', 'open.spotify.com/embed/') : '')
+    if (embed) {
+      return (
+        <iframe
+          src={embed}
+          title={media.title ?? 'Spotify'}
+          className="h-full w-full"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+        />
+      )
+    }
+  }
   if (media.kind === 'IMAGE') {
     return <img src={media.url} alt={media.title ?? 'Shared image'} className="h-full w-full object-contain" />
   }

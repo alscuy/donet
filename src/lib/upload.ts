@@ -14,11 +14,51 @@ export type UploadedMedia = {
 
 export const IMAGE_UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const VIDEO_UPLOAD_TYPES = ['video/mp4', 'video/webm']
+export const AUDIO_UPLOAD_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/mp4', 'audio/m4a', 'audio/aac']
 
-export function kindForMime(mime: string): 'IMAGE' | 'VIDEO' | null {
+export function formatBytes(bytes: number) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
+  const units = ['B', 'KB', 'MB', 'GB']
+  let value = bytes
+  let i = 0
+  while (value >= 1024 && i < units.length - 1) { value /= 1024; i++ }
+  return `${value >= 10 || i === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[i]}`
+}
+
+export function kindForMime(mime: string): 'IMAGE' | 'VIDEO' | 'AUDIO' | null {
   if (IMAGE_UPLOAD_TYPES.includes(mime)) return 'IMAGE'
   if (VIDEO_UPLOAD_TYPES.includes(mime)) return 'VIDEO'
+  if (AUDIO_UPLOAD_TYPES.includes(mime)) return 'AUDIO'
   return null
+}
+
+function sendUpload(url: string, form: FormData, onProgress: (percent: number) => void): Promise<UploadedMedia> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', url)
+    xhr.withCredentials = true
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
+    }
+    xhr.onerror = () => reject(new Error('Upload failed. Check your connection and try again.'))
+    xhr.onload = () => {
+      try {
+        const payload = JSON.parse(xhr.responseText || '{}') as {
+          data?: { upload?: UploadedMedia }
+          error?: { message?: string }
+        }
+        if (xhr.status >= 200 && xhr.status < 300 && payload.data?.upload) {
+          onProgress(100)
+          resolve(payload.data.upload)
+          return
+        }
+        reject(new Error(payload.error?.message ?? 'Upload failed.'))
+      } catch {
+        reject(new Error('Upload failed.'))
+      }
+    }
+    xhr.send(form)
+  })
 }
 
 /**
@@ -30,37 +70,17 @@ export function uploadMediaFile(
   username: string,
   onProgress: (percent: number) => void,
 ): Promise<UploadedMedia> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', '/api/uploads/media')
-    xhr.withCredentials = true
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
-    }
-    xhr.onerror = () => reject(new Error('Could not reach the server. Check your connection and try again.'))
-    xhr.onload = () => {
-      let payload: { data?: UploadedMedia; error?: { message?: string } } | null = null
-      try {
-        payload = JSON.parse(xhr.responseText)
-      } catch {
-        payload = null
-      }
-      if (xhr.status >= 200 && xhr.status < 300 && payload?.data) {
-        onProgress(100)
-        resolve(payload.data)
-      } else {
-        reject(new Error(payload?.error?.message ?? 'Upload failed. Please try another file.'))
-      }
-    }
-    const form = new FormData()
-    form.append('username', username)
-    form.append('file', file)
-    xhr.send(form)
-  })
+  const form = new FormData()
+  form.append('file', file)
+  form.append('username', username)
+  return sendUpload('/api/uploads/media', form, onProgress)
 }
 
-export function formatBytes(bytes: number) {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB'
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+export function uploadProfileImage(
+  file: File,
+  onProgress: (percent: number) => void = () => {},
+): Promise<UploadedMedia> {
+  const form = new FormData()
+  form.append('file', file)
+  return sendUpload('/api/uploads/profile', form, onProgress)
 }

@@ -122,6 +122,7 @@ export type PublicCreatorData = {
       mediaMinDonation: number
       mediaMaxDurationSec: number
       mediaAutoApprove: boolean
+      mediaUploadAllowed: boolean
       imageUploadAllowed: boolean
       videoUploadAllowed: boolean
       mediaLinkAllowed: boolean

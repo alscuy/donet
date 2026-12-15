@@ -60,7 +60,7 @@ const creatorNav: NavGroup[] = [
     title: 'Live studio',
     items: [
       { to: '/dashboard/media', label: 'Media share', icon: Clapperboard },
-      { to: '/dashboard/playlist', label: 'Smart playlist', icon: ListMusic },
+      { to: '/dashboard/playlist', label: 'Playlist', icon: ListMusic },
       { to: '/dashboard/overlays', label: 'Overlay studio', icon: Layers },
       { to: '/dashboard/webhooks', label: 'Webhooks', icon: Webhook },
     ],

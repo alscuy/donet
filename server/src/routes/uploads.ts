@@ -4,8 +4,10 @@ import rateLimit from 'express-rate-limit'
 import { prisma } from '../db'
 import { ApiError } from '../lib/errors'
 import { mimeToKind, storeUploadedMedia, uploadsEnabled } from '../services/uploads'
+import { authenticate } from '../middleware/auth'
 
 export const uploadsRouter = Router()
+
 
 const MAX_UPLOAD_MB_HARD_CAP = 50
 
@@ -20,6 +22,62 @@ const uploadLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: { message: 'Too many uploads. Please wait a moment and try again.', code: 'RATE_LIMITED' } },
+})
+
+
+
+const profileUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+})
+
+uploadsRouter.post('/profile', uploadLimiter, authenticate, (req, res, next) => {
+  profileUpload.single('file')(req, res, (error: unknown) => {
+    if (error) {
+      if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
+        next(ApiError.badRequest('Image is too large. Maximum size is 5 MB.', 'FILE_TOO_LARGE'))
+        return
+      }
+      next(ApiError.badRequest('Upload could not be processed.', 'UPLOAD_INVALID'))
+      return
+    }
+    next()
+  })
+}, async (req, res) => {
+  const file = req.file
+  if (!file) throw ApiError.badRequest('Select an image to upload.', 'FILE_REQUIRED')
+  const kind = mimeToKind(file.mimetype)
+  if (kind !== 'IMAGE') throw ApiError.badRequest('Only JPG, PNG, or WEBP images are allowed.', 'UNSUPPORTED_IMAGE_TYPE')
+
+  const creator = await prisma.creatorProfile.findUnique({
+    where: { userId: req.auth!.userId },
+    select: { id: true, username: true },
+  })
+  if (!creator) throw ApiError.notFound('Creator not found', 'CREATOR_NOT_FOUND')
+
+  const stored = await storeUploadedMedia({
+    buffer: file.buffer,
+    mime: file.mimetype,
+    originalName: file.originalname,
+  })
+
+  res.status(201).json({
+    data: {
+      upload: {
+        provider: stored.provider,
+        kind: stored.kind,
+        url: stored.url,
+        thumbnailUrl: stored.thumbnailUrl,
+        publicId: stored.publicId,
+        mimeType: stored.mimeType,
+        sizeBytes: stored.sizeBytes,
+        fileName: stored.fileName,
+        width: stored.width,
+        height: stored.height,
+        durationSec: stored.durationSec,
+      },
+    },
+  })
 })
 
 uploadsRouter.post('/media', uploadLimiter, (req, res, next) => {

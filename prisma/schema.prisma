@@ -106,6 +106,7 @@ enum AchievementCriteria {
 enum MediaProvider {
   YOUTUBE
   TIKTOK
+  SPOTIFY
   UPLOAD
   OTHER
 }
@@ -652,7 +653,8 @@ model Achievement {
   name        String             @db.VarChar(120)
   description String             @db.Text
   icon        String             @default("trophy") @db.VarChar(60)
-  color       String             @default("#8875FF") @db.VarChar(20)
+  imageUrl    String?            @db.Text
+  color       String             @default("#F4F4F2") @db.VarChar(20)
   criteria    AchievementCriteria @default(TOTAL_AMOUNT)
   threshold   Decimal            @db.Decimal(18, 2)
   isActive    Boolean            @default(true)

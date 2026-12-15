@@ -75,32 +75,48 @@ export function QueryState({
 }) {
   if (loading) {
     return (
-      <div className="space-y-2 p-4">
-        {Array.from({ length: rows }).map((_, index) => (
-          <Skeleton key={index} className="h-12 w-full" />
+      <>
+        {Array.from({ length: rows }).map((_, rowIndex) => (
+          <tr key={rowIndex}>
+            {Array.from({ length: columns }).map((__, columnIndex) => (
+              <td key={columnIndex} className="border-b border-white/[0.045] px-4 py-3.5">
+                <Skeleton className={cn('h-3.5', columnIndex === 0 ? 'w-32' : 'w-20')} />
+              </td>
+            ))}
+          </tr>
         ))}
-      </div>
+      </>
     )
   }
   if (error) {
     return (
-      <EmptyState
-        icon={<AlertTriangle className="h-5 w-5 text-coral" />}
-        title="Failed to load data"
-        description={error instanceof Error ? error.message : 'Check your connection to the DONET server and try again.'}
-        action={
-          onRetry ? (
-            <Button variant="outline" size="sm" onClick={onRetry}>
-              <RefreshCw className="h-3.5 w-3.5" />
-              Try again
-            </Button>
-          ) : undefined
-        }
-      />
+      <tr>
+        <td colSpan={columns} className="p-0">
+          <EmptyState
+            icon={<AlertTriangle className="h-5 w-5 text-coral" />}
+            title="Failed to load data"
+            description={error instanceof Error ? error.message : 'Check your connection to the DONET server and try again.'}
+            action={
+              onRetry ? (
+                <Button variant="outline" size="sm" onClick={onRetry}>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Try again
+                </Button>
+              ) : undefined
+            }
+          />
+        </td>
+      </tr>
     )
   }
   if (empty) {
-    return <EmptyState icon={<Inbox className="h-5 w-5" />} title={emptyTitle} description={emptyDescription} />
+    return (
+      <tr>
+        <td colSpan={columns} className="p-0">
+          <EmptyState icon={<Inbox className="h-5 w-5" />} title={emptyTitle} description={emptyDescription} />
+        </td>
+      </tr>
+    )
   }
   return <>{children}</>
 }

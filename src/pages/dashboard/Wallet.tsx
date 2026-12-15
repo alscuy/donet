@@ -162,7 +162,7 @@ export function WalletPage() {
 
   const submitPayout = async () => {
     setPayoutError(null)
-    const amount = Number(payoutForm.amount)
+    const amount = Number(String(payoutForm.amount).replace(/\s/g, '').replace(',', '.'))
     if (!payoutForm.payoutAccountId) return setPayoutError('Select a verified destination account.')
     if (!Number.isFinite(amount) || amount < minimum) return setPayoutError(`Minimum payout is ${formatIdr(minimum)}.`)
     if (amount > (wallet?.availableBalance ?? 0)) return setPayoutError('Amount exceeds the available balance.')
@@ -437,7 +437,13 @@ export function WalletPage() {
             </Field>
           </div>
           <Field label="Account number" required>
-            <Input value={accountForm.accountNumber} onChange={(event) => setAccountForm({ ...accountForm, accountNumber: event.target.value })} placeholder="1234567890" maxLength={100} />
+            <Input
+              inputMode="numeric"
+              value={accountForm.accountNumber}
+              onChange={(event) => setAccountForm({ ...accountForm, accountNumber: event.target.value.replace(/\D/g, '') })}
+              placeholder="1234567890"
+              maxLength={30}
+            />
           </Field>
           <Field label="Account holder name" required hint="Must match the name on the bank account or e-wallet.">
             <Input value={accountForm.accountName} onChange={(event) => setAccountForm({ ...accountForm, accountName: event.target.value })} placeholder="Full name" maxLength={120} />
@@ -474,7 +480,13 @@ export function WalletPage() {
             </Select>
           </Field>
           <Field label="Amount (IDR)" required hint={`Minimum ${formatIdr(minimum)}.`}>
-            <Input type="number" min={minimum} step={10000} value={payoutForm.amount} onChange={(event) => setPayoutForm({ ...payoutForm, amount: event.target.value })} />
+            <Input
+              type="text"
+              inputMode="decimal"
+              value={payoutForm.amount}
+              onChange={(event) => setPayoutForm({ ...payoutForm, amount: event.target.value.replace(/[^\d.,]/g, '') })}
+              placeholder="50000"
+            />
           </Field>
           <Field label="Note for admin">
             <Textarea value={payoutForm.note} onChange={(event) => setPayoutForm({ ...payoutForm, note: event.target.value })} maxLength={300} placeholder="Optional" className="min-h-[64px]" />

@@ -72,7 +72,7 @@ const features = [
   },
   {
     number: '05',
-    title: 'Smart media queue',
+    title: 'Media queue',
     body: 'Approved media enters an ordered queue with now-playing controls. Prioritise higher donations, pause, skip, replay, or move items before they go live.',
     icon: ListMusic,
     tag: 'Moderation',

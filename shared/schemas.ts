@@ -121,6 +121,7 @@ export const achievementSchema = z.object({
   name: z.string().min(2).max(120),
   description: z.string().min(2).max(500),
   icon: z.string().max(60).default('trophy'),
+  imageUrl: z.string().url().max(2000).optional().or(z.literal('')),
   color: z.string().max(20).default('#F4F4F2'),
   criteria: z.enum(['TOTAL_AMOUNT', 'DONATION_COUNT', 'GOAL_COMPLETED', 'MEDIA_COUNT', 'SINGLE_DONATION']),
   threshold: z.coerce.number().min(1),
@@ -139,14 +140,14 @@ export const webhookEndpointSchema = z.object({
 
 export const payoutRequestSchema = z.object({
   payoutAccountId: z.string().min(1),
-  amount: z.coerce.number().min(50000, 'Minimum payout is Rp50,000'),
+  amount: z.coerce.number().int('Amount must be a whole number.').min(50000, 'Minimum payout is Rp50,000'),
   note: z.string().max(300).optional().or(z.literal('')),
 })
 
 export const payoutAccountSchema = z.object({
   type: z.enum(['BANK', 'EWALLET']),
   provider: z.string().min(2).max(80),
-  accountNumber: z.string().min(3).max(100),
+  accountNumber: z.string().min(3).max(30).regex(/^d+$/, 'Account number must contain digits only.'),
   accountName: z.string().min(2).max(120),
 })
 

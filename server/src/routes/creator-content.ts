@@ -228,14 +228,14 @@ creatorContentRouter.post('/achievements', async (req, res) => {
       isSystem: false,
     },
   })
-  res.status(201).json({ data: { achievement: { id: achievement.id, name: achievement.name }, message: 'Achievement dibuat.' } })
+  res.status(201).json({ data: { achievement: { id: achievement.id, name: achievement.name }, message: 'Achievement created.' } })
 })
 
 creatorContentRouter.patch('/achievements/:id', async (req, res) => {
   const creatorId = req.auth!.creatorProfileId!
   const input = achievementSchema.partial().extend({ isActive: z.boolean().optional() }).parse(req.body)
   const achievement = await prisma.achievement.findFirst({ where: { id: req.params.id, creatorId } })
-  if (!achievement) throw ApiError.notFound('Achievement tidak ditemukan')
+  if (!achievement) throw ApiError.notFound('Achievement not found')
   await prisma.achievement.update({
     where: { id: achievement.id },
     data: {
@@ -248,7 +248,7 @@ creatorContentRouter.patch('/achievements/:id', async (req, res) => {
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
     },
   })
-  res.json({ data: { message: 'Achievement diperbarui.' } })
+  res.json({ data: { message: 'Achievement updated.' } })
 })
 
 creatorContentRouter.delete('/achievements/:id', async (req, res) => {
@@ -724,7 +724,7 @@ creatorContentRouter.get('/overlays', async (req, res) => {
 creatorContentRouter.patch('/overlays/:type', async (req, res) => {
   const creatorId = req.auth!.creatorProfileId!
   const type = String(req.params.type) as OverlayTypeValue
-  if (!OVERLAY_TYPES.includes(type)) throw ApiError.badRequest('Tipe overlay tidak valid.')
+  if (!OVERLAY_TYPES.includes(type)) throw ApiError.badRequest('Invalid overlay type.')
   const input = overlayConfigSchema.parse(req.body)
   const config = await prisma.overlayConfig.upsert({
     where: { creatorId_type: { creatorId, type } },
@@ -753,25 +753,25 @@ creatorContentRouter.patch('/overlays/:type', async (req, res) => {
     colors: config.colors,
     alignment: config.alignment,
   })
-  res.json({ data: { message: 'Konfigurasi overlay disimpan.', config } })
+  res.json({ data: { message: 'Overlay settings saved.', config } })
 })
 
 creatorContentRouter.post('/overlays/:type/regenerate', async (req, res) => {
   const creatorId = req.auth!.creatorProfileId!
   const type = String(req.params.type) as OverlayTypeValue
-  if (!OVERLAY_TYPES.includes(type)) throw ApiError.badRequest('Tipe overlay tidak valid.')
+  if (!OVERLAY_TYPES.includes(type)) throw ApiError.badRequest('Invalid overlay type.')
   const token = randomToken(24)
   await prisma.$transaction([
     prisma.overlayToken.updateMany({ where: { creatorId, type }, data: { isActive: false } }),
     prisma.overlayToken.create({ data: { creatorId, type, token } }),
   ])
-  res.json({ data: { token, url: overlayUrl(type, token), message: 'Token overlay diperbarui. Ganti URL lama di OBS.' } })
+  res.json({ data: { token, url: overlayUrl(type, token), message: 'Overlay token regenerated. Update the old URL in OBS.' } })
 })
 
 creatorContentRouter.post('/overlays/:type/reset', async (req, res) => {
   const creatorId = req.auth!.creatorProfileId!
   const type = String(req.params.type) as OverlayTypeValue
-  if (!OVERLAY_TYPES.includes(type)) throw ApiError.badRequest('Tipe overlay tidak valid.')
+  if (!OVERLAY_TYPES.includes(type)) throw ApiError.badRequest('Invalid overlay type.')
   await prisma.overlayConfig.updateMany({
     where: { creatorId, type },
     data: {
@@ -783,7 +783,47 @@ creatorContentRouter.post('/overlays/:type/reset', async (req, res) => {
       isEnabled: true,
     },
   })
-  res.json({ data: { message: 'Tema overlay direset.' } })
+  res.json({ data: { message: 'Overlay reset to default.' } })
+})
+
+creatorContentRouter.post('/overlays/:type/test', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const userId = req.auth!.userId
+  const type = String(req.params.type) as OverlayTypeValue
+  if (!OVERLAY_TYPES.includes(type)) throw ApiError.badRequest('Invalid overlay type.', 'INVALID_OVERLAY')
+  const token = await prisma.overlayToken.findFirst({ where: { creatorId, type, isActive: true }, select: { token: true } })
+  const creator = await prisma.creatorProfile.findUnique({ where: { id: creatorId }, select: { displayName: true } })
+
+  const testDonation = {
+    donationId: 'test-' + Date.now(),
+    reference: 'TEST-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+    donorName: 'Test Supporter',
+    amountIdr: 50000,
+    originalAmount: 50000,
+    originalCurrency: 'IDR',
+    message: 'This is a test donation alert.',
+    isAnonymous: false,
+    level: 'Gold',
+    media: null,
+    unlocked: [],
+    goal: null,
+    createdAt: new Date().toISOString(),
+  }
+  const testGoal = { id: 'test-goal', title: 'Test Goal', targetAmount: 1000000, currentAmount: 680000, progress: 68 }
+  const testAchievement = { achievements: [{ name: 'First Support', description: 'Sent your first support.', icon: 'sparkles', color: '#F4F4F2' }], donorName: 'Test Supporter' }
+
+  if (type === 'ACHIEVEMENT') {
+    emitCreatorEvent(creatorId, userId, 'achievement:unlocked', testAchievement)
+  } else if (type === 'GOAL' || type === 'CHALLENGE' || type === 'LEADERBOARD') {
+    emitCreatorEvent(creatorId, userId, 'goal:updated', testGoal)
+    emitCreatorEvent(creatorId, userId, 'donation:new', testDonation)
+  } else {
+    emitCreatorEvent(creatorId, userId, 'donation:new', testDonation)
+  }
+  void token
+  void creator
+
+  res.json({ data: { ok: true, message: 'Test alert sent.' } })
 })
 
 // ---------------------------------------------------------------- webhooks
@@ -899,7 +939,7 @@ creatorContentRouter.post('/webhooks/:id/test', async (req, res) => {
   const endpoint = await prisma.webhookEndpoint.findFirst({ where: { id: req.params.id, creatorId } })
   if (!endpoint) throw ApiError.notFound('Webhook endpoint tidak ditemukan')
   const event = await queueTestWebhook(endpoint.id)
-  res.json({ data: { eventId: event.id, message: 'Test webhook dijadwalkan. Lihat delivery history.' } })
+  res.json({ data: { eventId: event.id, message: 'Test webhook queued. Check delivery history.' } })
 })
 
 creatorContentRouter.get('/webhooks/:id/deliveries', async (req, res) => {

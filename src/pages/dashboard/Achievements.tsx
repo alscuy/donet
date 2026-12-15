@@ -21,6 +21,7 @@ import {
 import { AchievementIcon } from '@/components/AchievementIcon'
 import { api, errorMessage } from '@/lib/api'
 import { formatDate, formatIdr, formatNumber } from '@/lib/utils'
+import { uploadProfileImage } from '@/lib/upload'
 
 type Criteria = 'TOTAL_AMOUNT' | 'DONATION_COUNT' | 'GOAL_COMPLETED' | 'MEDIA_COUNT' | 'SINGLE_DONATION'
 
@@ -29,6 +30,7 @@ type CreatorAchievement = {
   name: string
   description: string
   icon: string
+  imageUrl?: string | null
   color: string
   criteria: Criteria
   threshold: number
@@ -52,6 +54,7 @@ type AchievementForm = {
   name: string
   description: string
   icon: string
+  imageUrl: string
   color: string
   criteria: Criteria
   threshold: string
@@ -72,6 +75,7 @@ const emptyForm: AchievementForm = {
   name: '',
   description: '',
   icon: 'trophy',
+  imageUrl: '',
   color: '#F4F4F2',
   criteria: 'TOTAL_AMOUNT',
   threshold: '100000',
@@ -127,6 +131,7 @@ export function AchievementsPage() {
       name: achievement.name,
       description: achievement.description,
       icon: achievement.icon,
+      imageUrl: achievement.imageUrl ?? '',
       color: achievement.color,
       criteria: achievement.criteria,
       threshold: String(achievement.threshold),
@@ -148,6 +153,7 @@ export function AchievementsPage() {
       name: form.name.trim(),
       description: form.description.trim(),
       icon: form.icon,
+      imageUrl: form.imageUrl.trim(),
       color: form.color,
       criteria: form.criteria,
       threshold,
@@ -246,9 +252,9 @@ export function AchievementsPage() {
               <article key={achievement.id} className={`surface flex flex-col p-4 ${achievement.isActive ? '' : 'opacity-60'}`}>
                 <div className="flex items-start gap-3">
                   <span
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.06] text-ink"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.06] text-ink"
                   >
-                    <AchievementIcon icon={achievement.icon} className="h-5 w-5" />
+                    {achievement.imageUrl ? <img src={achievement.imageUrl} alt={achievement.name} className="h-full w-full object-cover" /> : <AchievementIcon icon={achievement.icon} className="h-5 w-5" />}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -405,8 +411,8 @@ export function AchievementsPage() {
           </Field>
 
           <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.06] text-ink">
-              <AchievementIcon icon={form.icon} className="h-5 w-5" />
+            <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.06] text-ink">
+              {form.imageUrl ? <img src={form.imageUrl} alt="Preview" className="h-full w-full object-cover" /> : <AchievementIcon icon={form.icon} className="h-5 w-5" />}
             </span>
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-ink">{form.name || 'Achievement name'}</p>

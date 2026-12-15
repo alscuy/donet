@@ -88,7 +88,7 @@ const overlayMeta: Record<OverlayType, { label: string; description: string; ico
   DONATION_ALERT: { label: 'Donation alert', description: 'Incoming donation alert with supporter name, amount, and message.', icon: BellRing },
   GOAL: { label: 'Goal progress', description: 'Progress for active goals and the nearest milestones.', icon: Activity },
   MEDIA: { label: 'Media now playing', description: 'The media share currently playing in the queue.', icon: Play },
-  PLAYLIST: { label: 'Playlist', description: 'Upcoming items in the smart playlist.', icon: ListMusic },
+  PLAYLIST: { label: 'Playlist', description: 'Upcoming items in the playlist.', icon: ListMusic },
   TOP_SUPPORTER: { label: 'Top supporters', description: 'Supporter ranking based on total support.', icon: Crown },
   RECENT_DONOR: { label: 'Recent donations', description: 'The latest confirmed donations.', icon: Heart },
   ACHIEVEMENT: { label: 'Achievement', description: 'The newest achievement unlocked by a supporter.', icon: Trophy },
@@ -144,6 +144,7 @@ export function OverlaysPage() {
   const [resetTarget, setResetTarget] = useState<Overlay | null>(null)
   const [resetting, setResetting] = useState(false)
   const [newUrl, setNewUrl] = useState<{ type: OverlayType; url: string } | null>(null)
+  const [testingType, setTestingType] = useState<OverlayType | null>(null)
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['overlays'],
@@ -194,10 +195,11 @@ export function OverlaysPage() {
     }
   }
 
-  const toggleEnabled = async (overlay: Overlay) => {
+  const toggleEnabled = async (overlay: Overlay, isEnabled: boolean) => {
     try {
-      await api.patch(`/creator/overlays/${overlay.type}`, { isEnabled: !overlay.isEnabled })
+      await api.patch(`/creator/overlays/${overlay.type}`, { isEnabled })
       await queryClient.invalidateQueries({ queryKey: ['overlays'] })
+      toast.success(isEnabled ? 'Overlay enabled.' : 'Overlay disabled.')
     } catch (caught) {
       toast.error(errorMessage(caught))
     }
@@ -241,6 +243,19 @@ export function OverlaysPage() {
     } catch {
       toast.error('Could not copy the URL. Select and copy it manually.')
     }
+  }
+
+  const sendTest = async (type: OverlayType) => {
+    const overlay = overlays.find((item) => item.type === type)
+    if (overlay?.url) setPreview(overlay)
+    setTestingType(type)
+    void api.post(`/creator/overlays/${type}/test`, {}).catch((caught) => {
+      toast.error(errorMessage(caught))
+    }).finally(() => setTestingType(null))
+    window.setTimeout(() => {
+      void api.post(`/creator/overlays/${type}/test`, {}).catch(() => {})
+    }, 900)
+    toast.success('Test alert sent.')
   }
 
   return (
@@ -350,8 +365,11 @@ export function OverlaysPage() {
                   <Button size="xs" variant="ghost" onClick={() => overlay && openEdit(overlay)} leftIcon={<Settings2 className="h-3 w-3" />}>
                     Configure
                   </Button>
+                  <Button size="xs" variant="ghost" loading={testingType === type} onClick={() => void sendTest(type)} disabled={!overlay?.url || !overlay?.isEnabled}>
+                    Test
+                  </Button>
                   <div className="ml-auto flex items-center gap-1">
-                    {overlay ? <Switch checked={overlay.isEnabled} onChange={() => void toggleEnabled(overlay)} /> : null}
+                    {overlay ? <Switch checked={overlay.isEnabled} onChange={(value) => void toggleEnabled(overlay, value)} /> : null}
                     <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => overlay && setRegenerateTarget(overlay)} aria-label="Regenerate token">
                       <RefreshCw className="h-3.5 w-3.5" />
                     </Button>

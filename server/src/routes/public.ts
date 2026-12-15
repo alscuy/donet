@@ -311,12 +311,12 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
   const amountIdr = convertToIdr(input.amount, quote.rate)
   if (!Number.isFinite(amountIdr) || amountIdr <= 0) throw ApiError.badRequest('Nominal donasi tidak valid', 'INVALID_AMOUNT')
   if (amountIdr < settings.donationMin) {
-    throw ApiError.badRequest(`Minimal donasi Rp${settings.donationMin.toLocaleString('id-ID')} (ekuivalen).`, 'BELOW_MINIMUM', {
+    throw ApiError.badRequest(`Minimum donation is Rp${settings.donationMin.toLocaleString('id-ID')}.`, 'BELOW_MINIMUM', {
       minimumIdr: settings.donationMin,
     })
   }
   if (amountIdr > settings.donationMax) {
-    throw ApiError.badRequest(`Maksimal donasi Rp${settings.donationMax.toLocaleString('id-ID')}.`, 'ABOVE_MAXIMUM', {
+    throw ApiError.badRequest(`Maximum donation is Rp${settings.donationMax.toLocaleString('id-ID')}.`, 'ABOVE_MAXIMUM', {
       maximumIdr: settings.donationMax,
     })
   }
@@ -324,7 +324,7 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
   let goalId: string | null = null
   if (input.goalId) {
     const goal = await prisma.donationGoal.findFirst({ where: { id: input.goalId, creatorId: creator.id, status: 'ACTIVE', isActive: true } })
-    if (!goal) throw ApiError.badRequest('Goal donasi tidak aktif atau tidak ditemukan.', 'GOAL_INVALID')
+    if (!goal) throw ApiError.badRequest('Selected goal is not active.', 'GOAL_INVALID')
     goalId = goal.id
   } else {
     const activeGoal = await prisma.donationGoal.findFirst({
@@ -394,7 +394,7 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
   }
 
   if (input.pollId || input.pollOptionId) {
-    if (!input.pollId || !input.pollOptionId) throw ApiError.badRequest('Pilihan polling tidak lengkap.', 'POLL_INVALID')
+    if (!input.pollId || !input.pollOptionId) throw ApiError.badRequest('Poll selection is incomplete.', 'POLL_INVALID')
     const poll = await prisma.poll.findFirst({
       where: {
         id: input.pollId,
@@ -421,7 +421,7 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
     amount: amountIdr,
     customerName: input.isAnonymous ? 'Donatur DONET' : input.donorName,
     customerEmail: input.donorEmail || undefined,
-    description: `Donasi untuk @${creator.username}`,
+    description: `Support for @${creator.username}`,
     expiresAt,
   })
   const grossAmount = Math.round(charge.grossAmount ?? amountIdr)

@@ -14,6 +14,19 @@ export type ParsedMedia = {
 
 const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be']
 const TIKTOK_HOSTS = ['tiktok.com', 'www.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com', 'm.tiktok.com']
+const SPOTIFY_HOSTS = ['open.spotify.com', 'spotify.com', 'play.spotify.com']
+
+export function extractSpotify(url: URL): { kind: string; id: string } | null {
+  const parts = url.pathname.split('/').filter(Boolean)
+  // handle /embed/track/... and /track/...
+  const offset = parts[0] === 'embed' ? 1 : 0
+  const kind = parts[offset]
+  const id = parts[offset + 1]?.split('?')[0]
+  if (!kind || !id) return null
+  if (!['track', 'album', 'playlist', 'episode', 'show'].includes(kind)) return null
+  if (!/^[A-Za-z0-9]{6,40}$/.test(id)) return null
+  return { kind, id }
+}
 
 export function extractYouTubeId(url: URL): string | null {
   const host = url.hostname.toLowerCase()
@@ -31,14 +44,14 @@ export function parseMediaUrl(rawUrl: string): ParsedMedia {
   try {
     url = new URL(rawUrl.trim())
   } catch {
-    throw ApiError.badRequest('URL media tidak valid', 'INVALID_MEDIA_URL')
+    throw ApiError.badRequest('Invalid media URL', 'INVALID_MEDIA_URL')
   }
-  if (!['http:', 'https:'].includes(url.protocol)) throw ApiError.badRequest('URL media tidak valid', 'INVALID_MEDIA_URL')
+  if (!['http:', 'https:'].includes(url.protocol)) throw ApiError.badRequest('Invalid media URL', 'INVALID_MEDIA_URL')
   const host = url.hostname.toLowerCase()
   if (YOUTUBE_HOSTS.includes(host)) {
     const videoId = extractYouTubeId(url)
     if (!videoId || !/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
-      throw ApiError.badRequest('URL YouTube tidak dikenali. Gunakan video, Shorts, atau link youtu.be.', 'INVALID_YOUTUBE_URL')
+      throw ApiError.badRequest('YouTube URL not recognized. Use a video, Shorts, or youtu.be link.', 'INVALID_YOUTUBE_URL')
     }
     return {
       provider: 'YOUTUBE',
@@ -58,7 +71,20 @@ export function parseMediaUrl(rawUrl: string): ParsedMedia {
       thumbnailUrl: null,
     }
   }
-  throw ApiError.badRequest('Platform media belum didukung. Gunakan YouTube, YouTube Shorts, atau TikTok.', 'UNSUPPORTED_MEDIA')
+  if (SPOTIFY_HOSTS.includes(host)) {
+    const parsed = extractSpotify(url)
+    if (!parsed) {
+      throw ApiError.badRequest('Spotify URL not recognized. Use a track, album, playlist, or episode link.', 'INVALID_SPOTIFY_URL')
+    }
+    return {
+      provider: 'SPOTIFY' as MediaProvider,
+      url: `https://open.spotify.com/${parsed.kind}/${parsed.id}`,
+      videoId: parsed.id,
+      title: null,
+      thumbnailUrl: null,
+    }
+  }
+  throw ApiError.badRequest('Media platform not supported. Use YouTube, YouTube Shorts, TikTok, or Spotify.', 'UNSUPPORTED_MEDIA')
 }
 
 export async function enrichYoutubeMetadata(media: ParsedMedia): Promise<ParsedMedia> {
@@ -77,7 +103,7 @@ export async function enrichYoutubeMetadata(media: ParsedMedia): Promise<ParsedM
 }
 
 export function isProviderEnabled(enabledProviders: unknown, provider: MediaProvider) {
-  if (!enabledProviders) return provider === 'YOUTUBE' || provider === 'TIKTOK'
+  if (!enabledProviders) return provider === 'YOUTUBE' || provider === 'TIKTOK' || (provider as string) === 'SPOTIFY'
   if (Array.isArray(enabledProviders)) return (enabledProviders as string[]).includes(provider)
   return true
 }

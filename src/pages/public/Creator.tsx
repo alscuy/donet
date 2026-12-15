@@ -187,7 +187,7 @@ export function CreatorPage() {
       if (!settings) return
       const kind = kindForMime(file.type)
       if (!kind) {
-        toast.error('Choose a JPG, PNG, WEBP, MP4, or WEBM file.')
+        toast.error('Choose a JPG, PNG, WEBP, MP4, WEBM, MP3, WAV, OGG, or M4A file.')
         return
       }
       if (kind === 'IMAGE' && !settings.imageUploadAllowed) {
@@ -196,6 +196,10 @@ export function CreatorPage() {
       }
       if (kind === 'VIDEO' && !settings.videoUploadAllowed) {
         toast.error('This creator does not accept video attachments.')
+        return
+      }
+      if (kind === 'AUDIO' && !settings.mediaUploadAllowed) {
+        toast.error('This creator does not accept audio attachments.')
         return
       }
       const limitMb = Math.max(1, settings.mediaUploadMaxMb || 25)
@@ -246,7 +250,7 @@ export function CreatorPage() {
     if (mediaSelected) {
       if (amountIdr < mediaMin) return `Media attachments need a donation of at least ${formatIdr(mediaMin)}.`
       if (mediaMode === 'link') {
-        if (!mediaUrl.trim()) return 'Paste a YouTube, Shorts, or TikTok link.'
+        if (!mediaUrl.trim()) return 'Paste a YouTube, Shorts, TikTok, or Spotify link.'
         if (!/^https?:\/\/.+/.test(mediaUrl.trim())) return 'The media link must start with http:// or https://.'
       } else {
         if (upload.status === 'uploading') return 'Wait for the upload to finish before continuing.'
@@ -662,7 +666,7 @@ export function CreatorPage() {
                       {mediaMode === 'link' ? (
                         <Field
                           label="Media link"
-                          hint="YouTube, YouTube Shorts, and TikTok links are supported. Other websites are not accepted."
+                          hint="YouTube, Shorts, TikTok, and Spotify links are supported. Other websites are not accepted."
                         >
                           <Input
                             value={mediaUrl}

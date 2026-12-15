@@ -42,7 +42,7 @@ export async function getRateToIdr(currency: string): Promise<RateQuote> {
   return {
     currency,
     rate,
-    source: 'Fallback rate — refresh required',
+    source: 'Fallback rate = refresh required',
     fetchedAt: new Date(),
     fallback: true,
   }

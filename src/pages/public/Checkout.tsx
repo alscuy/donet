@@ -172,7 +172,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                   </p>
                   <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-[28px]">
                     {isPaid
-                      ? 'Thank you — your support is recorded.'
+                      ? 'Thank you = your support is recorded.'
                       : isDead
                         ? 'This payment window has closed.'
                         : 'Scan to complete your support.'}

@@ -384,7 +384,7 @@ export function MediaPage() {
                 <Rule label="Minimum donation" value={formatIdr(data?.settings?.mediaMinDonation ?? 0)} />
                 <Rule label="Maximum video length" value={`${data?.settings?.mediaMaxDurationSec ?? 0} seconds`} />
                 <Rule label="Auto-approve" value={data?.settings?.mediaAutoApprove ? 'Enabled' : 'Manual'} />
-                <Rule label="Link platforms" value={(data?.settings?.enabledProviders ?? []).join(', ') || '—'} />
+                <Rule label="Link platforms" value={(data?.settings?.enabledProviders ?? []).join(', ') || '-'} />
               </div>
               <p className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[9px] leading-relaxed text-muted">
                 Update upload limits and permissions on the Settings page. Media that breaks the rules can be rejected with a reason that is sent to the supporter.

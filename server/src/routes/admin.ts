@@ -507,7 +507,7 @@ adminRouter.patch('/payouts/:id', async (req, res) => {
     body:
       outcome.updated.status === 'REJECTED' || outcome.updated.status === 'FAILED'
         ? `${idr(num(outcome.updated.amount))} dikembalikan ke saldo tersedia.${input.rejectionReason ? ` Alasan: ${input.rejectionReason}` : ''}`
-        : `${idr(num(outcome.updated.amount))} — status: ${outcome.updated.status}.`,
+        : `${idr(num(outcome.updated.amount))} = status: ${outcome.updated.status}.`,
     data: { payoutId: outcome.updated.id, status: outcome.updated.status },
   })
   await sendPayoutStatusEmail(outcome.updated.creator.user.email, {

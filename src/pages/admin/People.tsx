@@ -144,7 +144,7 @@ export function AdminUsersPage() {
                           <p className="text-[9px] text-muted">{user.creatorProfile.isVerified ? 'Verified' : 'Unverified'}</p>
                         </div>
                       ) : (
-                        <span className="text-[10px] text-muted">—</span>
+                        <span className="text-[10px] text-muted">-</span>
                       )}
                     </Td>
                     <Td className="text-right">
@@ -153,7 +153,7 @@ export function AdminUsersPage() {
                           <p className="text-[10px] font-semibold text-ink">{formatNumber(user.creatorProfile.donationCount)}</p>
                           <p className="text-[9px] text-muted">{formatNumber(user.creatorProfile.supporterCount)} supporter</p>
                         </>
-                      ) : <span className="text-[10px] text-muted">—</span>}
+                      ) : <span className="text-[10px] text-muted">-</span>}
                     </Td>
                     <Td className="text-right">
                       {user.creatorProfile?.wallet ? (
@@ -161,7 +161,7 @@ export function AdminUsersPage() {
                           <p className="font-mono text-[10px] font-semibold text-mint">{formatIdr(user.creatorProfile.wallet.availableBalance)}</p>
                           <p className="font-mono text-[9px] text-muted">pending {formatIdr(user.creatorProfile.wallet.pendingBalance)}</p>
                         </>
-                      ) : <span className="text-[10px] text-muted">—</span>}
+                      ) : <span className="text-[10px] text-muted">-</span>}
                     </Td>
                     <Td>
                       <div className="flex flex-col gap-1">
@@ -294,7 +294,7 @@ export function AdminCreatorsPage() {
                         </div>
                       </div>
                     </Td>
-                    <Td><span className="text-[10px] text-muted">{creator.category ?? '—'}</span></Td>
+                    <Td><span className="text-[10px] text-muted">{creator.category ?? '-'}</span></Td>
                     <Td className="text-right">
                       <p className="font-mono text-[10px] font-semibold text-ink">{formatIdr(creator.totalDonations)}</p>
                       <p className="text-[9px] text-muted">{formatNumber(creator.donationCount)} transactions</p>

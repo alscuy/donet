@@ -248,7 +248,7 @@ export function OverlaysPage() {
       <PageHeader
         eyebrow="Live studio"
         title="Overlay studio"
-        description="Overlay URLs are private — the token inside grants live access. Do not share them with viewers."
+        description="Overlay URLs are private = the token inside grants live access. Do not share them with viewers."
         actions={
           <Button variant="outline" size="sm" onClick={() => void refetch()}>
             <RefreshCw className="h-3.5 w-3.5" />

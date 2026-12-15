@@ -523,7 +523,7 @@ export function SettingsPage() {
                   <Select value={settings.currency} onChange={(event) => patchSettings({ currency: event.target.value as CurrencyCode })}>
                     {Object.entries(CURRENCIES).map(([code, info]) => (
                       <option key={code} value={code}>
-                        {code} — {info.symbol}
+                        {code} = {info.symbol}
                       </option>
                     ))}
                   </Select>

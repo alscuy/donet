@@ -17,7 +17,7 @@ function getTransport() {
     usingJsonTransport = true
     transporter = nodemailer.createTransport({ jsonTransport: true })
     if (!env.isProduction) {
-      console.info('SMTP is not configured — emails are logged to the console (development mode).')
+      console.info('SMTP is not configured = emails are logged to the console (development mode).')
     }
   }
   return transporter
@@ -40,7 +40,7 @@ function emailShell(title: string, body: string, footer = 'Every contribution co
       <div style="font-weight:800;font-size:22px;letter-spacing:-.03em;margin-bottom:24px;color:#F4F4F2">DONET<span style="color:#8B8B8B">.</span></div>
       <h1 style="font-size:21px;margin:0 0 12px;color:#F4F4F2">${title}</h1>
       ${body}
-      <p style="color:#8B8B8B;font-size:12px;margin-top:28px;line-height:1.7">${footer}<br/>DONET — Creator donation &amp; interaction platform</p>
+      <p style="color:#8B8B8B;font-size:12px;margin-top:28px;line-height:1.7">${footer}<br/>DONET = Creator donation &amp; interaction platform</p>
     </div>
   </div>
 </body></html>`

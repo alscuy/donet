@@ -184,7 +184,7 @@ export function PassportPage() {
                           ) : (
                             <p className="text-[11px] text-muted">Support without a message</p>
                           )}
-                          <p className="mt-1 text-[9px] text-muted">{support.paidAt ? formatDateTime(support.paidAt) : '—'}</p>
+                          <p className="mt-1 text-[9px] text-muted">{support.paidAt ? formatDateTime(support.paidAt) : '-'}</p>
                         </div>
                         <p className="shrink-0 text-[11px] font-bold text-ink">{formatIdr(support.amountIdr)}</p>
                       </div>

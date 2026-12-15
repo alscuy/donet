@@ -321,7 +321,7 @@ export function AdminReportsPage() {
                       {report.resolvedAt ? <p>resolved {timeAgo(report.resolvedAt)}</p> : null}
                     </Td>
                     <Td className="max-w-[200px]">
-                      {report.resolution ? <p className="line-clamp-2 text-[9px] text-muted">{report.resolution}</p> : <span className="text-[9px] text-muted">—</span>}
+                      {report.resolution ? <p className="line-clamp-2 text-[9px] text-muted">{report.resolution}</p> : <span className="text-[9px] text-muted">-</span>}
                       {report.resolvedBy ? <p className="text-[8px] text-muted">by {report.resolvedBy.name}</p> : null}
                     </Td>
                     <Td>

@@ -101,7 +101,7 @@ export function SupportersPage() {
                           {supporter.level.name}
                         </span>
                       ) : (
-                        <span className="text-[10px] text-muted">—</span>
+                        <span className="text-[10px] text-muted">-</span>
                       )}
                     </Td>
                     <Td><span className="font-bold text-ink">{formatIdr(supporter.totalAmount)}</span></Td>

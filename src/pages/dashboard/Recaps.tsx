@@ -45,7 +45,7 @@ function localInput(value: Date) {
 
 function durationLabel(startedAt: string, endedAt: string) {
   const ms = new Date(endedAt).getTime() - new Date(startedAt).getTime()
-  if (!Number.isFinite(ms) || ms <= 0) return '—'
+  if (!Number.isFinite(ms) || ms <= 0) return '-'
   const hours = Math.floor(ms / 3600000)
   const minutes = Math.round((ms % 3600000) / 60000)
   return hours ? `${hours} hr ${minutes} min` : `${minutes} min`
@@ -230,7 +230,7 @@ export function RecapsPage() {
         <div className="space-y-4">
           {formError ? <Alert tone="danger">{formError}</Alert> : null}
           <Field label="Session title" required>
-            <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={180} placeholder="Late night gaming — December 12" />
+            <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={180} placeholder="Late night gaming = December 12" />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Start" required>

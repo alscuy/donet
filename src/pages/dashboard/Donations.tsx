@@ -142,8 +142,8 @@ export function DonationsPage() {
                     </Td>
                     <Td><StatusBadge status={donation.status} /></Td>
                     <Td>
-                      <p className="text-[10px] text-ink">{donation.paymentProvider ?? '—'}</p>
-                      <p className="text-[9px] text-muted">{donation.settlementStatus ?? '—'}</p>
+                      <p className="text-[10px] text-ink">{donation.paymentProvider ?? '-'}</p>
+                      <p className="text-[9px] text-muted">{donation.settlementStatus ?? '-'}</p>
                     </Td>
                     <Td>
                       <p className="text-[10px] text-ink">{formatDateTime(donation.paidAt ?? donation.createdAt)}</p>
@@ -192,11 +192,11 @@ export function DonationsPage() {
               <InfoRow label="Reference" value={<span className="font-mono">{selected.reference}</span>} />
               <InfoRow label="Original amount" value={`${formatMoney(selected.originalAmount, selected.originalCurrency as CurrencyCode)} (${selected.originalCurrency})`} />
               <InfoRow label="Exchange rate to IDR" value={formatIdr(selected.exchangeRate)} />
-              <InfoRow label="Gateway" value={selected.paymentProvider ?? '—'} />
+              <InfoRow label="Gateway" value={selected.paymentProvider ?? '-'} />
               <InfoRow label="Settlement" value={<StatusBadge status={selected.settlementStatus} />} />
               <InfoRow label="Created" value={formatDateTime(selected.createdAt)} />
-              <InfoRow label="Paid" value={selected.paidAt ? formatDateTime(selected.paidAt) : '—'} />
-              <InfoRow label="Supporter level" value={selected.supporterLevel ?? '—'} />
+              <InfoRow label="Paid" value={selected.paidAt ? formatDateTime(selected.paidAt) : '-'} />
+              <InfoRow label="Supporter level" value={selected.supporterLevel ?? '-'} />
             </div>
             {selected.message ? (
               <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">

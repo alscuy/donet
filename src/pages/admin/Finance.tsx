@@ -102,7 +102,7 @@ export function AdminPaymentsPage() {
       <PageHeader
         eyebrow="Finance"
         title="Payments"
-        description="QRIS gateway transactions. Non-sandbox settlement comes only from the official gateway status — there is no manual settlement."
+        description="QRIS gateway transactions. Non-sandbox settlement comes only from the official gateway status = there is no manual settlement."
         actions={<Button variant="outline" size="sm" onClick={() => void refetch()}>Reload</Button>}
       />
 
@@ -401,14 +401,14 @@ export function AdminPayoutsPage() {
                     <Td><StatusBadge status={payout.status} /></Td>
                     <Td className="whitespace-nowrap text-[9px] text-muted">{timeAgo(payout.requestedAt)}</Td>
                     <Td className="text-[9px] text-muted">
-                      {payout.reviewedBy ? <p>{payout.reviewedBy}</p> : <p>—</p>}
+                      {payout.reviewedBy ? <p>{payout.reviewedBy}</p> : <p>-</p>}
                       {payout.reviewedAt ? <p>{formatDateTime(payout.reviewedAt)}</p> : null}
                     </Td>
                     <Td className="max-w-[180px]">
                       {payout.rejectionReason ? <p className="text-[9px] text-coral">{payout.rejectionReason}</p> : null}
                       {payout.note ? <p className="truncate text-[9px] text-muted" title={payout.note}>{payout.note}</p> : null}
                       {payout.providerRef ? <p className="font-mono text-[8px] text-muted">Ref: {payout.providerRef}</p> : null}
-                      {!payout.rejectionReason && !payout.note && !payout.providerRef ? <span className="text-[9px] text-muted">—</span> : null}
+                      {!payout.rejectionReason && !payout.note && !payout.providerRef ? <span className="text-[9px] text-muted">-</span> : null}
                     </Td>
                     <Td>
                       {actionsFor(payout.status).length ? (

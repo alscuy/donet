@@ -6,7 +6,7 @@ export const easeOutExpo = [0.16, 1, 0.3, 1] as const
 
 export const fadeUp: Variants = {
   hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.75, ease: easeOutExpo } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.72, ease: easeOutExpo } },
 }
 
 export function Reveal({
@@ -27,10 +27,10 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once, margin: '-70px' }}
-      transition={{ duration: 0.75, delay, ease: easeOutExpo }}
+      transition={{ duration: 0.72, delay, ease: easeOutExpo }}
     >
       {children}
     </motion.div>
@@ -73,8 +73,8 @@ export function StaggerItem({ children, className, y = 22 }: { children: ReactNo
     <motion.div
       className={className}
       variants={{
-        hidden: { opacity: 0, y },
-        show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: easeOutExpo } },
+        hidden: { opacity: 0, y, scale: 0.99 },
+        show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.68, ease: easeOutExpo } },
       }}
     >
       {children}
@@ -88,9 +88,9 @@ export function PageTransition({ children, className }: { children: ReactNode; c
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: easeOutExpo }}
+      transition={{ duration: 0.5, ease: easeOutExpo }}
     >
       {children}
     </motion.div>

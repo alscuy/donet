@@ -392,7 +392,7 @@ export function WalletPage() {
                       <Td className="max-w-[220px]">
                         {payout.rejectionReason ? <p className="text-[9px] text-coral">{payout.rejectionReason}</p> : null}
                         {payout.note ? <p className="text-[9px] text-muted">{payout.note}</p> : null}
-                        {!payout.rejectionReason && !payout.note ? <span className="text-[9px] text-muted">—</span> : null}
+                        {!payout.rejectionReason && !payout.note ? <span className="text-[9px] text-muted">-</span> : null}
                         {payout.providerRef ? <p className="font-mono text-[8px] text-muted">Ref: {payout.providerRef}</p> : null}
                       </Td>
                     </TableRow>
@@ -468,7 +468,7 @@ export function WalletPage() {
               <option value="">Select a verified account</option>
               {verifiedAccounts.map((account) => (
                 <option key={account.id} value={account.id}>
-                  {account.provider} {account.maskedNumber} — {account.accountName}
+                  {account.provider} {account.maskedNumber} = {account.accountName}
                 </option>
               ))}
             </Select>

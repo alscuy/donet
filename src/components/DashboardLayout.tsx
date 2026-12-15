@@ -305,7 +305,7 @@ export function DashboardLayout() {
           </div>
         </header>
 
-        <main className="relative min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="relative min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
           <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-72 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(255,255,255,.035),transparent_70%)]" />
           <div className="relative mx-auto w-full max-w-[1240px] animate-fade-up">
             <Outlet />

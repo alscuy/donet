@@ -154,7 +154,7 @@ export function AdminWebhooksPage() {
                                 </div>
                               ))}
                             </div>
-                          ) : <span className="text-[9px] text-muted">—</span>}
+                          ) : <span className="text-[9px] text-muted">-</span>}
                           {endpoint.lastDeliveryAt ? <p className="mt-1 text-[8px] text-muted">last {timeAgo(endpoint.lastDeliveryAt)}</p> : null}
                         </Td>
                       </TableRow>
@@ -430,7 +430,7 @@ export function AdminLogsPage() {
                     </Td>
                     <Td><code className="text-[10px] font-semibold text-ink">{log.action}</code></Td>
                     <Td>
-                      <p className="text-[9px] text-muted">{log.entityType ?? '—'}</p>
+                      <p className="text-[9px] text-muted">{log.entityType ?? '-'}</p>
                       {log.entityId ? <p className="font-mono text-[8px] text-muted/70">{log.entityId}</p> : null}
                     </Td>
                     <Td className="max-w-[280px]">
@@ -438,9 +438,9 @@ export function AdminLogsPage() {
                         <pre className="max-h-20 overflow-auto whitespace-pre-wrap break-all rounded bg-black/20 px-2 py-1 font-mono text-[8px] text-muted">
                           {JSON.stringify(log.metadata, null, 1)}
                         </pre>
-                      ) : <span className="text-[9px] text-muted">—</span>}
+                      ) : <span className="text-[9px] text-muted">-</span>}
                     </Td>
-                    <Td className="font-mono text-[8px] text-muted">{log.ip ?? '—'}</Td>
+                    <Td className="font-mono text-[8px] text-muted">{log.ip ?? '-'}</Td>
                   </TableRow>
                 ))}
               </QueryState>

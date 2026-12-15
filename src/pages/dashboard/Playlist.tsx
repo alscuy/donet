@@ -197,7 +197,7 @@ export function PlaylistPage() {
                         {item.status === 'PLAYING' ? <Badge tone="success" className="text-[8px]">Now playing</Badge> : null}
                       </div>
                       <p className="mt-0.5 text-[9px] text-muted">
-                        {item.media?.provider ?? '—'}
+                        {item.media?.provider ?? '-'}
                         {item.media?.durationSec ? ` · ${Math.round(item.media.durationSec / 60)} min` : ''}
                       </p>
                     </div>

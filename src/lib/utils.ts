@@ -41,9 +41,9 @@ export function formatCompactMoney(value: number | null | undefined) {
 }
 
 export function formatDate(value?: string | Date | null, options?: Intl.DateTimeFormatOptions) {
-  if (!value) return '—'
+  if (!value) return '-'
   const date = typeof value === 'string' ? new Date(value) : value
-  if (Number.isNaN(date.getTime())) return '—'
+  if (Number.isNaN(date.getTime())) return '-'
   return new Intl.DateTimeFormat('id-ID', {
     day: '2-digit',
     month: 'short',
@@ -53,9 +53,9 @@ export function formatDate(value?: string | Date | null, options?: Intl.DateTime
 }
 
 export function formatDateTime(value?: string | Date | null) {
-  if (!value) return '—'
+  if (!value) return '-'
   const date = typeof value === 'string' ? new Date(value) : value
-  if (Number.isNaN(date.getTime())) return '—'
+  if (Number.isNaN(date.getTime())) return '-'
   return new Intl.DateTimeFormat('id-ID', {
     day: '2-digit',
     month: 'short',
@@ -66,7 +66,7 @@ export function formatDateTime(value?: string | Date | null) {
 }
 
 export function timeAgo(value?: string | Date | null) {
-  if (!value) return '—'
+  if (!value) return '-'
   const date = typeof value === 'string' ? new Date(value) : value
   const diff = Date.now() - date.getTime()
   const future = diff < 0
@@ -120,7 +120,7 @@ export function statusTone(status?: string | null) {
 }
 
 export function statusLabel(status?: string | null) {
-  if (!status) return '—'
+  if (!status) return '-'
   const normalized = status.toUpperCase()
   const labels: Record<string, string> = {
     PAID: 'Paid',

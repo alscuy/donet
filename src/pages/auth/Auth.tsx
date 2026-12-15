@@ -292,7 +292,7 @@ export function RegisterPage() {
               <Input required value={form.name} onChange={update('name')} placeholder="Your name" className="pl-10" />
             </div>
           </Field>
-          <Field label="Username" hint="/@username" error={fieldErrors.username}>
+          <Field label="Username" hint={`/@${form.username.trim() || 'username'}`} error={fieldErrors.username}>
             <div className="relative">
               <AtSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <Input required value={form.username} onChange={update('username')} placeholder="username" className="pl-10" />

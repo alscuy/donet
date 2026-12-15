@@ -123,6 +123,79 @@ const emptyProfile: ProfileForm = {
   website: '',
 }
 
+function ConnectedAccountsPanel() {
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ['connected-accounts'],
+    queryFn: () => api.get<{ accounts: Array<{ id: string; provider: string; displayName: string | null; avatarUrl: string | null; isActive: boolean }> }>('/creator/connected-accounts'),
+  })
+  const queryClient = useQueryClient()
+  const [connecting, setConnecting] = useState<string | null>(null)
+
+  const connect = async (provider: string) => {
+    setConnecting(provider)
+    try {
+      await api.post(`/creator/connected-accounts/${provider.toLowerCase()}/connect`, { code: 'mock-auth-' + Date.now() })
+      toast.success(`${provider} connected.`)
+      await queryClient.invalidateQueries({ queryKey: ['connected-accounts'] })
+    } catch (err) {
+      toast.error(errorMessage(err))
+    } finally {
+      setConnecting(null)
+    }
+  }
+
+  const disconnect = async (provider: string) => {
+    try {
+      await api.delete(`/creator/connected-accounts/${provider.toLowerCase()}`)
+      toast.success(`${provider} disconnected.`)
+      await queryClient.invalidateQueries({ queryKey: ['connected-accounts'] })
+    } catch (err) {
+      toast.error(errorMessage(err))
+    }
+  }
+
+  const providers = ['SPOTIFY', 'YOUTUBE', 'TIKTOK', 'TWITCH', 'KICK']
+  const accounts = data?.accounts ?? []
+
+  return (
+    <Card className="mt-6">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Link2 className="h-4 w-4" /> Connected Accounts
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-xs text-muted">Connect your accounts to enable live chat overlays, music requests, and now-playing status.</p>
+        {isLoading ? <Skeleton className="h-24 w-full" /> : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {providers.map(provider => {
+              const connected = accounts.find(a => a.provider === provider && a.isActive)
+              return (
+                <div key={provider} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-[10px] font-bold text-ink">
+                      {provider.slice(0, 2)}
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-ink">{provider}</p>
+                      {connected ? <p className="text-[9px] text-[#7EE0A2]">Connected as {connected.displayName || 'Creator'}</p> : <p className="text-[9px] text-muted">Not connected</p>}
+                    </div>
+                  </div>
+                  {connected ? (
+                    <Button size="xs" variant="ghost" onClick={() => void disconnect(provider)}>Disconnect</Button>
+                  ) : (
+                    <Button size="xs" variant="outline" loading={connecting === provider} onClick={() => void connect(provider)}>Connect</Button>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 export function SettingsPage() {
   const queryClient = useQueryClient()
   const setUser = useAuthStore((state) => state.setUser)

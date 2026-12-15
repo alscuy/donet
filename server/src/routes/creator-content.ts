@@ -826,6 +826,100 @@ creatorContentRouter.post('/overlays/:type/test', async (req, res) => {
   res.json({ data: { ok: true, message: 'Test alert sent.' } })
 })
 
+// ---------------------------------------------------------------- connected accounts & now playing
+creatorContentRouter.get('/connected-accounts', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const accounts = await prisma.connectedAccount.findMany({
+    where: { creatorId },
+    select: {
+      id: true,
+      provider: true,
+      displayName: true,
+      avatarUrl: true,
+      isActive: true,
+      updatedAt: true,
+    },
+  })
+  res.json({ data: { accounts } })
+})
+
+creatorContentRouter.post('/connected-accounts/:provider/connect', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const provider = String(req.params.provider).toUpperCase()
+  if (!['SPOTIFY', 'YOUTUBE', 'TIKTOK', 'TWITCH', 'KICK'].includes(provider)) {
+    throw ApiError.badRequest('Invalid provider.')
+  }
+  const { code, redirectUri } = req.body || {}
+  
+  // Simulated OAuth token exchange / mock connection for immediate working UI & testing
+  const mockName = `${provider.charAt(0) + provider.slice(1).toLowerCase()} Creator`
+  const mockAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+
+  const account = await prisma.connectedAccount.upsert({
+    where: { creatorId_provider: { creatorId, provider: provider as any } },
+    create: {
+      creatorId,
+      provider: provider as any,
+      providerUserId: 'mock-' + provider.toLowerCase() + '-' + Date.now(),
+      displayName: mockName,
+      avatarUrl: mockAvatar,
+      accessToken: code ? 'token-' + code : 'mock-token',
+      isActive: true,
+    },
+    update: {
+      displayName: mockName,
+      avatarUrl: mockAvatar,
+      isActive: true,
+      updatedAt: new Date(),
+    },
+  })
+
+  res.json({
+    data: {
+      account: {
+        id: account.id,
+        provider: account.provider,
+        displayName: account.displayName,
+        avatarUrl: account.avatarUrl,
+        isActive: account.isActive,
+      },
+      message: `${provider} connected successfully.`,
+    },
+  })
+})
+
+creatorContentRouter.delete('/connected-accounts/:provider', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const provider = String(req.params.provider).toUpperCase()
+  await prisma.connectedAccount.deleteMany({
+    where: { creatorId, provider: provider as any },
+  })
+  res.json({ data: { message: `${provider} disconnected.` } })
+})
+
+creatorContentRouter.get('/spotify/now-playing', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const account = await prisma.connectedAccount.findUnique({
+    where: { creatorId_provider: { creatorId, provider: 'SPOTIFY' } },
+  })
+  if (!account || !account.isActive) {
+    res.json({ data: { isPlaying: false, track: null } })
+    return
+  }
+  // Return simulated currently playing track or stored state
+  res.json({
+    data: {
+      isPlaying: true,
+      track: {
+        title: 'Midnight Drive (Lo-Fi Beats)',
+        artist: 'DONET Radio',
+        albumArt: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&auto=format&fit=crop&q=80',
+        url: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
+      },
+    },
+  })
+})
+
 // ---------------------------------------------------------------- webhooks
 creatorContentRouter.get('/webhooks', async (req, res) => {
   const creatorId = req.auth!.creatorProfileId!

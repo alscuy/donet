@@ -103,6 +103,14 @@ enum AchievementCriteria {
   SINGLE_DONATION
 }
 
+
+enum ConnectedProvider {
+  SPOTIFY
+  YOUTUBE
+  TIKTOK
+  TWITCH
+  KICK
+}
 enum MediaProvider {
   YOUTUBE
   TIKTOK
@@ -295,6 +303,7 @@ model CreatorProfile {
   payouts           Payout[]
   goals             DonationGoal[]
   achievements      Achievement[]
+  connectedAccounts ConnectedAccount[]
   supporterLevels   SupporterLevel[]
   mediaRequests     MediaRequest[]
   mediaQueue        MediaQueue[]
@@ -1082,4 +1091,27 @@ model Report {
 
   @@index([status, createdAt])
   @@map("reports")
+}
+
+model ConnectedAccount {
+  id             String            @id @default(cuid())
+  creatorId      String
+  provider       ConnectedProvider
+  providerUserId String?           @db.VarChar(191)
+  displayName    String?           @db.VarChar(191)
+  avatarUrl      String?           @db.Text
+  accessToken    String?           @db.Text
+  refreshToken   String?           @db.Text
+  tokenExpiresAt DateTime?
+  scopes         String?           @db.Text
+  metadata       Json?
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@unique([creatorId, provider])
+  @@index([creatorId])
+  @@map("connected_accounts")
 }

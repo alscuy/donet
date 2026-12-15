@@ -127,27 +127,14 @@ export function LandingPage() {
     <div className="relative">
       {/* ------------------------------------------------------------- hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[620px] bg-[radial-gradient(ellipse_62%_52%_at_50%_-6%,rgba(255,255,255,.1),transparent_72%)]" />
-        <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-5 pb-20 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:pb-28 lg:pt-24">
-          <div className="max-w-[640px]">
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center gap-2.5 rounded-full border border-white/[0.1] bg-white/[0.035] px-3.5 py-1.5 text-[11px] font-medium text-muted backdrop-blur"
-            >
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/50 opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ink" />
-              </span>
-              Live support platform for creators
-            </motion.div>
-
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(255,255,255,.08),transparent_70%)]" />
+        <div className="mx-auto grid max-w-[1240px] gap-14 px-5 pb-24 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:pb-32">
+          <div>
             <motion.h1
-              initial={reduce ? false : { opacity: 0, y: 28 }}
+              initial={reduce ? false : { opacity: 0, y: 26 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-7 max-w-[12ch] font-display text-[44px] font-extrabold leading-[0.98] tracking-[-0.048em] text-ink sm:text-[62px] lg:text-[74px]"
+              transition={{ duration: 0.85, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-7 max-w-[13ch] font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink sm:text-[62px] lg:text-[72px]"
             >
               Your audience. Your moments. Your support.
             </motion.h1>
@@ -156,7 +143,7 @@ export function LandingPage() {
               initial={reduce ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-7 max-w-[500px] text-[15px] leading-[1.75] text-muted sm:text-base"
+              className="mt-6 max-w-lg text-[15px] leading-relaxed text-muted sm:text-base"
             >
               Give your audience a better way to support you. Bring donations, media requests, and live interactions together in one place.
             </motion.p>
@@ -165,7 +152,7 @@ export function LandingPage() {
               initial={reduce ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-10 flex flex-wrap items-center gap-3"
+              className="mt-9 flex flex-wrap items-center gap-3"
             >
               <Link to="/register" className={buttonClasses('primary', 'lg', 'group')}>
                 Create your page
@@ -193,17 +180,13 @@ export function LandingPage() {
 
           {/* Product preview */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 36, scale: 0.97 }}
+            initial={reduce ? false : { opacity: 0, y: 34, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.95, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="relative mx-auto w-full max-w-[520px] lg:ml-auto lg:mr-0"
+            transition={{ duration: 1, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="relative mx-auto w-full max-w-[520px]"
           >
             <div className="pointer-events-none absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,.09),transparent_65%)] blur-2xl" />
-            <motion.div
-              whileHover={reduce ? undefined : { y: -4 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="relative rounded-[22px] border border-white/[0.11] bg-[#101010]/92 p-2 shadow-card backdrop-blur-xl"
-            >
+            <div className="relative rounded-[22px] border border-white/[0.1] bg-[#101010]/90 p-2 shadow-card backdrop-blur-xl">
               <div className="rounded-[16px] border border-white/[0.06] bg-[#0C0C0C] p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
@@ -273,7 +256,7 @@ export function LandingPage() {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
 
             <motion.div
               animate={reduce ? undefined : { y: [0, -7, 0] }}
@@ -289,14 +272,14 @@ export function LandingPage() {
       </section>
 
       {/* ---------------------------------------------------------- marquee */}
-      <div className="border-y border-white/[0.06] bg-[#080808]/70 py-4 backdrop-blur-sm">
+      <div className="border-y border-white/[0.06] bg-[#080808]/60 py-4 backdrop-blur">
         <Marquee items={marqueeItems} />
       </div>
 
       {/* ---------------------------------------------------------- product */}
-      <section id="product" className="scroll-mt-24 py-24 sm:py-28 lg:py-32">
+      <section id="product" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-          <div className="grid gap-12 lg:grid-cols-[0.84fr_1.16fr] lg:gap-14">
+          <div className="grid gap-14 lg:grid-cols-[0.85fr_1.15fr]">
             <Reveal>
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">The product</p>
               <h2 className="mt-4 max-w-md font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[42px]">
@@ -320,14 +303,14 @@ export function LandingPage() {
             <div id="how" className="scroll-mt-28">
               <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.06] sm:grid-cols-2">
                 {steps.map((step, index) => (
-                  <Reveal key={step.number} delay={index * 0.06} className="h-full">
-                    <div className="group h-full bg-[#0E0E0E]/95 p-6 transition-all duration-300 hover:-translate-y-[2px] hover:bg-[#131313] sm:p-7">
+                  <Reveal key={step.number} delay={index * 0.06}>
+                    <div className="group h-full bg-[#0E0E0E]/95 p-6 transition-colors duration-300 hover:bg-[#131313] sm:p-7">
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-[11px] text-muted">{step.number}</span>
-                        <span className="h-1 w-1 rounded-full bg-white/20 transition-colors duration-300 group-hover:bg-white/70" />
+                        <span className="h-1 w-1 rounded-full bg-white/20 transition-colors group-hover:bg-white/60" />
                       </div>
-                      <h3 className="mt-8 font-display text-[19px] font-bold tracking-tight text-ink">{step.title}</h3>
-                      <p className="mt-3 text-[13px] leading-[1.75] text-muted">{step.body}</p>
+                      <h3 className="mt-8 font-display text-lg font-bold tracking-tight text-ink">{step.title}</h3>
+                      <p className="mt-2.5 text-[13px] leading-relaxed text-muted">{step.body}</p>
                     </div>
                   </Reveal>
                 ))}
@@ -338,7 +321,7 @@ export function LandingPage() {
       </section>
 
       {/* --------------------------------------------------------- features */}
-      <section id="features" className="relative scroll-mt-24 border-y border-white/[0.06] bg-[#090909]/60 py-24 backdrop-blur-sm sm:py-28 lg:py-32">
+      <section id="features" className="relative scroll-mt-24 border-y border-white/[0.06] bg-[#090909]/60 py-24 backdrop-blur-sm sm:py-32">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
           <Reveal className="flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -356,17 +339,17 @@ export function LandingPage() {
             {features.map((feature) => {
               const Icon = feature.icon
               return (
-                <StaggerItem key={feature.number} className="h-full">
-                  <div className="group relative flex h-full flex-col bg-[#0D0D0D] p-7 transition-all duration-300 hover:-translate-y-[2px] hover:bg-[#131313] sm:p-8">
+                <StaggerItem key={feature.number}>
+                  <div className="group relative h-full bg-[#0D0D0D] p-7 transition-colors duration-300 hover:bg-[#131313] sm:p-8">
                     <div className="flex items-center justify-between">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.03] text-ink/80 transition-all duration-300 group-hover:border-white/20 group-hover:bg-white/[0.06] group-hover:text-ink">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] text-ink/80 transition-colors group-hover:border-white/20 group-hover:text-ink">
                         <Icon className="h-4 w-4" strokeWidth={1.6} />
                       </span>
                       <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">{feature.tag}</span>
                     </div>
-                    <h3 className="mt-9 font-display text-[20px] font-bold tracking-tight text-ink">{feature.title}</h3>
-                    <p className="mt-3 flex-1 text-[13px] leading-[1.75] text-muted">{feature.body}</p>
-                    <span className="mt-8 block font-mono text-[10px] text-muted/45">{feature.number}</span>
+                    <h3 className="mt-9 font-display text-[19px] font-bold tracking-tight text-ink">{feature.title}</h3>
+                    <p className="mt-3 text-[13px] leading-relaxed text-muted">{feature.body}</p>
+                    <span className="mt-8 block font-mono text-[10px] text-muted/50">{feature.number}</span>
                   </div>
                 </StaggerItem>
               )
@@ -376,8 +359,8 @@ export function LandingPage() {
       </section>
 
       {/* ------------------------------------------------- media spotlight */}
-      <section className="py-24 sm:py-28 lg:py-32">
-        <div className="mx-auto grid max-w-[1240px] gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14">
+      <section className="py-24 sm:py-32">
+        <div className="mx-auto grid max-w-[1240px] gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1fr] lg:items-center">
           <Reveal>
             <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">Media sharing</p>
             <h2 className="mt-4 max-w-md font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[40px]">
@@ -452,9 +435,9 @@ export function LandingPage() {
       </section>
 
       {/* ------------------------------------------------------ for creators */}
-      <section id="creators" className="scroll-mt-24 border-y border-white/[0.06] bg-[#090909]/60 py-24 backdrop-blur-sm sm:py-28 lg:py-32">
+      <section id="creators" className="scroll-mt-24 border-y border-white/[0.06] bg-[#090909]/60 py-24 backdrop-blur-sm sm:py-32">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-          <div className="grid gap-12 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:gap-14">
+          <div className="grid gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <Reveal>
               <div className="rounded-2xl border border-white/[0.08] bg-[#0D0D0D]/90 p-5 shadow-card sm:p-7">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -550,8 +533,8 @@ export function LandingPage() {
       </section>
 
       {/* --------------------------------------------------------------- FAQ */}
-      <section id="faq" className="scroll-mt-24 py-24 sm:py-28 lg:py-32">
-        <div className="mx-auto grid max-w-[1240px] gap-10 px-5 sm:px-8 lg:grid-cols-[0.74fr_1.26fr] lg:gap-14">
+      <section id="faq" className="scroll-mt-24 py-24 sm:py-32">
+        <div className="mx-auto grid max-w-[1240px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.75fr_1.25fr]">
           <Reveal>
             <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">Questions</p>
             <h2 className="mt-4 font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[40px]">

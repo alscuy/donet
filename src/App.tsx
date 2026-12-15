@@ -49,7 +49,7 @@ const NotFoundPage = lazy(() => import('@/pages/NotFound').then((module) => ({ d
 
 function Page({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<FullPageLoader label="Memuat halaman…" />}>
+    <Suspense fallback={<FullPageLoader />}>
       {children}
     </Suspense>
   )
@@ -78,7 +78,7 @@ export function App() {
     <>
       <ScrollManager />
       {token && !ready ? (
-        <FullPageLoader label="Memulihkan sesi aman…" />
+        <FullPageLoader />
       ) : (
         <Routes>
           <Route element={<PublicLayout />}>

@@ -1,21 +1,17 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/stores/auth'
-import { LogoMark } from '@/components/Logo'
+import { Logo } from '@/components/Logo'
 import { AmbientBackground } from '@/components/AmbientBackground'
 
-export function FullPageLoader({ label = 'Preparing DONET…' }: { label?: string }) {
+export function FullPageLoader(_props: { label?: string }) {
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center gap-6 overflow-hidden bg-charcoal">
-      <AmbientBackground fixed intensity={1.1} fadeBottom={false} />
-      <div className="relative flex flex-col items-center gap-5">
-        <div className="relative">
-          <span className="absolute -inset-6 -z-10 animate-pulse-soft rounded-full bg-white/10 blur-2xl" />
-          <LogoMark size={52} />
-        </div>
-        <div className="flex items-center gap-2.5 text-[11px] font-medium tracking-wide text-muted">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" />
-          {label}
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-charcoal">
+      <AmbientBackground fixed intensity={1.05} fadeBottom={false} />
+      <div className="relative flex flex-col items-center">
+        <span className="absolute -inset-10 -z-10 animate-pulse-soft rounded-full bg-white/10 blur-3xl" />
+        <div className="animate-pulse-soft">
+          <Logo />
         </div>
       </div>
     </div>

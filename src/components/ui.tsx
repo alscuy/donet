@@ -335,15 +335,15 @@ export function Segmented<T extends string>({
   size?: 'sm' | 'md'
 }) {
   return (
-    <div className={cn('hide-scrollbar inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-white/[0.06] bg-white/[0.03] p-1', className)}>
+    <div className={cn('hide-scrollbar inline-flex max-w-full items-center gap-1 rounded-xl border border-white/[0.06] bg-white/[0.03] p-1', className)}>
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           onClick={() => onChange(option.value)}
           className={cn(
-            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg font-semibold transition-all duration-200',
-            size === 'sm' ? 'h-7 px-2.5 text-[11px]' : 'h-8 px-3 text-xs',
+            'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-semibold leading-none transition-all duration-200',
+            size === 'sm' ? 'h-8 px-3 text-[11px]' : 'h-9 px-3.5 text-xs',
             value === option.value ? 'bg-[#F4F4F2] text-[#0B0B0B] shadow-sm' : 'text-muted hover:bg-white/[0.04] hover:text-ink',
           )}
         >

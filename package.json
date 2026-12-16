@@ -9,6 +9,7 @@
     "dev:api": "nodemon",
     "dev:web": "vite --port 5173",
     "build": "vite build",
+    "postinstall": "prisma generate",
     "start": "cross-env NODE_ENV=production tsx server/src/index.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p server/tsconfig.json --noEmit",
     "db:generate": "prisma generate",

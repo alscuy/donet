@@ -6,7 +6,7 @@ export function LogoMark({ size = 34, className }: { size?: number; className?: 
   return (
     <span
       className={cn(
-        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[10px]',
+        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white shadow-[0_0_0_1px_rgba(255,255,255,0.14)]',
         className,
       )}
       style={{ width: size, height: size }}
@@ -30,12 +30,14 @@ export function Logo({
       {compact ? (
         <LogoMark size={34} className="transition-transform duration-300 group-hover:scale-[1.03]" />
       ) : (
-        <img
-          src={logoImage}
-          alt="DONET"
-          draggable={false}
-          className="h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-        />
+        <span className="inline-flex h-10 items-center justify-center overflow-hidden rounded-[10px] bg-white px-2 shadow-[0_0_0_1px_rgba(255,255,255,0.14)]">
+          <img
+            src={logoImage}
+            alt="DONET"
+            draggable={false}
+            className="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        </span>
       )}
     </Link>
   )

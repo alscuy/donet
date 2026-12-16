@@ -1,11 +1,7 @@
 import { Link } from 'react-router-dom'
-import logoImage from '@/assets/donet.png'
+import logoImage from '@/assets/d.png'
 import { cn } from '@/lib/utils'
 
-/**
- * Cropped icon mark from the official DONET logo (src/assets/donet.png).
- * No redrawing: we only position the original artwork inside a square viewport.
- */
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <span
@@ -16,15 +12,7 @@ export function LogoMark({ size = 32, className }: { size?: number; className?: 
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
-      <span
-        className="block h-full w-full"
-        style={{
-          backgroundImage: `url(${logoImage})`,
-          backgroundRepeat: 'no-repeat',
-          backgroundSize: '445% 445%',
-          backgroundPosition: '17.6% 50.4%',
-        }}
-      />
+      <img src={logoImage} alt="" draggable={false} className="h-full w-full object-cover" />
     </span>
   )
 }
@@ -43,12 +31,12 @@ export function Logo({
       {compact ? (
         <LogoMark size={32} className="transition-transform duration-300 group-hover:scale-[1.03]" />
       ) : (
-        <span className="inline-flex h-9 w-[108px] shrink-0 items-center overflow-hidden rounded-[10px] bg-white shadow-[0_0_0_1px_rgba(255,255,255,0.14)]">
+        <span className="inline-flex h-9 items-center overflow-hidden rounded-[10px] bg-white px-1.5 shadow-[0_0_0_1px_rgba(255,255,255,0.14)]">
           <img
             src={logoImage}
             alt="DONET"
             draggable={false}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           />
         </span>
       )}

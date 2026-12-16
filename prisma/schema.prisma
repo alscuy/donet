@@ -1,4 +1,4 @@
-// DONET — Prisma schema (MySQL 8)
+// DONET — Prisma schema (PostgreSQL / Supabase)
 // Financial data is append-only through wallet_transactions. Balances are cached,
 // but always mutated inside a database transaction together with a ledger row.
 
@@ -7,8 +7,9 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum Role {

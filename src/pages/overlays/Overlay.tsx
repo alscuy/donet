@@ -17,6 +17,7 @@ type DonationEvent = {
   level: string | null
   createdAt: string
   actions?: Array<{ name: string; type: string }>
+  donorSocials?: { youtube?: string; tiktok?: string } | null
 }
 
 const slugTypes: Record<string, string> = {
@@ -93,6 +94,21 @@ function mediaFrame(item: QueueItem) {
   )
 }
 
+
+function NowPlayingCard({ nowPlaying }: { nowPlaying: NonNullable<OverlayData['nowPlaying']> }) {
+  const track = nowPlaying.track
+  if (!track?.title) return null
+  return (
+    <div className="mt-3 flex items-center gap-3 rounded-[16px] border border-white/10 bg-black/35 px-3 py-2 backdrop-blur">
+      {track.albumArt ? <img src={track.albumArt} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-[9px] font-bold text-white">SP</div>}
+      <div className="min-w-0 flex-1">
+        <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/55">{nowPlaying.isPlaying ? 'Now playing' : 'Last played'} · Spotify</p>
+        <p className="truncate text-[12px] font-semibold text-white">{track.title}</p>
+        {track.artist ? <p className="truncate text-[10px] text-white/65">{track.artist}</p> : null}
+      </div>
+    </div>
+  )
+}
 export function OverlayPage() {
   const { slug = '', token = '' } = useParams()
   const queryClient = useQueryClient()
@@ -222,7 +238,11 @@ export function OverlayPage() {
                 <Heart className="h-3.5 w-3.5" />
                 New donation
               </div>
-              <p className="mt-2 text-3xl font-extrabold leading-tight">{donation.donorName}</p>
+              <div className="mt-2 flex items-center gap-2">
+              <p className="text-3xl font-extrabold leading-tight">{donation.donorName}</p>
+              {Number(donation.amountIdr) >= 10000 && donation.donorSocials?.youtube ? <span className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-[9px] font-bold text-white/80">YT</span> : null}
+              {Number(donation.amountIdr) >= 10000 && donation.donorSocials?.tiktok ? <span className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-[9px] font-bold text-white/80">TT</span> : null}
+            </div>
               <p className="mt-1 text-2xl font-extrabold" style={{ color: accent }}>{formatIdr(donation.amountIdr)}</p>
               {donation.level ? <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: accent }}>{donation.level}</p> : null}
               {donation.message ? <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed opacity-90">“{donation.message}”</p> : null}
@@ -402,7 +422,7 @@ export function OverlayPage() {
                   <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accent }} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="truncate text-[11px] font-bold">{donation.donorName}</p>
+                      <div className="flex min-w-0 items-center gap-1.5"><p className="truncate text-[11px] font-bold">{donation.donorName}</p>{Number(donation.amountIdr) >= 10000 && donation.donorSocials?.youtube ? <span className="rounded border border-white/15 px-1 text-[8px] text-white/70">YT</span> : null}{Number(donation.amountIdr) >= 10000 && donation.donorSocials?.tiktok ? <span className="rounded border border-white/15 px-1 text-[8px] text-white/70">TT</span> : null}</div>
                       <span className="shrink-0 text-[11px] font-bold" style={{ color: accent }}>{formatIdr(donation.amountIdr)}</span>
                     </div>
                     {donation.message ? <p className="line-clamp-1 text-[10px] italic opacity-60">“{donation.message}”</p> : null}

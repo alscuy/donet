@@ -668,7 +668,7 @@ export function CreatorPage() {
                       {mediaMode === 'link' ? (
                         <Field
                           label="Media link"
-                          hint="YouTube, Shorts, TikTok, and Spotify links are supported. Other websites are not accepted."
+                          hint={`YouTube, Shorts, TikTok, or Spotify song link. Spotify song requests are great for music.${((creator.settings as any).musicMinDonation ?? 0) > 0 ? ` Min song request: Rp${Number((creator.settings as any).musicMinDonation ?? 0).toLocaleString('id-ID')}.` : ''}`}
                         >
                           <Input
                             value={mediaUrl}

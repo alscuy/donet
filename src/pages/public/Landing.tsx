@@ -89,7 +89,7 @@ const features = [
 const faqs = [
   {
     q: 'Which payment methods does DONET support?',
-    a: 'QRIS only. Every donation creates a dynamic QRIS code through KiPay and is settled in Indonesian Rupiah. Donors can view amounts in IDR, USD, MYR, SGD, EUR, GBP, or JPY, but the payment itself is always charged in IDR with the applied exchange rate stored on the transaction.',
+    a: 'QRIS only. Every donation creates a dynamic QRIS code and is settled in Indonesian Rupiah. Donors can view amounts in IDR, USD, MYR, SGD, EUR, GBP, or JPY, but the payment itself is always charged in IDR with the applied exchange rate stored on the transaction.',
   },
   {
     q: 'Do viewers need an account to donate?',

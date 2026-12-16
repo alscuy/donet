@@ -24,7 +24,48 @@ overlayRouter.get('/:token', async (req, res) => {
   }
   await prisma.overlayToken.update({ where: { id: overlay.id }, data: { lastUsedAt: new Date() } })
   const creatorId = overlay.creatorId
-  const [config, goals, recentDonations, topSupporters, achievements, challenge, queue, playlist] = await Promise.all([
+  async function getSpotifyNowPlaying() {
+    try {
+      const acc = await prisma.connectedAccount.findUnique({ where: { creatorId_provider: { creatorId, provider: 'SPOTIFY' as any } } }) as any
+      if (!acc || !acc.isActive || !acc.accessToken || acc.accessToken === 'pending-exchange' || acc.accessToken.startsWith('mock-')) return null
+      let token = acc.accessToken as string
+      // refresh if expired
+      if (acc.tokenExpiresAt && new Date(acc.tokenExpiresAt).getTime() < Date.now() + 30000 && acc.refreshToken && env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET) {
+        const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: acc.refreshToken })
+        const r = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: 'Basic ' + Buffer.from(env.SPOTIFY_CLIENT_ID + ':' + env.SPOTIFY_CLIENT_SECRET).toString('base64') },
+          body,
+        })
+        if (r.ok) {
+          const j: any = await r.json()
+          token = j.access_token
+          await prisma.connectedAccount.update({ where: { id: acc.id }, data: { accessToken: token, tokenExpiresAt: j.expires_in ? new Date(Date.now() + j.expires_in * 1000) : null } })
+        }
+      }
+      const r = await fetch('https://api.spotify.com/v1/me/player/currently-playing', { headers: { authorization: 'Bearer ' + token } })
+      if (r.status === 204) return { isPlaying: false, track: null }
+      if (!r.ok) return null
+      const j: any = await r.json()
+      const item = j?.item
+      if (!item) return { isPlaying: Boolean(j?.is_playing), track: null }
+      return {
+        isPlaying: Boolean(j?.is_playing),
+        track: {
+          title: item.name ?? null,
+          artist: Array.isArray(item.artists) ? item.artists.map((a: any) => a.name).join(', ') : null,
+          albumArt: item.album?.images?.[0]?.url ?? null,
+          url: item.external_urls?.spotify ?? null,
+          progressMs: j?.progress_ms ?? null,
+          durationMs: item.duration_ms ?? null,
+        },
+      }
+    } catch {
+      return null
+    }
+  }
+
+  const [config, goals, recentDonations, topSupporters, achievements, challenge, queue, playlist, nowPlaying] = await Promise.all([
     prisma.overlayConfig.findUnique({ where: { creatorId_type: { creatorId, type: overlay.type } } }),
     prisma.donationGoal.findMany({
       where: { creatorId, status: 'ACTIVE', isActive: true },
@@ -67,6 +108,7 @@ overlayRouter.get('/:token', async (req, res) => {
       where: { creatorId, isDefault: true },
       include: { items: { orderBy: { position: 'asc' }, take: 12, include: { mediaRequest: true } } },
     }),
+    getSpotifyNowPlaying(),
   ])
   res.json({
     data: {
@@ -170,6 +212,7 @@ overlayRouter.get('/:token', async (req, res) => {
             })),
           }
         : null,
+      nowPlaying,
       urls: {
         donationPage: `${env.APP_URL}/@${overlay.creator.username}`,
         overlayBase: `${env.API_URL}/api/overlay`,

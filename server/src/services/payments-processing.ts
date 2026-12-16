@@ -361,6 +361,7 @@ async function afterPaymentPaid(result: PaymentProcessResult) {
     originalCurrency: donation.originalCurrency as Currency,
     message: donation.message?.content ?? null,
     isAnonymous: donation.isAnonymous,
+    donorSocials: (donation as any).donorSocials ?? null,
     level: donation.supporter?.level?.name ?? null,
     media: result.media,
     unlocked: result.unlocked ?? [],

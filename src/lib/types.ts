@@ -61,6 +61,7 @@ export type DonationSummary = {
   supporterLevel: string | null
   supporterLevelColor: string | null
   media: { id: string; status: string; provider: string; kind?: string; title: string | null; thumbnailUrl?: string | null; url?: string } | null
+  donorSocials?: { youtube?: string; tiktok?: string } | null
 }
 
 export type GoalMilestone = {
@@ -332,5 +333,6 @@ export type OverlayData = {
   } | null
   queue: QueueItem[]
   playlist: { shuffle: boolean; autoNext: boolean; items: Array<{ id: string; position: number; media: { title: string | null; thumbnailUrl: string | null; provider: string } | null }> } | null
+  nowPlaying?: { isPlaying: boolean; track: { title: string | null; artist: string | null; albumArt?: string | null; url?: string | null; progressMs?: number | null; durationMs?: number | null } | null } | null
   urls: { donationPage: string; overlayBase: string }
 }

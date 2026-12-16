@@ -843,33 +843,82 @@ creatorContentRouter.get('/connected-accounts', async (req, res) => {
   res.json({ data: { accounts } })
 })
 
+creatorContentRouter.get('/connected-accounts/:provider/start', async (req, res) => {
+  const provider = String(req.params.provider).toUpperCase()
+  const state = Buffer.from(JSON.stringify({ creatorId: req.auth!.creatorProfileId!, provider, t: Date.now() })).toString('base64url')
+  const app = (await import('../config')).env
+
+  if (provider === 'SPOTIFY') {
+    if (!app.SPOTIFY_CLIENT_ID) throw ApiError.badRequest('Spotify is not configured. Add SPOTIFY_CLIENT_ID/SECRET in .env.')
+    const redirect = app.SPOTIFY_REDIRECT_URI || `${app.API_URL}/api/creator/connect/spotify/callback`
+    const url = new URL('https://accounts.spotify.com/authorize')
+    url.searchParams.set('client_id', app.SPOTIFY_CLIENT_ID)
+    url.searchParams.set('response_type', 'code')
+    url.searchParams.set('redirect_uri', redirect)
+    url.searchParams.set('scope', 'user-read-currently-playing user-read-playback-state user-read-email')
+    url.searchParams.set('state', state)
+    res.json({ data: { url: url.toString() } })
+    return
+  }
+
+  if (provider === 'YOUTUBE') {
+    if (!app.GOOGLE_CLIENT_ID) throw ApiError.badRequest('YouTube/Google is not configured. Add GOOGLE_CLIENT_ID/SECRET in .env.')
+    const redirect = app.GOOGLE_REDIRECT_URI || `${app.API_URL}/api/creator/connect/youtube/callback`
+    const url = new URL('https://accounts.google.com/o/oauth2/v2/auth')
+    url.searchParams.set('client_id', app.GOOGLE_CLIENT_ID)
+    url.searchParams.set('response_type', 'code')
+    url.searchParams.set('redirect_uri', redirect)
+    url.searchParams.set('scope', 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/userinfo.profile')
+    url.searchParams.set('access_type', 'offline')
+    url.searchParams.set('prompt', 'consent')
+    url.searchParams.set('state', state)
+    res.json({ data: { url: url.toString() } })
+    return
+  }
+
+  if (provider === 'TIKTOK') {
+    if (!app.TIKTOK_CLIENT_KEY) throw ApiError.badRequest('TikTok is not configured. Add TIKTOK_CLIENT_KEY/SECRET in .env.')
+    const redirect = app.TIKTOK_REDIRECT_URI || `${app.API_URL}/api/creator/connect/tiktok/callback`
+    const url = new URL('https://www.tiktok.com/v2/auth/authorize/')
+    url.searchParams.set('client_key', app.TIKTOK_CLIENT_KEY)
+    url.searchParams.set('response_type', 'code')
+    url.searchParams.set('redirect_uri', redirect)
+    url.searchParams.set('scope', 'user.info.basic')
+    url.searchParams.set('state', state)
+    res.json({ data: { url: url.toString() } })
+    return
+  }
+
+  throw ApiError.badRequest('This provider does not support OAuth login yet. Use manual link.')
+})
+
 creatorContentRouter.post('/connected-accounts/:provider/connect', async (req, res) => {
   const creatorId = req.auth!.creatorProfileId!
   const provider = String(req.params.provider).toUpperCase()
   if (!['SPOTIFY', 'YOUTUBE', 'TIKTOK', 'TWITCH', 'KICK'].includes(provider)) {
     throw ApiError.badRequest('Invalid provider.')
   }
-  const { code, redirectUri } = req.body || {}
-  
-  // Simulated OAuth token exchange / mock connection for immediate working UI & testing
-  const mockName = `${provider.charAt(0) + provider.slice(1).toLowerCase()} Creator`
-  const mockAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+  const { code, profileUrl, displayName } = (req.body || {}) as { code?: string; profileUrl?: string; displayName?: string }
 
+  const safeName = (displayName && String(displayName).trim().slice(0, 80)) || (profileUrl ? String(profileUrl).trim().slice(0, 80) : `${provider.charAt(0) + provider.slice(1).toLowerCase()} account`)
   const account = await prisma.connectedAccount.upsert({
     where: { creatorId_provider: { creatorId, provider: provider as any } },
     create: {
       creatorId,
       provider: provider as any,
-      providerUserId: 'mock-' + provider.toLowerCase() + '-' + Date.now(),
-      displayName: mockName,
-      avatarUrl: mockAvatar,
-      accessToken: code ? 'token-' + code : 'mock-token',
+      providerUserId: code ? 'oauth-' + provider.toLowerCase() : (profileUrl ? String(profileUrl).slice(0, 180) : 'manual-' + Date.now()),
+      displayName: safeName,
+      avatarUrl: null,
+      accessToken: code ? 'pending-exchange' : null,
+      refreshToken: null,
+      scopes: null,
+      metadata: profileUrl ? { profileUrl } : (code ? { codeReceived: true } : undefined),
       isActive: true,
     },
     update: {
-      displayName: mockName,
-      avatarUrl: mockAvatar,
+      displayName: safeName,
       isActive: true,
+      metadata: profileUrl ? { profileUrl } : undefined,
       updatedAt: new Date(),
     },
   })
@@ -883,7 +932,7 @@ creatorContentRouter.post('/connected-accounts/:provider/connect', async (req, r
         avatarUrl: account.avatarUrl,
         isActive: account.isActive,
       },
-      message: `${provider} connected successfully.`,
+      message: code ? `${provider} connected. Token exchange will complete when OAuth callback is configured.` : `${provider} connected.`,
     },
   })
 })

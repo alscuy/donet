@@ -93,7 +93,7 @@ const documents: Record<string, LegalDoc> = {
       {
         title: 'Payments and third parties',
         body: [
-          'Payments are processed by KiPay as the QRIS provider. Only the data needed for a transaction is sent to the gateway. Payment status is confirmed through signed webhooks.',
+          'Payments are processed through a QRIS payment provider. Only the data needed for a transaction is sent to the gateway. Payment status is confirmed through signed webhooks.',
           'Uploaded media is stored with Cloudinary when configured. Webhook events are retained for audits, duplicate detection, and dispute handling.',
         ],
       },

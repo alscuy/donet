@@ -60,6 +60,7 @@ import {
 import type { Achievement, DonationSummary, Goal, PublicCreatorData, RateQuote } from '@/lib/types'
 import { CURRENCIES, cn, formatDate, formatIdr, percent, timeAgo, type CurrencyCode } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth'
+import { ProviderIcon } from '@/components/BrandIcons'
 
 const CURRENCY_KEYS = Object.keys(CURRENCIES) as CurrencyCode[]
 const PRESETS_IDR = [10000, 25000, 50000, 100000, 250000, 500000]
@@ -668,8 +669,13 @@ export function CreatorPage() {
                       {mediaMode === 'link' ? (
                         <Field
                           label="Media link"
-                          hint={`YouTube, Shorts, TikTok, or Spotify song link. Spotify song requests are great for music.${((creator.settings as any).musicMinDonation ?? 0) > 0 ? ` Min song request: Rp${Number((creator.settings as any).musicMinDonation ?? 0).toLocaleString('id-ID')}.` : ''}`}
+                          hint={`Paste YouTube, TikTok, or Spotify song/playlist link.${((creator.settings as any).musicMinDonation ?? 0) > 0 ? ` Min song request: Rp${Number((creator.settings as any).musicMinDonation ?? 0).toLocaleString('id-ID')}.` : ''}`}
                         >
+                          <div className="mb-2 flex items-center gap-2 text-muted">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[10px]"><ProviderIcon provider="YOUTUBE" className="h-3 w-3" />YouTube</span>
+                            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[10px]"><ProviderIcon provider="TIKTOK" className="h-3 w-3" />TikTok</span>
+                            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[10px]"><ProviderIcon provider="SPOTIFY" className="h-3 w-3" />Spotify</span>
+                          </div>
                           <Input
                             value={mediaUrl}
                             onChange={(event) => setMediaUrl(event.target.value)}

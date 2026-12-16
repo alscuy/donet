@@ -15,6 +15,7 @@ import {
   Switch,
 } from '@/components/ui'
 import { api, errorMessage } from '@/lib/api'
+import { ProviderIcon } from '@/components/BrandIcons'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 

@@ -6,6 +6,7 @@ import { api } from '@/lib/api'
 import { connectSocket, disconnectSocket } from '@/lib/socket'
 import type { OverlayData, QueueItem } from '@/lib/types'
 import { cn, formatDate, formatIdr, percent } from '@/lib/utils'
+import { ProviderIcon } from '@/components/BrandIcons'
 
 type DonationEvent = {
   donationId: string
@@ -102,7 +103,7 @@ function NowPlayingCard({ nowPlaying }: { nowPlaying: NonNullable<OverlayData['n
     <div className="mt-3 flex items-center gap-3 rounded-[16px] border border-white/10 bg-black/35 px-3 py-2 backdrop-blur">
       {track.albumArt ? <img src={track.albumArt} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-[9px] font-bold text-white">SP</div>}
       <div className="min-w-0 flex-1">
-        <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/55">{nowPlaying.isPlaying ? 'Now playing' : 'Last played'} · Spotify</p>
+        <p className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/55">{nowPlaying.isPlaying ? 'Now playing' : 'Last played'} <span className="inline-flex items-center gap-1 normal-case tracking-normal"><ProviderIcon provider="SPOTIFY" className="h-3 w-3" />Spotify</span></p>
         <p className="truncate text-[12px] font-semibold text-white">{track.title}</p>
         {track.artist ? <p className="truncate text-[10px] text-white/65">{track.artist}</p> : null}
       </div>

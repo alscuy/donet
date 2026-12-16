@@ -38,6 +38,7 @@ import {
 } from '@/components/ui'
 import { api, errorMessage, qs } from '@/lib/api'
 import type { MediaRequestItem } from '@/lib/types'
+import { ProviderIcon } from '@/components/BrandIcons'
 import { cn, formatIdr, formatNumber, timeAgo } from '@/lib/utils'
 
 type QueueMediaKind = 'LINK' | 'IMAGE' | 'VIDEO'
@@ -472,7 +473,7 @@ export function MediaPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <p className="truncate text-[12px] font-semibold text-ink">{request.title ?? 'Untitled media'}</p>
-                    <Badge tone="neutral" className="text-[8px]">{mediaKindLabel(request.kind, request.provider)}</Badge>
+                    <Badge tone="neutral" className="inline-flex items-center gap-1 text-[8px]"><ProviderIcon provider={request.provider} className="h-3 w-3" />{mediaKindLabel(request.kind, request.provider)}</Badge>
                     <StatusBadge status={request.status} />
                     {request.priority ? <Badge tone="brand" className="text-[8px]">Priority</Badge> : null}
                     {request.sizeBytes ? <span className="text-[9px] text-muted">{formatNumber(Math.round(request.sizeBytes / 1024))} KB</span> : null}

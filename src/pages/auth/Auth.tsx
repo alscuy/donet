@@ -65,7 +65,7 @@ function AuthShell({
 
           <div className="relative max-w-sm rounded-2xl border border-white/[0.08] bg-[#0E0E0E]/70 p-5 backdrop-blur-lg">
             <p className="font-display text-[13px] leading-relaxed text-ink/90">
-              “The page is simple enough to put in my bio, and the dashboard gives me everything I need once the stream starts.”
+              “Receive , Cashout”
             </p>
             <div className="mt-4 flex items-center gap-3">
               <LogoMark size={30} />

@@ -59,9 +59,7 @@ const raw = parsed.data
 const databaseUrl =
   raw.DATABASE_URL && raw.DATABASE_URL.trim().length > 0
     ? raw.DATABASE_URL
-    : raw.DB_HOST
-      ? `mysql://${encodeURIComponent(raw.DB_USER ?? 'root')}:${encodeURIComponent(raw.DB_PASSWORD ?? '')}@${raw.DB_HOST}:${raw.DB_PORT ?? 3306}/${raw.DB_NAME || 'donet'}`
-      : ''
+    : ''
 
 if (!databaseUrl) {
   throw new Error('DATABASE_URL or DB_HOST/DB_USER/DB_NAME is required.')

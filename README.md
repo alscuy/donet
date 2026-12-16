@@ -75,8 +75,8 @@ Copy-Item .env.example .env
 ```env
 DATABASE_URL="mysql://root@127.0.0.1:3306/donet"
 PORT=4000
-APP_URL="http://localhost:5173"
-API_URL="http://localhost:4000"
+APP_URL="https://donet-stream.vercel.app"
+API_URL="https://donet-stream.vercel.app"
 JWT_ACCESS_SECRET="random-string-at-least-32-characters"
 JWT_REFRESH_SECRET="random-string-at-least-32-characters"
 PAYMENT_PROVIDER="sandbox"
@@ -116,8 +116,8 @@ npm run dev
 Or separately:
 
 ```bash
-npm run dev:api   # http://localhost:4000
-npm run dev:web   # http://localhost:5173
+npm run dev:api   # https://donet-stream.vercel.app
+npm run dev:web   # https://donet-stream.vercel.app
 ```
 
 Build the frontend:
@@ -140,11 +140,11 @@ A clean database has no accounts and no seeded demo data. Public registration (`
 To create the first administrator while no `ADMIN` exists:
 
 ```bash
-curl http://localhost:4000/api/setup/status
+curl https://donet-stream.vercel.app/api/setup/status
 ```
 
 ```bash
-curl -X POST http://localhost:4000/api/setup/admin ^
+curl -X POST https://donet-stream.vercel.app/api/setup/admin ^
   -H "Content-Type: application/json" ^
   -H "x-setup-token: YOUR_SETUP_TOKEN" ^
   -d "{\"name\":\"Admin\",\"email\":\"admin@example.com\",\"password\":\"YourPassword123!\"}"
@@ -154,11 +154,11 @@ curl -X POST http://localhost:4000/api/setup/admin ^
 - In production (`NODE_ENV=production`), `SETUP_TOKEN` is required for bootstrap.
 - The endpoint returns `409` once any administrator exists.
 
-All local URLs use `APP_URL` (`http://localhost:5173`), e.g.:
+All local URLs use `APP_URL` (`https://donet-stream.vercel.app`), e.g.:
 
-- `http://localhost:5173/@username`
-- `http://localhost:5173/receipt/<reference>`
-- `http://localhost:5173/overlay/<slug>/<token>`
+- `https://donet-stream.vercel.app/@username`
+- `https://donet-stream.vercel.app/receipt/<reference>`
+- `https://donet-stream.vercel.app/overlay/<slug>/<token>`
 
 ## Payments — KiPay QRIS
 
@@ -181,7 +181,7 @@ All local URLs use `APP_URL` (`http://localhost:5173`), e.g.:
 Creators generate overlay URLs from the dashboard (`/dashboard/overlays`). Format:
 
 ```text
-http://localhost:5173/overlay/<slug>/<token>
+https://donet-stream.vercel.app/overlay/<slug>/<token>
 ```
 
 Slugs: `donation`, `goals`, `media`, `playlist`, `top-supporter`, `recent-donor`, `achievement`, `challenge`, `leaderboard`.

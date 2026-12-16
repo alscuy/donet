@@ -9,7 +9,7 @@ let io: Server | null = null
 
 export function setupRealtime(httpServer: HttpServer) {
   io = new Server(httpServer, {
-    cors: { origin: [env.APP_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'], credentials: true },
+    cors: { origin: [env.APP_URL, 'https://donet-stream.vercel.app', 'http://localhost:5173', 'http://127.0.0.1:5173'], credentials: true },
     transports: ['websocket', 'polling'],
   })
 

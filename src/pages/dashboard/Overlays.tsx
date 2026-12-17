@@ -12,6 +12,7 @@ import {
   Heart,
   Layers,
   ListMusic,
+  MessageSquareText,
   MonitorPlay,
   Play,
   RefreshCw,
@@ -54,6 +55,7 @@ type OverlayType =
   | 'ACHIEVEMENT'
   | 'CHALLENGE'
   | 'LEADERBOARD'
+  | 'LIVE_CHAT'
 
 type Overlay = {
   type: OverlayType
@@ -87,13 +89,18 @@ type OverlayForm = {
   text: string
   sound: string
   isEnabled: boolean
+  spotifyPlaylistUrl: string
+  youtubeLiveUrl: string
+  tiktokLiveUrl: string
+  showDonationsInChat: boolean
 }
 
 const overlayMeta: Record<OverlayType, { label: string; description: string; icon: typeof Layers }> = {
   DONATION_ALERT: { label: 'Donation alert', description: 'Incoming donation alert with supporter name, amount, and message.', icon: BellRing },
   GOAL: { label: 'Goal progress', description: 'Progress for active goals and the nearest milestones.', icon: Activity },
-  MEDIA: { label: 'Media now playing', description: 'The media share currently playing in the queue.', icon: Play },
-  PLAYLIST: { label: 'Playlist', description: 'Upcoming items in the playlist.', icon: ListMusic },
+  MEDIA: { label: 'Media & music now playing', description: 'Plays supporter Spotify music requests, links, and media.', icon: Play },
+  PLAYLIST: { label: 'Spotify & queue playlist', description: 'Embed your Spotify playlist player + upcoming queue in OBS.', icon: ListMusic },
+  LIVE_CHAT: { label: 'Double-stream live chat', description: 'Merge YouTube Live & TikTok Live chat into one OBS feed.', icon: MessageSquareText },
   TOP_SUPPORTER: { label: 'Top supporters', description: 'Supporter ranking based on total support.', icon: Crown },
   RECENT_DONOR: { label: 'Recent donations', description: 'The latest confirmed donations.', icon: Heart },
   ACHIEVEMENT: { label: 'Achievement', description: 'The newest achievement unlocked by a supporter.', icon: Trophy },
@@ -103,9 +110,10 @@ const overlayMeta: Record<OverlayType, { label: string; description: string; ico
 
 const overlayOrder: OverlayType[] = [
   'DONATION_ALERT',
-  'GOAL',
   'MEDIA',
   'PLAYLIST',
+  'LIVE_CHAT',
+  'GOAL',
   'TOP_SUPPORTER',
   'RECENT_DONOR',
   'ACHIEVEMENT',
@@ -134,6 +142,10 @@ function overlayForm(overlay: Overlay): OverlayForm {
     text: String(theme.text ?? colors.text ?? '#F5F5F3'),
     sound: overlay.sound ?? '',
     isEnabled: overlay.isEnabled,
+    spotifyPlaylistUrl: String(theme.spotifyPlaylistUrl ?? ''),
+    youtubeLiveUrl: String(theme.youtubeLiveUrl ?? ''),
+    tiktokLiveUrl: String(theme.tiktokLiveUrl ?? ''),
+    showDonationsInChat: theme.showDonationsInChat !== false,
   }
 }
 
@@ -186,7 +198,15 @@ export function OverlaysPage() {
         alignment: form.alignment,
         sound: form.sound,
         isEnabled: form.isEnabled,
-        theme: { accent: form.accent, text: form.text, background: 'rgba(11,11,11,0.88)' },
+        theme: {
+          accent: form.accent,
+          text: form.text,
+          background: 'rgba(11,11,11,0.88)',
+          ...(form.spotifyPlaylistUrl.trim() ? { spotifyPlaylistUrl: form.spotifyPlaylistUrl.trim() } : {}),
+          ...(form.youtubeLiveUrl.trim() ? { youtubeLiveUrl: form.youtubeLiveUrl.trim() } : {}),
+          ...(form.tiktokLiveUrl.trim() ? { tiktokLiveUrl: form.tiktokLiveUrl.trim() } : {}),
+          showDonationsInChat: form.showDonationsInChat,
+        },
         colors: { accent: form.accent, text: form.text },
       })
       toast.success('Overlay configuration saved. OBS receives the update automatically.')
@@ -459,6 +479,43 @@ export function OverlaysPage() {
             <Field label="Alert sound URL" hint="Optional. Used only by the donation alert overlay; make sure OBS allows audio on the browser source.">
               <Textarea value={form.sound} onChange={(event) => setForm({ ...form, sound: event.target.value })} placeholder="https://…/alert.mp3" className="min-h-[64px]" />
             </Field>
+            {editing?.type === 'PLAYLIST' ? (
+              <Field
+                label="Spotify Playlist / Track URL"
+                hint="Paste a Spotify playlist, album, or track link to play directly inside your Playlist overlay."
+              >
+                <Input
+                  value={form.spotifyPlaylistUrl}
+                  onChange={(event) => setForm({ ...form, spotifyPlaylistUrl: event.target.value })}
+                  placeholder="https://open.spotify.com/playlist/..."
+                />
+              </Field>
+            ) : null}
+            {editing?.type === 'LIVE_CHAT' ? (
+              <div className="space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink">Double-stream chat links</p>
+                <Field label="YouTube Live URL" hint="Paste your live stream link (youtube.com/watch?v=... or youtube.com/live/...).">
+                  <Input
+                    value={form.youtubeLiveUrl}
+                    onChange={(event) => setForm({ ...form, youtubeLiveUrl: event.target.value })}
+                    placeholder="https://www.youtube.com/watch?v=..."
+                  />
+                </Field>
+                <Field label="TikTok Live URL" hint="Paste your TikTok Live room URL (tiktok.com/@username/live).">
+                  <Input
+                    value={form.tiktokLiveUrl}
+                    onChange={(event) => setForm({ ...form, tiktokLiveUrl: event.target.value })}
+                    placeholder="https://www.tiktok.com/@username/live"
+                  />
+                </Field>
+                <Switch
+                  checked={form.showDonationsInChat}
+                  onChange={(value) => setForm({ ...form, showDonationsInChat: value })}
+                  label="Include DONET donation messages"
+                  description="Merge supporter messages into the unified stream chat."
+                />
+              </div>
+            ) : null}
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
               <Switch checked={form.isEnabled} onChange={(value) => setForm({ ...form, isEnabled: value })} label="Overlay enabled" description="Disabled overlays do not show new events." />
             </div>

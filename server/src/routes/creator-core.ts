@@ -612,10 +612,24 @@ creatorCoreRouter.delete('/notifications/:id', async (req, res) => {
 const settingsSchema = z.object({
   donationMin: z.coerce.number().int().min(1000).max(10_000_000).optional(),
   donationMax: z.coerce.number().int().min(1000).max(100_000_000).optional(),
+  donationPresets: z.array(z.coerce.number().int().min(1000).max(100_000_000)).min(1).max(10).optional(),
   donationMessageLimit: z.coerce.number().int().min(20).max(500).optional(),
   anonymousAllowed: z.boolean().optional(),
   mediaMinDonation: z.coerce.number().int().min(1000).max(100_000_000).optional(),
-  mediaMaxDurationSec: z.coerce.number().int().min(15).max(3600).optional(),
+  musicMinDonation: z.coerce.number().int().min(0).max(100_000_000).optional(),
+  alertMinDonation: z.coerce.number().int().min(0).max(100_000_000).optional(),
+  alertDurationRules: z
+    .array(
+      z.object({
+        minAmountIdr: z.coerce.number().int().min(1000).max(100_000_000),
+        durationSec: z.coerce.number().int().min(2).max(120),
+      }),
+    )
+    .max(12)
+    .optional(),
+  mediaMinDurationSec: z.coerce.number().int().min(5).max(600).optional(),
+  mediaMaxDurationSec: z.coerce.number().int().min(10).max(3600).optional(),
+  mediaMaxItems: z.coerce.number().int().min(1).max(50).optional(),
   mediaAutoApprove: z.boolean().optional(),
   imageUploadAllowed: z.boolean().optional(),
   videoUploadAllowed: z.boolean().optional(),
@@ -623,7 +637,7 @@ const settingsSchema = z.object({
   mediaUploadMaxMb: z.coerce.number().int().min(1).max(100).optional(),
   enabledProviders: z.array(z.enum(['YOUTUBE', 'TIKTOK', 'SPOTIFY'])).optional(),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
-  alertDurationSec: z.coerce.number().int().min(2).max(30).optional(),
+  alertDurationSec: z.coerce.number().int().min(2).max(60).optional(),
   notifyEmail: z.boolean().optional(),
   notifyDonations: z.boolean().optional(),
   notifyPayouts: z.boolean().optional(),
@@ -666,9 +680,23 @@ creatorCoreRouter.patch('/settings', async (req, res) => {
   if (input.donationMin !== undefined && input.donationMax !== undefined && input.donationMin > input.donationMax) {
     throw ApiError.badRequest('Minimal donasi tidak boleh melebihi maksimal donasi.')
   }
+  const minDur = input.mediaMinDurationSec ?? current.mediaMinDurationSec
+  const maxDur = input.mediaMaxDurationSec ?? current.mediaMaxDurationSec
+  if (minDur > maxDur) {
+    throw ApiError.badRequest('Durasi minimal media share tidak boleh melebihi durasi maksimal.')
+  }
+  const normalizedInput = {
+    ...input,
+    ...(input.donationPresets
+      ? { donationPresets: Array.from(new Set(input.donationPresets)).sort((a, b) => a - b) }
+      : {}),
+    ...(input.alertDurationRules
+      ? { alertDurationRules: [...input.alertDurationRules].sort((a, b) => a.minAmountIdr - b.minAmountIdr) }
+      : {}),
+  }
   const settings = await prisma.creatorSettings.update({
     where: { creatorId },
-    data: creatorPreferenceData(input),
+    data: creatorPreferenceData(normalizedInput),
   })
   res.json({ data: { settings: { ...settings, platformFeePercent: num(settings.platformFeePercent) }, message: 'Settings saved.' } })
 })

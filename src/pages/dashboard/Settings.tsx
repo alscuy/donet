@@ -40,17 +40,19 @@ import {
 import { api, errorMessage } from '@/lib/api'
 import type { AuthUser, CurrencyCode } from '@/lib/types'
 import { useAuthStore } from '@/stores/auth'
-import { CURRENCIES, cn } from '@/lib/utils'
+import { CURRENCIES, cn, formatIdr } from '@/lib/utils'
 import { uploadProfileImage } from '@/lib/upload'
 
 type CreatorSettings = {
   currency: CurrencyCode
   donationMin: number
   donationMax: number
+  donationPresets: number[]
   donationMessageLimit: number
   anonymousAllowed: boolean
   mediaMinDonation: number
   mediaMaxDurationSec: number
+  mediaMaxItems: number
   mediaAutoApprove: boolean
   musicMinDonation: number
   alertMinDonation: number
@@ -164,6 +166,8 @@ export function SettingsPage() {
     if (data.settings) {
       setSettings({
         ...data.settings,
+        donationPresets: Array.isArray(data.settings.donationPresets) ? data.settings.donationPresets.filter((v) => typeof v === 'number' && v > 0) : [],
+        mediaMaxItems: Number((data.settings as any).mediaMaxItems ?? 10),
         imageUploadAllowed: data.settings.imageUploadAllowed ?? true,
         videoUploadAllowed: data.settings.videoUploadAllowed ?? true,
         mediaLinkAllowed: data.settings.mediaLinkAllowed ?? true,
@@ -231,8 +235,16 @@ export function SettingsPage() {
       setSettingsError('The donation range must stay between Rp1,000 and Rp100,000,000.')
       return
     }
+    if (merged.donationPresets.some((p) => p < merged.donationMin || p > merged.donationMax)) {
+      setSettingsError('All preset amounts must be between your minimum and maximum donation.')
+      return
+    }
     if (merged.mediaMinDonation < 1000) {
       setSettingsError('The media minimum donation must be at least Rp1,000.')
+      return
+    }
+    if (merged.mediaMaxItems < 1 || merged.mediaMaxItems > 50) {
+      setSettingsError('Maximum media queue items must be between 1 and 50.')
       return
     }
     if (merged.mediaUploadMaxMb < 1 || merged.mediaUploadMaxMb > 50) {
@@ -244,12 +256,12 @@ export function SettingsPage() {
       await api.patch('/creator/settings', {
         donationMin: merged.donationMin,
         donationMax: merged.donationMax,
+        donationPresets: merged.donationPresets,
         donationMessageLimit: merged.donationMessageLimit,
         anonymousAllowed: merged.anonymousAllowed,
         mediaMinDonation: merged.mediaMinDonation,
-        musicMinDonation: merged.musicMinDonation,
-        alertMinDonation: merged.alertMinDonation,
         mediaMaxDurationSec: merged.mediaMaxDurationSec,
+        mediaMaxItems: merged.mediaMaxItems,
         mediaAutoApprove: merged.mediaAutoApprove,
         imageUploadAllowed: merged.imageUploadAllowed,
         videoUploadAllowed: merged.videoUploadAllowed,
@@ -580,6 +592,23 @@ export function SettingsPage() {
                     onChange={(event) => patchSettings({ donationMax: Number(event.target.value) })}
                   />
                 </Field>
+                <Field label="Preset amounts (IDR)" hint="Quick-donation buttons shown to supporters. Comma-separated, e.g. 25000,50000,100000.">
+                  <div className="space-y-2">
+                    <Input
+                      type="text"
+                      value={settings.donationPresets.join(', ')}
+                      onChange={(event) => {
+                        const raw = event.target.value
+                        const parsed = raw.split(',').map((s) => Number(s.trim())).filter((n) => Number.isFinite(n) && n > 0)
+                        patchSettings({ donationPresets: parsed })
+                      }}
+                      placeholder="25000, 50000, 100000"
+                    />
+                    <p className="text-[9px] text-muted">
+                      Presets must be between your minimum ({formatIdr(settings.donationMin)}) and maximum ({formatIdr(settings.donationMax)}) donation.
+                    </p>
+                  </div>
+                </Field>
                 <Field label="Message character limit" required hint="20–500 characters.">
                   <Input
                     type="number"
@@ -691,6 +720,15 @@ export function SettingsPage() {
                       onChange={(event) =>
                         patchSettings({ mediaUploadMaxMb: Math.min(50, Math.max(1, Number(event.target.value) || 1)) })
                       }
+                    />
+                  </Field>
+                  <Field label="Maximum media queue items" hint="Max supporter media shown at once on your overlay.">
+                    <Input
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={settings.mediaMaxItems}
+                      onChange={(event) => patchSettings({ mediaMaxItems: Math.min(50, Math.max(1, Number(event.target.value) || 1)) })}
                     />
                   </Field>
                 </div>

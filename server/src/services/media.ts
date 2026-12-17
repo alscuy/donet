@@ -87,19 +87,45 @@ export function parseMediaUrl(rawUrl: string): ParsedMedia {
   throw ApiError.badRequest('Media platform not supported. Use YouTube, YouTube Shorts, TikTok, or Spotify.', 'UNSUPPORTED_MEDIA')
 }
 
-export async function enrichYoutubeMetadata(media: ParsedMedia): Promise<ParsedMedia> {
-  if (media.provider !== 'YOUTUBE') return media
+export function spotifyEmbedUrl(rawUrl: string): string | null {
   try {
-    const response = await fetch(
-      `https://www.youtube.com/oembed?url=${encodeURIComponent(media.url)}&format=json`,
-      { signal: AbortSignal.timeout(5000) },
-    )
-    if (!response.ok) return media
-    const data = (await response.json()) as { title?: string; thumbnail_url?: string }
-    return { ...media, title: data.title ?? null, thumbnailUrl: data.thumbnail_url ?? media.thumbnailUrl }
+    const url = new URL(rawUrl.trim())
+    const parsed = extractSpotify(url)
+    if (!parsed) return null
+    return `https://open.spotify.com/embed/${parsed.kind}/${parsed.id}?utm_source=generator&theme=0`
   } catch {
-    return media
+    return null
   }
+}
+
+export async function enrichYoutubeMetadata(media: ParsedMedia): Promise<ParsedMedia> {
+  if (media.provider === 'YOUTUBE') {
+    try {
+      const response = await fetch(
+        `https://www.youtube.com/oembed?url=${encodeURIComponent(media.url)}&format=json`,
+        { signal: AbortSignal.timeout(5000) },
+      )
+      if (!response.ok) return media
+      const data = (await response.json()) as { title?: string; thumbnail_url?: string }
+      return { ...media, title: data.title ?? null, thumbnailUrl: data.thumbnail_url ?? media.thumbnailUrl }
+    } catch {
+      return media
+    }
+  }
+  if ((media.provider as string) === 'SPOTIFY') {
+    try {
+      const response = await fetch(
+        `https://open.spotify.com/oembed?url=${encodeURIComponent(media.url)}`,
+        { signal: AbortSignal.timeout(5000) },
+      )
+      if (!response.ok) return media
+      const data = (await response.json()) as { title?: string; thumbnail_url?: string }
+      return { ...media, title: data.title ?? 'Spotify Track', thumbnailUrl: data.thumbnail_url ?? null }
+    } catch {
+      return media
+    }
+  }
+  return media
 }
 
 export function isProviderEnabled(enabledProviders: unknown, provider: MediaProvider) {

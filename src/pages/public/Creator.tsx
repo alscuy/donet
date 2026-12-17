@@ -146,7 +146,9 @@ export function CreatorPage() {
 
   const amountNumber = Number(amount) || 0
   const amountIdr = quote ? Math.round(amountNumber * quote.rate) : 0
-  const presets = currency === 'IDR' ? PRESETS_IDR : PRESETS_FX
+  const presets = currency === 'IDR'
+    ? (Array.isArray(settings?.donationPresets) && settings.donationPresets.length > 0 ? settings.donationPresets : PRESETS_IDR)
+    : PRESETS_FX
   const messageLimit = settings?.donationMessageLimit ?? 200
   const mediaMin = settings?.mediaMinDonation ?? 25000
   const maxUploadMb = settings?.mediaUploadMaxMb ?? 25

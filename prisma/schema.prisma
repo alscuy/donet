@@ -159,6 +159,7 @@ enum OverlayType {
   ACHIEVEMENT
   CHALLENGE
   LEADERBOARD
+  LIVE_CHAT
 }
 
 enum WebhookStatus {
@@ -330,12 +331,16 @@ model CreatorSettings {
   currency                 Currency @default(IDR)
   donationMin              Int     @default(10000)
   donationMax              Int     @default(50000000)
+  donationPresets          Json?
   donationMessageLimit     Int     @default(200)
   anonymousAllowed         Boolean @default(true)
   mediaMinDonation         Int     @default(25000)
   musicMinDonation         Int     @default(0)
   alertMinDonation         Int     @default(0)
+  alertDurationRules       Json?
+  mediaMinDurationSec      Int     @default(10)
   mediaMaxDurationSec      Int     @default(300)
+  mediaMaxItems            Int     @default(10)
   mediaAutoApprove         Boolean @default(false)
   imageUploadAllowed       Boolean @default(true)
   videoUploadAllowed       Boolean @default(true)

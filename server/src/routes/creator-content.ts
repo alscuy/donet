@@ -688,10 +688,17 @@ function overlayUrl(type: OverlayTypeValue, token: string) {
 
 creatorContentRouter.get('/overlays', async (req, res) => {
   const creatorId = req.auth!.creatorProfileId!
-  const [configs, tokens] = await Promise.all([
+  let [configs, tokens] = await Promise.all([
     prisma.overlayConfig.findMany({ where: { creatorId } }),
     prisma.overlayToken.findMany({ where: { creatorId, isActive: true }, orderBy: { createdAt: 'desc' } }),
   ])
+  const missingTokenTypes = OVERLAY_TYPES.filter((type) => !tokens.some((item) => item.type === type))
+  if (missingTokenTypes.length > 0) {
+    await Promise.all(
+      missingTokenTypes.map((type) => prisma.overlayToken.create({ data: { creatorId, type, token: randomToken(24) } })),
+    )
+    tokens = await prisma.overlayToken.findMany({ where: { creatorId, isActive: true }, orderBy: { createdAt: 'desc' } })
+  }
   const configMap = new Map(configs.map((config) => [config.type, config]))
   res.json({
     data: {
@@ -707,8 +714,8 @@ creatorContentRouter.get('/overlays', async (req, res) => {
           animation: config?.animation ?? 'slide-up',
           sound: config?.sound ?? null,
           durationSec: config?.durationSec ?? 8,
-          width: config?.width ?? 800,
-          height: config?.height ?? 300,
+          width: config?.width ?? (type === 'LIVE_CHAT' ? 460 : 800),
+          height: config?.height ?? (type === 'LIVE_CHAT' ? 560 : 300),
           alignment: config?.alignment ?? 'center',
           isEnabled: config?.isEnabled ?? true,
           token: token?.token ?? null,

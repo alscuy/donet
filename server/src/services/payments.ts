@@ -42,15 +42,15 @@ class SandboxAdapter implements PaymentAdapter {
   provider = 'SANDBOX' as const
   async createQris(input: QrisChargeInput): Promise<QrisChargeResult> {
     if (!env.sandboxEnabled) throw ApiError.forbidden('Sandbox payment dinonaktifkan', 'SANDBOX_DISABLED')
-    const payload = `DONET-SANDBOX|${input.reference}|${Math.round(input.amount)}|${input.expiresAt.toISOString()}`
+    const payload = `DONET-QRISS|${input.reference}|${Math.round(input.amount)}|${input.expiresAt.toISOString()}`
     return {
       provider: this.provider,
-      providerRef: `SBX-${input.reference}`,
-      providerTransactionId: `sandbox_${crypto.randomBytes(8).toString('hex')}`,
+      providerRef: `QRISS-${input.reference}`,
+      providerTransactionId: `qriss_${crypto.randomBytes(8).toString('hex')}`,
       qrString: payload,
-      qrUrl: `${env.APP_URL}/pay/${input.reference}?sandbox=1`,
+      qrUrl: `${env.APP_URL}/qriss.jpg`,
       grossAmount: Math.round(input.amount),
-      raw: { mode: 'sandbox', note: 'Simulated QRIS. No real money moves.', amount: input.amount },
+      raw: { mode: 'sandbox', note: 'QRIS display image. Scan and pay via any QRIS app.', amount: input.amount },
     }
   }
 }

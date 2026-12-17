@@ -3,6 +3,8 @@ import { prisma } from '../db.js'
 import { env } from '../config.js'
 import { ApiError } from '../lib/errors.js'
 import { creatorPublic, donationSummary, num } from '../lib/serialize.js'
+import { spotifyEmbedUrl } from '../services/media.js'
+import { fetchTikTokLiveChat, fetchYouTubeLiveChat, type LiveChatMessage } from '../services/live-chat.js'
 
 export const overlayRouter = Router()
 
@@ -13,7 +15,7 @@ overlayRouter.get('/:token', async (req, res) => {
     include: {
       creator: {
         include: {
-          settings: { select: { accentColor: true } },
+          settings: true,
           user: { select: { isSuspended: true } },
         },
       },
@@ -65,6 +67,15 @@ overlayRouter.get('/:token', async (req, res) => {
     }
   }
 
+  const creatorSettings = overlay.creator.settings
+  const alertMinDonation = creatorSettings?.alertMinDonation ?? 0
+  const mediaMaxItems = creatorSettings?.mediaMaxItems ?? 10
+  const mediaMinDurationSec = creatorSettings?.mediaMinDurationSec ?? 10
+  const mediaMaxDurationSec = creatorSettings?.mediaMaxDurationSec ?? 300
+  const alertDurationRules = Array.isArray(creatorSettings?.alertDurationRules)
+    ? (creatorSettings?.alertDurationRules as Array<{ minAmountIdr: number; durationSec: number }>)
+    : []
+
   const [config, goals, recentDonations, topSupporters, achievements, challenge, queue, playlist, nowPlaying] = await Promise.all([
     prisma.overlayConfig.findUnique({ where: { creatorId_type: { creatorId, type: overlay.type } } }),
     prisma.donationGoal.findMany({
@@ -76,7 +87,7 @@ overlayRouter.get('/:token', async (req, res) => {
     prisma.donation.findMany({
       where: { creatorId, status: 'PAID' },
       orderBy: { paidAt: 'desc' },
-      take: 10,
+      take: 15,
       include: { message: true, supporter: { include: { level: true } } },
     }),
     prisma.supporter.findMany({
@@ -101,28 +112,29 @@ overlayRouter.get('/:token', async (req, res) => {
     prisma.mediaQueue.findMany({
       where: { creatorId, status: { in: ['QUEUED', 'PLAYING', 'PAUSED'] } },
       orderBy: [{ position: 'asc' }],
-      take: 12,
+      take: Math.max(1, Math.min(50, mediaMaxItems)),
       include: { mediaRequest: true },
     }),
     prisma.playlist.findFirst({
       where: { creatorId, isDefault: true },
-      include: { items: { orderBy: { position: 'asc' }, take: 12, include: { mediaRequest: true } } },
+      include: { items: { orderBy: { position: 'asc' }, take: Math.max(1, Math.min(50, mediaMaxItems)), include: { mediaRequest: true } } },
     }),
     getSpotifyNowPlaying(),
   ])
+  const filteredAlertDonations = recentDonations.filter((donation) => num(donation.amountIdr) >= alertMinDonation)
   res.json({
     data: {
       type: overlay.type,
       config: {
         name: config?.name ?? overlay.type.replaceAll('_', ' '),
-        theme: config?.theme ?? { accent: overlay.creator.settings?.accentColor ?? '#F4F4F2', text: '#F5F5F3' },
-        colors: config?.colors ?? { accent: overlay.creator.settings?.accentColor ?? '#F4F4F2', text: '#F5F5F3' },
+        theme: config?.theme ?? { accent: creatorSettings?.accentColor ?? '#F4F4F2', text: '#F5F5F3' },
+        colors: config?.colors ?? { accent: creatorSettings?.accentColor ?? '#F4F4F2', text: '#F5F5F3' },
         font: config?.font ?? 'Plus Jakarta Sans',
         animation: config?.animation ?? 'slide-up',
         sound: config?.sound ?? null,
-        durationSec: config?.durationSec ?? 8,
-        width: config?.width ?? 800,
-        height: config?.height ?? 300,
+        durationSec: config?.durationSec ?? creatorSettings?.alertDurationSec ?? 8,
+        width: config?.width ?? (overlay.type === 'LIVE_CHAT' ? 460 : 800),
+        height: config?.height ?? (overlay.type === 'LIVE_CHAT' ? 560 : 300),
         alignment: config?.alignment ?? 'center',
         isEnabled: config?.isEnabled ?? true,
       },
@@ -130,7 +142,15 @@ overlayRouter.get('/:token', async (req, res) => {
         username: overlay.creator.username,
         displayName: overlay.creator.displayName,
         avatarUrl: overlay.creator.avatarUrl,
-        accentColor: overlay.creator.settings?.accentColor ?? '#F4F4F2',
+        accentColor: creatorSettings?.accentColor ?? '#F4F4F2',
+      },
+      rules: {
+        alertMinDonation,
+        alertDurationSec: config?.durationSec ?? creatorSettings?.alertDurationSec ?? 8,
+        alertDurationRules,
+        mediaMinDurationSec,
+        mediaMaxDurationSec,
+        mediaMaxItems,
       },
       goals: goals.map((goal) => ({
         id: goal.id,
@@ -145,7 +165,8 @@ overlayRouter.get('/:token', async (req, res) => {
           isReached: milestone.isReached,
         })),
       })),
-      recentDonations: recentDonations.map((donation) => donationSummary(donation, { publicView: true })),
+      recentDonations: recentDonations.slice(0, 10).map((donation) => donationSummary(donation, { publicView: true })),
+      alertDonations: filteredAlertDonations.slice(0, 10).map((donation) => donationSummary(donation, { publicView: true })),
       topSupporters: topSupporters.map((supporter, index) => ({
         rank: index + 1,
         displayName: supporter.isAnonymous ? 'Anonymous' : supporter.displayName,
@@ -192,7 +213,9 @@ overlayRouter.get('/:token', async (req, res) => {
               ? `https://www.youtube.com/embed/${item.mediaRequest.videoId}?autoplay=1&controls=0&rel=0`
               : item.mediaRequest.provider === 'TIKTOK' && item.mediaRequest.videoId
                 ? `https://www.tiktok.com/embed/v2/${item.mediaRequest.videoId}?autoplay=1`
-                : item.mediaRequest.url,
+                : (item.mediaRequest.provider as string) === 'SPOTIFY'
+                  ? spotifyEmbedUrl(item.mediaRequest.url) ?? item.mediaRequest.url
+                  : item.mediaRequest.url,
         },
       })),
       playlist: playlist
@@ -207,6 +230,8 @@ overlayRouter.get('/:token', async (req, res) => {
                     title: item.mediaRequest.title,
                     thumbnailUrl: item.mediaRequest.thumbnailUrl,
                     provider: item.mediaRequest.provider,
+                    url: item.mediaRequest.url,
+                    embedUrl: (item.mediaRequest.provider as string) === 'SPOTIFY' ? spotifyEmbedUrl(item.mediaRequest.url) : null,
                   }
                 : null,
             })),
@@ -217,6 +242,60 @@ overlayRouter.get('/:token', async (req, res) => {
         donationPage: `${env.APP_URL}/@${overlay.creator.username}`,
         overlayBase: `${env.API_URL}/api/overlay`,
       },
+    },
+  })
+})
+
+overlayRouter.get('/:token/chat', async (req, res) => {
+  const token = String(req.params.token)
+  const overlay = await prisma.overlayToken.findUnique({
+    where: { token },
+    include: { creator: { include: { user: { select: { isSuspended: true } } } } },
+  })
+  if (!overlay || !overlay.isActive || overlay.creator.user.isSuspended) {
+    throw ApiError.notFound('Token overlay tidak valid', 'OVERLAY_NOT_FOUND')
+  }
+  const config = await prisma.overlayConfig.findUnique({
+    where: { creatorId_type: { creatorId: overlay.creatorId, type: 'LIVE_CHAT' } },
+  })
+  const theme = (config?.theme ?? {}) as Record<string, unknown>
+  const youtubeLiveUrl = typeof theme.youtubeLiveUrl === 'string' ? theme.youtubeLiveUrl : ''
+  const tiktokLiveUrl = typeof theme.tiktokLiveUrl === 'string' ? theme.tiktokLiveUrl : ''
+  const includeDonations = theme.showDonationsInChat !== false
+
+  const [yt, tt, recentDonations] = await Promise.all([
+    fetchYouTubeLiveChat(youtubeLiveUrl),
+    fetchTikTokLiveChat(tiktokLiveUrl),
+    includeDonations
+      ? prisma.donation.findMany({
+          where: { creatorId: overlay.creatorId, status: 'PAID' },
+          orderBy: { paidAt: 'desc' },
+          take: 10,
+          include: { message: true },
+        })
+      : Promise.resolve([]),
+  ])
+
+  const donationMessages: LiveChatMessage[] = recentDonations
+    .filter((d) => d.message?.content)
+    .map((d) => ({
+      id: `donet_${d.id}`,
+      platform: 'DONET',
+      author: d.isAnonymous ? 'Anonim' : d.donorName,
+      avatar: null,
+      message: d.message!.content,
+      timestamp: (d.paidAt ?? d.createdAt).toISOString(),
+      badge: `Rp${num(d.amountIdr).toLocaleString('id-ID')}`,
+    }))
+
+  const messages = [...yt.messages, ...tt.messages, ...donationMessages]
+    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
+    .slice(-45)
+
+  res.json({
+    data: {
+      messages,
+      sources: [yt.status, tt.status],
     },
   })
 })

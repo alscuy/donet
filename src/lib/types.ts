@@ -118,12 +118,19 @@ export type PublicCreatorData = {
       currency: CurrencyCode
       donationMin: number
       donationMax: number
+      donationPresets: number[]
       donationMessageLimit: number
       anonymousAllowed: boolean
       mediaMinDonation: number
+      musicMinDonation: number
+      alertMinDonation: number
+      alertDurationSec: number
+      alertDurationRules: Array<{ minAmountIdr: number; durationSec: number }>
+      mediaMinDurationSec: number
       mediaMaxDurationSec: number
+      mediaMaxItems: number
       mediaAutoApprove: boolean
-      mediaUploadAllowed: boolean
+      mediaUploadAllowed?: boolean
       imageUploadAllowed: boolean
       videoUploadAllowed: boolean
       mediaLinkAllowed: boolean
@@ -318,8 +325,17 @@ export type OverlayData = {
     isEnabled: boolean
   }
   creator: { username: string; displayName: string; avatarUrl: string | null; accentColor: string }
+  rules?: {
+    alertMinDonation: number
+    alertDurationSec: number
+    alertDurationRules: Array<{ minAmountIdr: number; durationSec: number }>
+    mediaMinDurationSec: number
+    mediaMaxDurationSec: number
+    mediaMaxItems: number
+  }
   goals: Goal[]
   recentDonations: DonationSummary[]
+  alertDonations?: DonationSummary[]
   topSupporters: Array<SupporterSummary & { rank: number }>
   achievements: Array<{ name: string; description: string; icon: string; color: string; supporter: string; unlockedAt: string }>
   challenge: {
@@ -332,7 +348,15 @@ export type OverlayData = {
     endsAt: string
   } | null
   queue: QueueItem[]
-  playlist: { shuffle: boolean; autoNext: boolean; items: Array<{ id: string; position: number; media: { title: string | null; thumbnailUrl: string | null; provider: string } | null }> } | null
+  playlist: {
+    shuffle: boolean
+    autoNext: boolean
+    items: Array<{
+      id: string
+      position: number
+      media: { title: string | null; thumbnailUrl: string | null; provider: string; url?: string; embedUrl?: string | null } | null
+    }>
+  } | null
   nowPlaying?: { isPlaying: boolean; track: { title: string | null; artist: string | null; albumArt?: string | null; url?: string | null; progressMs?: number | null; durationMs?: number | null } | null } | null
   urls: { donationPage: string; overlayBase: string }
 }

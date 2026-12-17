@@ -16,6 +16,7 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
   }
 
   body {
@@ -24,8 +25,8 @@
     background-image:
       radial-gradient(ellipse 70% 45% at 50% -10%, rgba(255, 255, 255, 0.055), transparent 65%),
       radial-gradient(ellipse 50% 40% at 95% 20%, rgba(255, 255, 255, 0.025), transparent 60%);
-    background-attachment: fixed;
     min-height: 100vh;
+    overflow-x: hidden;
     font-feature-settings: 'ss01' on, 'cv11' on;
   }
 
@@ -170,7 +171,7 @@
   }
 
   .glass {
-    @apply border border-white/[0.08] bg-[#0f0f0f]/70 backdrop-blur-xl;
+    @apply border border-white/[0.08] bg-[#0f0f0f]/80 backdrop-blur-md;
   }
 
   .hover-lift {

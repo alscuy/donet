@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
-import { Crown, Heart, Image as ImageIcon, ListMusic, Play, Sparkles, Target, Trophy, Users } from 'lucide-react'
+import { Crown, Heart, Image as ImageIcon, ListMusic, MessageSquareText, Play, Sparkles, Target, Trophy, Users } from 'lucide-react'
 import { api } from '@/lib/api'
 import { connectSocket, disconnectSocket, isSocketSupported } from '@/lib/socket'
 import type { OverlayData, QueueItem } from '@/lib/types'
@@ -31,6 +31,36 @@ const slugTypes: Record<string, string> = {
   achievement: 'ACHIEVEMENT',
   challenge: 'CHALLENGE',
   leaderboard: 'LEADERBOARD',
+  'live-chat': 'LIVE_CHAT',
+}
+
+function getSpotifyEmbed(rawUrl: unknown): string | null {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null
+  try {
+    const url = new URL(rawUrl.trim())
+    if (!url.hostname.includes('spotify.com')) return null
+    const parts = url.pathname.split('/').filter(Boolean)
+    const offset = parts[0] === 'embed' ? 1 : 0
+    const kind = parts[offset]
+    const id = parts[offset + 1]?.split('?')[0]
+    if (!kind || !id || !['track', 'album', 'playlist', 'episode', 'show'].includes(kind)) return null
+    return `https://open.spotify.com/embed/${kind}/${id}?utm_source=generator&theme=0`
+  } catch {
+    return null
+  }
+}
+
+type LiveChatData = {
+  messages: Array<{
+    id: string
+    platform: 'YOUTUBE' | 'TIKTOK' | 'DONET'
+    author: string
+    avatar: string | null
+    message: string
+    timestamp: string
+    badge?: string | null
+  }>
+  sources: Array<{ platform: 'YOUTUBE' | 'TIKTOK'; configured: boolean; live: boolean; label: string }>
 }
 
 function animationClass(animation: string) {
@@ -67,13 +97,13 @@ function mediaFrame(item: QueueItem) {
     )
   }
   if ((media.provider as string) === 'SPOTIFY') {
-    const embed = media.embedUrl || (media.url ? media.url.replace('open.spotify.com/', 'open.spotify.com/embed/') : '')
+    const embed = media.embedUrl?.includes('/embed/') ? media.embedUrl : getSpotifyEmbed(media.url)
     if (embed) {
       return (
         <iframe
           src={embed}
           title={media.title ?? 'Spotify'}
-          className="h-full w-full"
+          className="h-full w-full min-h-[152px]"
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
           loading="lazy"
         />
@@ -117,12 +147,22 @@ export function OverlayPage() {
   const [alerts, setAlerts] = useState<DonationEvent[]>([])
   const [liveAchievement, setLiveAchievement] = useState<{ name: string; description: string; icon: string; color: string; supporter: string } | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const seenDonationIdsRef = useRef<Set<string> | null>(null)
+  const chatScrollRef = useRef<HTMLDivElement | null>(null)
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['overlay', token],
     queryFn: () => api.get<OverlayData>(`/overlay/${token}`),
     enabled: Boolean(token),
-    refetchInterval: isSocketSupported() ? 60_000 : 10_000,
+    refetchInterval: isSocketSupported() ? 60_000 : 8_000,
+    retry: 1,
+  })
+
+  const { data: liveChat } = useQuery({
+    queryKey: ['overlay-chat', token],
+    queryFn: () => api.get<LiveChatData>(`/overlay/${token}/chat`),
+    enabled: Boolean(token) && (data?.type === 'LIVE_CHAT' || expectedType === 'LIVE_CHAT'),
+    refetchInterval: 3500,
     retry: 1,
   })
 
@@ -130,8 +170,23 @@ export function OverlayPage() {
   const accent = normaliseAccent(String(config?.theme?.accent ?? data?.creator.accentColor ?? '#F4F4F2'))
   const textColor = String(config?.theme?.text ?? '#F5F5F3')
   const background = String(config?.theme?.background ?? 'rgba(11,11,11,0.86)')
-  const durationSec = config?.durationSec ?? 8
+  const baseDurationSec = config?.durationSec ?? data?.rules?.alertDurationSec ?? 8
   const font = config?.font ?? 'Plus Jakarta Sans'
+
+  const activeAlertDurationSec = useMemo(() => {
+    const current = alerts[0]
+    if (!current) return baseDurationSec
+    const rules = data?.rules?.alertDurationRules ?? []
+    let matchedDuration = baseDurationSec
+    let highestThreshold = -1
+    for (const rule of rules) {
+      if (current.amountIdr >= rule.minAmountIdr && rule.minAmountIdr > highestThreshold) {
+        highestThreshold = rule.minAmountIdr
+        matchedDuration = rule.durationSec
+      }
+    }
+    return matchedDuration
+  }, [alerts, baseDurationSec, data?.rules?.alertDurationRules])
 
   useEffect(() => {
     document.body.classList.add('overlay-page')
@@ -205,17 +260,57 @@ export function OverlayPage() {
     }
   }, [token, queryClient, data?.type, config?.sound])
 
+  // Polling-based alert trigger for serverless deployments (runs alongside optional Socket.IO)
   useEffect(() => {
-    if (!alerts.length || durationSec <= 0) return
-    const timer = window.setTimeout(() => setAlerts((current) => current.slice(1)), durationSec * 1000)
+    if (!data || data.type !== 'DONATION_ALERT') return
+    const list = data.alertDonations ?? data.recentDonations
+    if (!seenDonationIdsRef.current) {
+      seenDonationIdsRef.current = new Set(list.map((d) => d.id))
+      return
+    }
+    const fresh = list.filter((d) => !seenDonationIdsRef.current!.has(d.id))
+    if (!fresh.length) return
+    fresh.forEach((d) => seenDonationIdsRef.current!.add(d.id))
+    const mapped: DonationEvent[] = fresh.reverse().map((d) => ({
+      donationId: d.id,
+      reference: d.reference,
+      donorName: d.donorName,
+      amountIdr: d.amountIdr,
+      message: d.message,
+      isAnonymous: d.isAnonymous,
+      level: d.supporterLevel,
+      createdAt: d.paidAt ?? d.createdAt,
+      donorSocials: d.donorSocials,
+    }))
+    setAlerts((current) => [...current, ...mapped].slice(-10))
+    if (config?.sound) {
+      try {
+        if (!audioRef.current) audioRef.current = new Audio(config.sound)
+        audioRef.current.currentTime = 0
+        void audioRef.current.play().catch(() => undefined)
+      } catch {
+        /* audio may require user gesture */
+      }
+    }
+  }, [data, config?.sound])
+
+  useEffect(() => {
+    if (chatScrollRef.current) {
+      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight
+    }
+  }, [liveChat?.messages])
+
+  useEffect(() => {
+    if (!alerts.length || activeAlertDurationSec <= 0) return
+    const timer = window.setTimeout(() => setAlerts((current) => current.slice(1)), activeAlertDurationSec * 1000)
     return () => window.clearTimeout(timer)
-  }, [alerts, durationSec])
+  }, [alerts, activeAlertDurationSec])
 
   useEffect(() => {
     if (!liveAchievement) return
-    const timer = window.setTimeout(() => setLiveAchievement(null), Math.max(6, durationSec) * 1000)
+    const timer = window.setTimeout(() => setLiveAchievement(null), Math.max(6, baseDurationSec) * 1000)
     return () => window.clearTimeout(timer)
-  }, [liveAchievement, durationSec])
+  }, [liveAchievement, baseDurationSec])
 
   // Keep the first refetch result fresh if the slug does not match, without flashing wrong content.
   useEffect(() => {
@@ -258,26 +353,16 @@ export function OverlayPage() {
                 </div>
               ) : null}
             </div>
-          ) : (
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl" style={{ background: `${accent}22`, color: accent }}>
-                <Heart className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-sm font-bold">Waiting for the next donation</p>
-                <p className="text-[11px] opacity-60">Alerts appear automatically after a payment is confirmed.</p>
-              </div>
-            </div>
-          )}
+          ) : null}
         </div>
       )
     }
 
     if (type === 'GOAL') {
       const goals = data.goals.slice(0, 3)
+      if (!goals.length) return null
       return (
         <div className="space-y-2.5">
-          {!goals.length ? <EmptyOverlay text="No active goals" /> : null}
           {goals.map((goal) => {
             const progress = percent(goal.currentAmount, goal.targetAmount)
             return (
@@ -305,54 +390,65 @@ export function OverlayPage() {
 
     if (type === 'MEDIA') {
       const playing = data.queue.find((item) => item.status === 'PLAYING') ?? data.queue.find((item) => item.status === 'PAUSED') ?? data.queue[0]
+      if (!playing) return null
       return (
         <div className="overflow-hidden rounded-2xl border shadow-2xl" style={{ borderColor: `${accent}33`, background }}>
-          {playing ? (
-            <div>
-              <div className="flex items-center justify-between gap-2 px-4 py-2.5" style={{ borderBottom: `1px solid ${accent}22` }}>
-                <div className="flex items-center gap-2">
-                  <Play className="h-3.5 w-3.5" style={{ color: accent }} />
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: accent }}>
-                    {playing.status === 'PAUSED' ? 'Paused' : 'Supporter media'}
-                  </p>
-                </div>
-                <span className="text-[10px] opacity-60">{playing.media.provider}</span>
-              </div>
-              <div className="aspect-video w-full bg-black" style={{ color: textColor }}>
-                {mediaFrame(playing)}
-              </div>
-              <div className="px-4 py-3">
-                <p className="truncate text-sm font-bold">{playing.media.title ?? 'Untitled media'}</p>
-                {playing.media.message ? <p className="mt-0.5 line-clamp-2 text-[11px] italic opacity-70">“{playing.media.message}”</p> : null}
-              </div>
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5" style={{ borderBottom: `1px solid ${accent}22` }}>
+            <div className="flex items-center gap-2">
+              <Play className="h-3.5 w-3.5" style={{ color: accent }} />
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: accent }}>
+                {playing.status === 'PAUSED' ? 'Paused' : 'Supporter media'}
+              </p>
             </div>
-          ) : (
-            <div className="px-5 py-6 text-center" style={{ color: textColor }}>
-              <ListMusic className="mx-auto h-7 w-7 opacity-50" />
-              <p className="mt-2 text-sm font-bold">The media queue is empty</p>
-              <p className="text-[11px] opacity-60">Approved supporter media plays here automatically.</p>
+            <span className="text-[10px] opacity-60">{playing.media.provider}</span>
+          </div>
+          <div className={cn('w-full bg-black', (playing.media.provider as string) === 'SPOTIFY' ? 'h-[160px]' : 'aspect-video')} style={{ color: textColor }}>
+            {mediaFrame(playing)}
+          </div>
+          <div className="flex items-center justify-between gap-2 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold">{playing.media.title ?? 'Untitled media'}</p>
+              {playing.media.message ? <p className="mt-0.5 line-clamp-2 text-[11px] italic opacity-70">“{playing.media.message}”</p> : null}
             </div>
-          )}
+            {data.rules ? (
+              <span className="shrink-0 rounded-md border border-white/15 px-2 py-0.5 text-[9px] opacity-65">
+                {data.rules.mediaMinDurationSec}–{data.rules.mediaMaxDurationSec}s
+              </span>
+            ) : null}
+          </div>
         </div>
       )
     }
 
     if (type === 'PLAYLIST') {
       const items = data.playlist?.items ?? []
+      const spotifyPlaylistEmbed = getSpotifyEmbed(config?.theme?.spotifyPlaylistUrl)
+      if (!items.length && !spotifyPlaylistEmbed) return null
       return (
-        <div className="rounded-2xl border px-5 py-4 shadow-xl backdrop-blur-md" style={frameStyle}>
-          <div className="mb-3 flex items-center justify-between">
+        <div className="space-y-3 rounded-2xl border px-5 py-4 shadow-xl backdrop-blur-md" style={frameStyle}>
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ListMusic className="h-4 w-4" style={{ color: accent }} />
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Up next</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>
+                {spotifyPlaylistEmbed ? 'Spotify Playlist & Queue' : 'Up next'}
+              </p>
             </div>
             <span className="text-[10px] opacity-60">{data.playlist?.shuffle ? 'Shuffle' : 'In order'}</span>
           </div>
-          {!items.length ? (
-            <p className="py-3 text-center text-[11px] opacity-60">The playlist is empty.</p>
-          ) : (
+          {spotifyPlaylistEmbed ? (
+            <div className="overflow-hidden rounded-xl border border-white/10 bg-black/50">
+              <iframe
+                src={spotifyPlaylistEmbed}
+                title="Spotify playlist"
+                className="h-[152px] w-full"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy"
+              />
+            </div>
+          ) : null}
+          {items.length ? (
             <div className="space-y-1.5">
-              {items.slice(0, 6).map((item, index) => (
+              {items.slice(0, data.rules?.mediaMaxItems ?? 6).map((item, index) => (
                 <div key={item.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5" style={{ background: `${accent}0d` }}>
                   <span className="w-4 text-center text-[10px] font-bold opacity-50">{index + 1}</span>
                   {item.media?.thumbnailUrl ? <img src={item.media.thumbnailUrl} alt="" className="h-8 w-12 rounded object-cover" /> : null}
@@ -361,13 +457,81 @@ export function OverlayPage() {
                 </div>
               ))}
             </div>
-          )}
+          ) : null}
+        </div>
+      )
+    }
+
+    if (type === 'LIVE_CHAT') {
+      const messages = liveChat?.messages ?? []
+      if (!messages.length) return null
+      const sources = (liveChat?.sources ?? []).filter((s) => s.configured)
+      return (
+        <div className="flex flex-col rounded-2xl border px-4 py-4 shadow-xl backdrop-blur-md" style={{ ...frameStyle, height: config?.height ?? 520 }}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+            <div className="flex items-center gap-2">
+              <MessageSquareText className="h-4 w-4" style={{ color: accent }} />
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Double-Stream Chat</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {sources.map((src) => (
+                <span
+                  key={src.platform}
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold',
+                    src.platform === 'YOUTUBE' ? 'bg-red-500/20 text-red-200' : 'bg-cyan-500/20 text-cyan-200',
+                  )}
+                >
+                  <span className={cn('h-1.5 w-1.5 rounded-full', src.live ? 'bg-emerald-400 animate-pulse' : 'bg-white/40')} />
+                  {src.platform === 'YOUTUBE' ? 'YT' : 'TT'}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div ref={chatScrollRef} className="hide-scrollbar flex-1 space-y-2 overflow-y-auto pr-1">
+            {!messages.length ? (
+              <div className="flex h-full flex-col items-center justify-center text-center opacity-60">
+                <MessageSquareText className="h-6 w-6" />
+                <p className="mt-2 text-xs font-semibold">Waiting for live chat</p>
+                <p className="mt-0.5 text-[10px]">Add your YouTube & TikTok live links in Overlay Studio.</p>
+              </div>
+            ) : (
+              messages.map((msg) => (
+                <div key={msg.id} className="flex items-start gap-2 rounded-xl px-2.5 py-2" style={{ background: `${accent}0f` }}>
+                  <span
+                    className={cn(
+                      'mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wider',
+                      msg.platform === 'YOUTUBE'
+                        ? 'bg-red-500/25 text-red-200'
+                        : msg.platform === 'TIKTOK'
+                          ? 'bg-cyan-500/25 text-cyan-200'
+                          : 'bg-amber-400/25 text-amber-200',
+                    )}
+                  >
+                    {msg.platform === 'YOUTUBE' ? 'YT' : msg.platform === 'TIKTOK' ? 'TT' : 'DONET'}
+                  </span>
+                  <div className="min-w-0 flex-1 text-[11px] leading-snug">
+                    <span className="font-bold" style={{ color: msg.platform === 'DONET' ? accent : textColor }}>
+                      {msg.author}
+                    </span>
+                    {msg.badge ? (
+                      <span className="ml-1.5 rounded bg-white/10 px-1 py-0.5 text-[9px] font-bold" style={{ color: accent }}>
+                        {msg.badge}
+                      </span>
+                    ) : null}
+                    <span className="ml-1.5 opacity-90">{msg.message}</span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       )
     }
 
     if (type === 'TOP_SUPPORTER' || type === 'LEADERBOARD') {
       const supporters = data.topSupporters
+      if (!supporters.length) return null
       return (
         <div className="rounded-2xl border px-5 py-4 shadow-xl backdrop-blur-md" style={frameStyle}>
           <div className="mb-3 flex items-center gap-2">
@@ -376,155 +540,127 @@ export function OverlayPage() {
               {type === 'LEADERBOARD' ? 'Supporter leaderboard' : 'Top supporters'}
             </p>
           </div>
-          {!supporters.length ? (
-            <p className="py-3 text-center text-[11px] opacity-60">No supporters yet.</p>
-          ) : (
-            <div className="space-y-1.5">
-              {supporters.slice(0, type === 'TOP_SUPPORTER' ? 5 : 8).map((supporter) => (
-                <div
-                  key={`${supporter.rank}-${supporter.displayName}`}
-                  className="flex items-center gap-3 rounded-lg px-2.5 py-2"
-                  style={{ background: supporter.rank <= 3 ? `${accent}14` : 'transparent' }}
+          <div className="space-y-1.5">
+            {supporters.slice(0, type === 'TOP_SUPPORTER' ? 5 : 8).map((supporter) => (
+              <div
+                key={`${supporter.rank}-${supporter.displayName}`}
+                className="flex items-center gap-3 rounded-lg px-2.5 py-2"
+                style={{ background: supporter.rank <= 3 ? `${accent}14` : 'transparent' }}
+              >
+                <span
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-extrabold"
+                  style={supporter.rank === 1 ? { background: '#FFD166', color: '#1a1300' } : { background: `${accent}22`, color: accent }}
                 >
-                  <span
-                    className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-extrabold"
-                    style={supporter.rank === 1 ? { background: '#FFD166', color: '#1a1300' } : { background: `${accent}22`, color: accent }}
-                  >
-                    {supporter.rank}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11px] font-bold">{supporter.displayName}</p>
-                    <p className="text-[9px] opacity-55">
-                      {supporter.donationCount} donations{supporter.level ? ` · ${supporter.level.name}` : ''}
-                    </p>
-                  </div>
-                  <span className="text-[11px] font-bold" style={{ color: accent }}>{formatIdr(supporter.totalAmount)}</span>
+                  {supporter.rank}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[11px] font-bold">{supporter.displayName}</p>
+                  <p className="text-[9px] opacity-55">
+                    {supporter.donationCount} donations{supporter.level ? ` · ${supporter.level.name}` : ''}
+                  </p>
                 </div>
-              ))}
-            </div>
-          )}
+                <span className="text-[11px] font-bold" style={{ color: accent }}>{formatIdr(supporter.totalAmount)}</span>
+              </div>
+            ))}
+          </div>
         </div>
       )
     }
 
     if (type === 'RECENT_DONOR') {
       const donations = recent.slice(0, 6)
+      if (!donations.length) return null
       return (
         <div className="rounded-2xl border px-5 py-4 shadow-xl backdrop-blur-md" style={frameStyle}>
           <div className="mb-3 flex items-center gap-2">
             <Heart className="h-4 w-4" style={{ color: accent }} />
             <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Recent donations</p>
           </div>
-          {!donations.length ? (
-            <p className="py-3 text-center text-[11px] opacity-60">No donations yet.</p>
-          ) : (
-            <div className="space-y-2">
-              {donations.map((donation) => (
-                <div key={donation.id} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accent }} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-1.5"><p className="truncate text-[11px] font-bold">{donation.donorName}</p>{Number(donation.amountIdr) >= 10000 && donation.donorSocials?.youtube ? <span className="rounded border border-white/15 px-1 text-[8px] text-white/70">YT</span> : null}{Number(donation.amountIdr) >= 10000 && donation.donorSocials?.tiktok ? <span className="rounded border border-white/15 px-1 text-[8px] text-white/70">TT</span> : null}</div>
-                      <span className="shrink-0 text-[11px] font-bold" style={{ color: accent }}>{formatIdr(donation.amountIdr)}</span>
-                    </div>
-                    {donation.message ? <p className="line-clamp-1 text-[10px] italic opacity-60">“{donation.message}”</p> : null}
+          <div className="space-y-2">
+            {donations.map((donation) => (
+              <div key={donation.id} className="flex items-start gap-2.5">
+                <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accent }} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5"><p className="truncate text-[11px] font-bold">{donation.donorName}</p>{Number(donation.amountIdr) >= 10000 && donation.donorSocials?.youtube ? <span className="rounded border border-white/15 px-1 text-[8px] text-white/70">YT</span> : null}{Number(donation.amountIdr) >= 10000 && donation.donorSocials?.tiktok ? <span className="rounded border border-white/15 px-1 text-[8px] text-white/70">TT</span> : null}</div>
+                    <span className="shrink-0 text-[11px] font-bold" style={{ color: accent }}>{formatIdr(donation.amountIdr)}</span>
                   </div>
+                  {donation.message ? <p className="line-clamp-1 text-[10px] italic opacity-60">“{donation.message}”</p> : null}
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            ))}
+          </div>
         </div>
       )
     }
 
     if (type === 'ACHIEVEMENT') {
       const achievement = liveAchievement ?? data.achievements[0] ?? null
+      if (!achievement) return null
       return (
         <div className={cn('rounded-2xl border px-6 py-5 text-center shadow-2xl backdrop-blur-md', animationClass(config?.animation ?? 'slide-up'))} style={frameStyle}>
-          {achievement ? (
-            <div className="animate-fade-up">
-              <span
-                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
-                style={{ background: `${achievement.color || accent}22`, color: achievement.color || accent }}
-              >
-                <Trophy className="h-7 w-7" />
-              </span>
-              <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: accent }}>Achievement unlocked</p>
-              <p className="mt-1 text-xl font-extrabold">{achievement.name}</p>
-              <p className="mt-1 text-[11px] opacity-75">{achievement.description}</p>
-              <p className="mt-2 text-[11px] font-semibold" style={{ color: accent }}>{achievement.supporter}</p>
-            </div>
-          ) : (
-            <div>
-              <Sparkles className="mx-auto h-8 w-8 opacity-50" />
-              <p className="mt-2 text-sm font-bold">Waiting for the next achievement</p>
-              <p className="text-[11px] opacity-60">Supporter badges appear here when unlocked.</p>
-            </div>
-          )}
+          <div className="animate-fade-up">
+            <span
+              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
+              style={{ background: `${achievement.color || accent}22`, color: achievement.color || accent }}
+            >
+              <Trophy className="h-7 w-7" />
+            </span>
+            <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: accent }}>Achievement unlocked</p>
+            <p className="mt-1 text-xl font-extrabold">{achievement.name}</p>
+            <p className="mt-1 text-[11px] opacity-75">{achievement.description}</p>
+            <p className="mt-2 text-[11px] font-semibold" style={{ color: accent }}>{achievement.supporter}</p>
+          </div>
         </div>
       )
     }
 
     if (type === 'CHALLENGE') {
       const challenge = data.challenge
+      if (!challenge) return null
       return (
         <div className="rounded-2xl border px-6 py-5 shadow-xl backdrop-blur-md" style={frameStyle}>
-          {challenge ? (
-            <div>
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4" style={{ color: accent }} />
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Community challenge</p>
-                </div>
-                <span className="text-[10px] opacity-60">{formatDate(challenge.endsAt)}</span>
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4" style={{ color: accent }} />
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Community challenge</p>
               </div>
-              <p className="mt-2 text-lg font-extrabold">{challenge.title}</p>
-              {challenge.description ? <p className="mt-1 line-clamp-2 text-[11px] opacity-70">{challenge.description}</p> : null}
-              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full transition-all duration-700"
-                  style={{ width: `${percent(challenge.currentAmount, challenge.targetAmount)}%`, background: accent }}
-                />
-              </div>
-              <div className="mt-2 flex items-center justify-between text-[11px]">
-                <span className="font-bold" style={{ color: accent }}>{formatIdr(challenge.currentAmount)}</span>
-                <span className="opacity-60">of {formatIdr(challenge.targetAmount)}</span>
-              </div>
-              {challenge.rewardDescription ? (
-                <p className="mt-2 rounded-lg px-2.5 py-1.5 text-[10px] font-semibold" style={{ background: `${accent}14`, color: accent }}>
-                  Reward: {challenge.rewardDescription}
-                </p>
-              ) : null}
+              <span className="text-[10px] opacity-60">{formatDate(challenge.endsAt)}</span>
             </div>
-          ) : (
-            <div className="py-2 text-center">
-              <Users className="mx-auto h-7 w-7 opacity-50" />
-              <p className="mt-2 text-sm font-bold">No active challenge</p>
-              <p className="text-[11px] opacity-60">Community challenges appear here when they start.</p>
+            <p className="mt-2 text-lg font-extrabold">{challenge.title}</p>
+            {challenge.description ? <p className="mt-1 line-clamp-2 text-[11px] opacity-70">{challenge.description}</p> : null}
+            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full transition-all duration-700"
+                style={{ width: `${percent(challenge.currentAmount, challenge.targetAmount)}%`, background: accent }}
+              />
             </div>
-          )}
+            <div className="mt-2 flex items-center justify-between text-[11px]">
+              <span className="font-bold" style={{ color: accent }}>{formatIdr(challenge.currentAmount)}</span>
+              <span className="opacity-60">of {formatIdr(challenge.targetAmount)}</span>
+            </div>
+            {challenge.rewardDescription ? (
+              <p className="mt-2 rounded-lg px-2.5 py-1.5 text-[10px] font-semibold" style={{ background: `${accent}14`, color: accent }}>
+                Reward: {challenge.rewardDescription}
+              </p>
+            ) : null}
+          </div>
         </div>
       )
     }
 
     return <EmptyOverlay text="Unknown overlay type" />
-  }, [data, config, accent, background, textColor, currentAlert, liveAchievement, recent])
+  }, [data, config, accent, background, textColor, currentAlert, liveAchievement, recent, liveChat])
 
   const alignment = config?.alignment === 'left' ? 'flex-start' : config?.alignment === 'right' ? 'flex-end' : 'center'
 
   if (isLoading) {
-    return <div className="overlay-page fixed inset-0 flex items-center justify-center text-xs text-white/40">Loading overlay…</div>
+    return null
   }
 
   if (error || !data) {
-    return (
-      <div className="overlay-page fixed inset-0 flex items-center justify-center p-6">
-        <div className="max-w-sm rounded-2xl border border-coral/30 bg-[#111]/95 p-6 text-center text-[#F5F5F3] shadow-2xl">
-          <p className="text-sm font-bold">This overlay is not valid</p>
-          <p className="mt-1 text-[11px] text-[#8E8E8E]">The token may have been rotated or disabled. Generate a fresh URL from Overlay Studio.</p>
-        </div>
-      </div>
-    )
+    return null
   }
 
   return (

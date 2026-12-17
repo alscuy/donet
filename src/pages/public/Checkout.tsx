@@ -11,12 +11,12 @@ import {
   Clock3,
   Download,
   ExternalLink,
-  FlaskConical,
   Lock,
   Printer,
   QrCode,
   RefreshCw,
   ShieldCheck,
+  Smartphone,
   XCircle,
 } from 'lucide-react'
 import { PublicContainer } from '@/components/PublicLayout'
@@ -83,7 +83,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
   const { reference = '' } = useParams()
   const queryClient = useQueryClient()
   const reduce = useReducedMotion()
-  const [simulating, setSimulating] = useState(false)
+  const [confirming, setConfirming] = useState(false)
 
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ['checkout', reference],
@@ -97,18 +97,18 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
   const isDead = data ? ['EXPIRED', 'FAILED', 'REFUNDED'].includes(data.status) : false
   const { remaining, label } = useCountdown(isPending ? data?.expiresAt ?? null : null)
 
-  const simulate = async () => {
+  const confirmPayment = async () => {
     if (!data) return
-    setSimulating(true)
+    setConfirming(true)
     try {
-      await api.post(`/public/donations/${data.reference}/simulate`)
-      toast.success('Sandbox payment simulated. Waiting for the webhook status…')
+      await api.post(`/public/donations/${data.reference}/confirm`)
+      toast.success('Payment confirmed! Thank you for your support.')
       await queryClient.invalidateQueries({ queryKey: ['checkout', reference] })
       await refetch()
     } catch (caught) {
       toast.error(errorMessage(caught))
     } finally {
-      setSimulating(false)
+      setConfirming(false)
     }
   }
 
@@ -172,17 +172,17 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                   </p>
                   <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-[28px]">
                     {isPaid
-                      ? 'Thank you = your support is recorded.'
+                      ? 'Thank you — your support is recorded.'
                       : isDead
                         ? 'This payment window has closed.'
                         : 'Scan to complete your support.'}
                   </h1>
                   <p className="mt-2 max-w-md text-[12px] leading-relaxed text-muted">
                     {isPaid
-                      ? 'The gateway confirmed your payment. The amount has been added to the creator’s ledger.'
+                      ? 'Your payment is confirmed. The amount has been added to the creator’s ledger.'
                       : isDead
                         ? 'This transaction can no longer be paid. Start a new donation from the creator page.'
-                        : 'The status updates automatically once the gateway sends a verified webhook. Keep this page open until it finishes.'}
+                        : 'Scan the QRIS code with ShopeePay, then tap Already Pay below to confirm your support.'}
                   </p>
                 </div>
                 <span
@@ -209,7 +209,11 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                     transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                     className="rounded-2xl bg-white p-4 shadow-[0_24px_70px_-30px_rgba(255,255,255,0.35)]"
                   >
-                    <QRCodeSVG value={data.payment.qrString} className="h-auto w-full" size={220} level="H" />
+                    {data.payment.qrUrl && /\.(jpg|jpeg|png|webp)(\?|$)/i.test(data.payment.qrUrl) ? (
+                      <img src={data.payment.qrUrl} alt="QRIS payment code" className="h-auto w-full rounded-lg object-contain" />
+                    ) : (
+                      <QRCodeSVG value={data.payment.qrString} className="h-auto w-full" size={220} level="H" />
+                    )}
                   </motion.div>
                 ) : isPaid ? (
                   <div className="flex flex-col items-center justify-center rounded-2xl border border-mint/20 bg-mint/[0.05] px-4 py-9 text-center">
@@ -253,24 +257,29 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                   </div>
                 ) : null}
 
-                {isPending && data.payment.sandbox ? (
-                  <div className="no-print mt-3 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-3">
-                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-amber-200">
-                      <FlaskConical className="h-3.5 w-3.5" />
-                      Sandbox mode
-                    </p>
-                    <p className="mt-1 text-[10px] leading-relaxed text-amber-100/70">
-                      The simulator is only available in development. No real money moves.
+                {isPending ? (
+                  <div className="no-print mt-3 rounded-xl border border-[#EE4D2D]/30 bg-[#EE4D2D]/[0.07] p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#FF886B]">
+                        <Smartphone className="h-3.5 w-3.5" />
+                        ShopeePay · QRIS
+                      </span>
+                      <span className="rounded-full bg-[#EE4D2D]/20 px-2 py-0.5 text-[9px] font-semibold text-[#FFB29F]">
+                        Instant
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[10px] leading-relaxed text-ink/75">
+                      Pay via ShopeePay or any QRIS app, then tap the button below to confirm.
                     </p>
                     <Button
-                      variant="outline"
+                      variant="primary"
                       size="sm"
-                      className="mt-2.5 w-full"
-                      loading={simulating}
-                      onClick={simulate}
-                      leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                      className="mt-3 w-full bg-[#EE4D2D] text-white hover:bg-[#d94122]"
+                      loading={confirming}
+                      onClick={confirmPayment}
+                      leftIcon={<CheckCircle2 className="h-4 w-4" />}
                     >
-                      Simulate payment
+                      Already Pay
                     </Button>
                   </div>
                 ) : null}
@@ -288,7 +297,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                   ) : null}
                   <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-3 text-[10px]">
                     <span className="text-muted">Method</span>
-                    <span className="font-semibold text-ink">QRIS · {data.payment.provider}</span>
+                    <span className="font-semibold text-ink">QRIS · ShopeePay</span>
                   </div>
                 </div>
 

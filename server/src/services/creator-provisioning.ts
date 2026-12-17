@@ -15,6 +15,7 @@ const OVERLAY_DEFAULTS: Array<{
     | 'ACHIEVEMENT'
     | 'CHALLENGE'
     | 'LEADERBOARD'
+    | 'LIVE_CHAT'
   name: string
   width: number
   height: number
@@ -23,12 +24,13 @@ const OVERLAY_DEFAULTS: Array<{
   { type: 'DONATION_ALERT', name: 'Donation Alert', width: 900, height: 320, durationSec: 8 },
   { type: 'GOAL', name: 'Goal Progress', width: 720, height: 200, durationSec: 0 },
   { type: 'MEDIA', name: 'Media Player', width: 960, height: 540, durationSec: 0 },
-  { type: 'PLAYLIST', name: 'Playlist Queue', width: 520, height: 400, durationSec: 0 },
+  { type: 'PLAYLIST', name: 'Playlist & Spotify', width: 520, height: 420, durationSec: 0 },
   { type: 'TOP_SUPPORTER', name: 'Top Supporters', width: 520, height: 480, durationSec: 0 },
   { type: 'RECENT_DONOR', name: 'Recent Donors', width: 520, height: 300, durationSec: 0 },
   { type: 'ACHIEVEMENT', name: 'Achievement Alert', width: 900, height: 300, durationSec: 8 },
   { type: 'CHALLENGE', name: 'Community Challenge', width: 720, height: 220, durationSec: 0 },
   { type: 'LEADERBOARD', name: 'Donation Leaderboard', width: 560, height: 520, durationSec: 0 },
+  { type: 'LIVE_CHAT', name: 'Double-Stream Live Chat', width: 460, height: 560, durationSec: 0 },
 ]
 
 export async function provisionCreator(
@@ -115,10 +117,16 @@ export async function provisionCreator(
 export function creatorPreferenceData(input: {
   donationMin?: number
   donationMax?: number
+  donationPresets?: number[]
   donationMessageLimit?: number
   anonymousAllowed?: boolean
   mediaMinDonation?: number
+  musicMinDonation?: number
+  alertMinDonation?: number
+  alertDurationRules?: Array<{ minAmountIdr: number; durationSec: number }>
+  mediaMinDurationSec?: number
   mediaMaxDurationSec?: number
+  mediaMaxItems?: number
   mediaAutoApprove?: boolean
   imageUploadAllowed?: boolean
   videoUploadAllowed?: boolean
@@ -134,10 +142,16 @@ export function creatorPreferenceData(input: {
   return {
     ...(input.donationMin !== undefined ? { donationMin: input.donationMin } : {}),
     ...(input.donationMax !== undefined ? { donationMax: input.donationMax } : {}),
+    ...(input.donationPresets !== undefined ? { donationPresets: input.donationPresets as Prisma.InputJsonValue } : {}),
     ...(input.donationMessageLimit !== undefined ? { donationMessageLimit: input.donationMessageLimit } : {}),
     ...(input.anonymousAllowed !== undefined ? { anonymousAllowed: input.anonymousAllowed } : {}),
     ...(input.mediaMinDonation !== undefined ? { mediaMinDonation: input.mediaMinDonation } : {}),
+    ...(input.musicMinDonation !== undefined ? { musicMinDonation: input.musicMinDonation } : {}),
+    ...(input.alertMinDonation !== undefined ? { alertMinDonation: input.alertMinDonation } : {}),
+    ...(input.alertDurationRules !== undefined ? { alertDurationRules: input.alertDurationRules as Prisma.InputJsonValue } : {}),
+    ...(input.mediaMinDurationSec !== undefined ? { mediaMinDurationSec: input.mediaMinDurationSec } : {}),
     ...(input.mediaMaxDurationSec !== undefined ? { mediaMaxDurationSec: input.mediaMaxDurationSec } : {}),
+    ...(input.mediaMaxItems !== undefined ? { mediaMaxItems: input.mediaMaxItems } : {}),
     ...(input.mediaAutoApprove !== undefined ? { mediaAutoApprove: input.mediaAutoApprove } : {}),
     ...(input.imageUploadAllowed !== undefined ? { imageUploadAllowed: input.imageUploadAllowed } : {}),
     ...(input.videoUploadAllowed !== undefined ? { videoUploadAllowed: input.videoUploadAllowed } : {}),

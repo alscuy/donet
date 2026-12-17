@@ -169,10 +169,21 @@ publicRouter.get('/creators/:username', async (req, res) => {
           currency: settings?.currency ?? 'IDR',
           donationMin: settings?.donationMin ?? 10000,
           donationMax: settings?.donationMax ?? 50_000_000,
+          donationPresets: Array.isArray(settings?.donationPresets)
+            ? (settings.donationPresets as number[])
+            : [10000, 25000, 50000, 100000, 250000, 500000],
           donationMessageLimit: settings?.donationMessageLimit ?? 200,
           anonymousAllowed: settings?.anonymousAllowed ?? true,
           mediaMinDonation: settings?.mediaMinDonation ?? 25000,
+          musicMinDonation: settings?.musicMinDonation ?? 0,
+          alertMinDonation: settings?.alertMinDonation ?? 0,
+          alertDurationSec: settings?.alertDurationSec ?? 8,
+          alertDurationRules: Array.isArray(settings?.alertDurationRules)
+            ? (settings.alertDurationRules as Array<{ minAmountIdr: number; durationSec: number }>)
+            : [],
+          mediaMinDurationSec: settings?.mediaMinDurationSec ?? 10,
           mediaMaxDurationSec: settings?.mediaMaxDurationSec ?? 300,
+          mediaMaxItems: settings?.mediaMaxItems ?? 10,
           mediaAutoApprove: settings?.mediaAutoApprove ?? false,
           imageUploadAllowed: settings?.imageUploadAllowed ?? true,
           videoUploadAllowed: settings?.videoUploadAllowed ?? true,
@@ -180,7 +191,7 @@ publicRouter.get('/creators/:username', async (req, res) => {
           mediaUploadMaxMb: settings?.mediaUploadMaxMb ?? 25,
           enabledProviders: Array.isArray(settings?.enabledProviders)
             ? (settings?.enabledProviders as string[])
-            : ['YOUTUBE', 'TIKTOK'],
+            : ['YOUTUBE', 'TIKTOK', 'SPOTIFY'],
           accentColor: settings?.accentColor ?? '#F4F4F2',
         },
       },
@@ -362,6 +373,13 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
     const parsed = parseMediaUrl(input.mediaUrl)
     if (!isProviderEnabled(settings.enabledProviders, parsed.provider)) {
       throw ApiError.badRequest(`${parsed.provider} links are currently not accepted by this creator.`, 'MEDIA_PROVIDER_DISABLED')
+    }
+    if ((parsed.provider as string) === 'SPOTIFY' && settings.musicMinDonation > 0 && amountIdr < settings.musicMinDonation) {
+      throw ApiError.badRequest(
+        `Music requests require a minimum donation of Rp${settings.musicMinDonation.toLocaleString('id-ID')}.`,
+        'MUSIC_MIN_DONATION',
+        { musicMinDonation: settings.musicMinDonation },
+      )
     }
     mediaData = await enrichYoutubeMetadata(parsed)
   }
@@ -595,7 +613,7 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
         sandbox: charge.provider === 'SANDBOX',
       },
       creator: { username: creator.username, displayName: creator.displayName },
-      note: 'QRIS diproses dalam IDR. Status pembayaran dikonfirmasi oleh webhook payment gateway, bukan oleh tombol kembali.',
+      note: 'QRIS diproses dalam IDR melalui ShopeePay.',
     },
   })
 })
@@ -711,6 +729,28 @@ publicRouter.get('/public/donations/:reference', async (req, res) => {
       creator: donation.creator,
     },
   })
+})
+
+publicRouter.post('/public/donations/:reference/confirm', donationLimiter, async (req, res) => {
+  const reference = String(req.params.reference)
+  await markExpiredIfNeeded(reference)
+  const donationLookup = await prisma.donation.findUnique({
+    where: { reference },
+    include: { payment: true },
+  })
+  if (!donationLookup?.payment) throw ApiError.notFound('Transaksi tidak ditemukan', 'PAYMENT_NOT_FOUND')
+  const payment = donationLookup.payment
+  if (payment.status === 'EXPIRED' || payment.status === 'FAILED') {
+    throw ApiError.badRequest('Transaksi sudah kedaluwarsa atau gagal. Buat donasi baru.', 'PAYMENT_EXPIRED')
+  }
+  const result = await processPaymentNotification({
+    providerRef: payment.providerRef,
+    status: 'PAID',
+    grossAmount: num(payment.grossAmount),
+    providerTransactionId: payment.providerTransactionId ?? `spay_${Date.now()}`,
+    raw: { channel: 'SHOPEEPAY', confirmedVia: 'already_pay', paidAt: new Date().toISOString() },
+  })
+  res.json({ data: { reference, status: result.outcome === 'ALREADY_PAID' ? 'PAID' : result.outcome } })
 })
 
 publicRouter.post('/public/donations/:reference/simulate', donationLimiter, async (req, res) => {

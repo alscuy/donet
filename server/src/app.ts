@@ -40,9 +40,6 @@ export function createApp() {
       exposedHeaders: ['Content-Disposition'],
     }),
   )
-  // Webhook KiPay dibaca sebagai body mentah agar signature HMAC dapat diverifikasi
-  // sebelum express.json menguraikan body menjadi objek.
-  app.use('/api/webhooks/kipay', express.raw({ type: '*/*', limit: '2mb' }))
   app.use(compression())
   app.use(express.json({ limit: '2mb' }))
   app.use(express.urlencoded({ extended: true, limit: '2mb' }))

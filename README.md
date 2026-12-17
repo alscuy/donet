@@ -160,12 +160,9 @@ All local URLs use `APP_URL` (`https://donet-stream.vercel.app`), e.g.:
 - `https://donet-stream.vercel.app/receipt/<reference>`
 - `https://donet-stream.vercel.app/overlay/<slug>/<token>`
 
-## Payments — KiPay QRIS
+## Payments — QRIS (qriss.jpg)
 
-- `PAYMENT_PROVIDER="kipay"` uses KiPay (`KIPAY_BASE_URL`, `KIPAY_API_KEY`, `KIPAY_PAYMENT_URL`, `KIPAY_WEBHOOK_SECRET`).
-- `PAYMENT_PROVIDER="sandbox"` creates simulated QRIS payments for local development (auto-disabled in production).
-- Webhook endpoint: `POST /api/webhooks/kipay` — authenticated with the configured HMAC/webhook secret; unverified payloads are rejected.
-- Donation status is **never** marked paid by the frontend redirect or button. The checkout page polls `GET /api/public/donations/:reference`, and payment confirmation only comes from a verified webhook (or the explicit sandbox simulation endpoint in non-production).
+- Uses static QRIS image (`qriss.jpg`) for payments.
 - All balance changes are written to the append-only `WalletTransaction` ledger.
 
 ## Media uploads — Cloudinary

@@ -26,10 +26,20 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
+  SPOTIFY_CLIENT_ID: z.string().optional(),
+  SPOTIFY_CLIENT_SECRET: z.string().optional(),
+  SPOTIFY_REDIRECT_URI: z.string().optional(),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_REDIRECT_URI: z.string().optional(),
+  TIKTOK_CLIENT_KEY: z.string().optional(),
+  TIKTOK_CLIENT_SECRET: z.string().optional(),
+  TIKTOK_REDIRECT_URI: z.string().optional(),
   SANDBOX_ENABLED: z.string().default('true'),
   SANDBOX_AUTO_SETTLE_MINUTES: z.coerce.number().default(2),
   DEV_EXPOSE_OTP: z.string().default('true'),
   SEND_OTP_IN_RESPONSE: z.string().optional(),
+  SETUP_TOKEN: z.string().optional(),
 })
 
 const parsed = envSchema.safeParse(process.env)

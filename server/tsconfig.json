@@ -15,5 +15,5 @@
     "noUnusedParameters": false,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "../shared", "../api"]
+  "include": ["src", "api", "../shared"]
 }

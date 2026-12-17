@@ -1,7 +1,7 @@
 import type { Currency } from '@prisma/client'
-import { prisma } from '../db'
-import { ApiError } from '../lib/errors'
-import { num } from '../lib/serialize'
+import { prisma } from '../db.js'
+import { ApiError } from '../lib/errors.js'
+import { num } from '../lib/serialize.js'
 
 const FALLBACK_TO_IDR: Record<string, number> = {
   IDR: 1,

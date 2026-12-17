@@ -1,9 +1,9 @@
 import type { Role } from '@prisma/client'
 import type { NextFunction, Request, Response } from 'express'
 import jwt from 'jsonwebtoken'
-import { prisma } from '../db'
-import { verifyAccessToken } from '../lib/jwt'
-import { ApiError } from '../lib/errors'
+import { prisma } from '../db.js'
+import { verifyAccessToken } from '../lib/jwt.js'
+import { ApiError } from '../lib/errors.js'
 
 export type AuthContext = {
   userId: string

@@ -1,5 +1,5 @@
 import nodemailer, { type Transporter } from 'nodemailer'
-import { env } from '../config'
+import { env } from '../config.js'
 
 let transporter: Transporter | null = null
 let usingJsonTransport = false

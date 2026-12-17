@@ -1,8 +1,8 @@
 import { Router } from 'express'
-import { prisma } from '../db'
-import { env } from '../config'
-import { ApiError } from '../lib/errors'
-import { creatorPublic, donationSummary, num } from '../lib/serialize'
+import { prisma } from '../db.js'
+import { env } from '../config.js'
+import { ApiError } from '../lib/errors.js'
+import { creatorPublic, donationSummary, num } from '../lib/serialize.js'
 
 export const overlayRouter = Router()
 

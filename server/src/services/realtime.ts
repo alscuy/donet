@@ -1,9 +1,9 @@
 import type { NotificationType } from '@prisma/client'
 import type { Server as HttpServer } from 'node:http'
 import { Server } from 'socket.io'
-import { env } from '../config'
-import { prisma } from '../db'
-import { verifyAccessToken } from '../lib/jwt'
+import { env } from '../config.js'
+import { prisma } from '../db.js'
+import { verifyAccessToken } from '../lib/jwt.js'
 
 let io: Server | null = null
 

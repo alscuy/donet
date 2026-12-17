@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import type { PaymentProvider } from '@prisma/client'
-import { env } from '../config'
-import { ApiError } from '../lib/errors'
+import { env } from '../config.js'
+import { ApiError } from '../lib/errors.js'
 
 export type QrisChargeInput = {
   reference: string

@@ -1,10 +1,10 @@
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
-import { prisma } from '../db'
-import { ApiError } from '../lib/errors'
-import { env } from '../config'
-import { issueTokens } from '../services/tokens'
-import { sessionUser, userSelect } from './auth'
+import { prisma } from '../db.js'
+import { ApiError } from '../lib/errors.js'
+import { env } from '../config.js'
+import { issueTokens } from '../services/tokens.js'
+import { sessionUser, userSelect } from './auth.js'
 
 export const bootstrapRouter = Router()
 

@@ -1,6 +1,6 @@
-import { prisma } from '../db'
-import { hmacSha256 } from '../lib/crypto'
-import { env } from '../config'
+import { prisma } from '../db.js'
+import { hmacSha256 } from '../lib/crypto.js'
+import { env } from '../config.js'
 
 const MAX_ATTEMPTS = 5
 let processing = false

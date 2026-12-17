@@ -1,6 +1,6 @@
 import type { MediaProvider, Prisma } from '@prisma/client'
-import { prisma } from '../db'
-import { ApiError } from '../lib/errors'
+import { prisma } from '../db.js'
+import { ApiError } from '../lib/errors.js'
 
 type Tx = Prisma.TransactionClient
 

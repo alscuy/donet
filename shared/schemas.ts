@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CURRENCY_CODES } from './currencies'
+import { CURRENCY_CODES } from './currencies.js'
 
 export const usernameSchema = z
   .string()

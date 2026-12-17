@@ -1,11 +1,11 @@
 import http from 'node:http'
-import { createApp } from './app'
-import { env } from './config'
-import { prisma } from './db'
-import { setupRealtime } from './services/realtime'
-import { startWebhookWorker } from './services/webhooks'
-import { settleDueSandboxPayments } from './services/payments-processing'
-import { refreshRates } from './services/currency'
+import { createApp } from './app.js'
+import { env } from './config.js'
+import { prisma } from './db.js'
+import { setupRealtime } from './services/realtime.js'
+import { startWebhookWorker } from './services/webhooks.js'
+import { settleDueSandboxPayments } from './services/payments-processing.js'
+import { refreshRates } from './services/currency.js'
 
 const app = createApp()
 const server = http.createServer(app)

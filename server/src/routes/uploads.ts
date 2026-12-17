@@ -1,10 +1,10 @@
 import { Router } from 'express'
 import multer from 'multer'
 import rateLimit from 'express-rate-limit'
-import { prisma } from '../db'
-import { ApiError } from '../lib/errors'
-import { mimeToKind, storeUploadedMedia, uploadsEnabled } from '../services/uploads'
-import { authenticate } from '../middleware/auth'
+import { prisma } from '../db.js'
+import { ApiError } from '../lib/errors.js'
+import { mimeToKind, storeUploadedMedia, uploadsEnabled } from '../services/uploads.js'
+import { authenticate } from '../middleware/auth.js'
 
 export const uploadsRouter = Router()
 

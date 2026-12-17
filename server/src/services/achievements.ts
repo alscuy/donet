@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
-import { prisma } from '../db'
-import { num } from '../lib/serialize'
+import { prisma } from '../db.js'
+import { num } from '../lib/serialize.js'
 
 type Tx = Prisma.TransactionClient
 

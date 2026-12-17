@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { randomToken } from '../lib/crypto'
-import { ACHIEVEMENT_TEMPLATES } from './achievements'
+import { randomToken } from '../lib/crypto.js'
+import { ACHIEVEMENT_TEMPLATES } from './achievements.js'
 
 type Db = Prisma.TransactionClient | PrismaClient
 

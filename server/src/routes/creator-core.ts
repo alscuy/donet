@@ -1,14 +1,14 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { prisma } from '../db'
-import { ApiError } from '../lib/errors'
-import { authenticate, requireCreator } from '../middleware/auth'
-import { donationSummary, num, parsePagination } from '../lib/serialize'
-import { notifyAdmins, notifyUser, emitCreatorEvent } from '../services/realtime'
-import { triggerWebhook } from '../services/webhooks'
-import { creatorPreferenceData } from '../services/creator-provisioning'
-import { payoutAccountSchema, payoutRequestSchema } from '../../../shared/schemas'
-import { MIN_PAYOUT_IDR } from '../config'
+import { prisma } from '../db.js'
+import { ApiError } from '../lib/errors.js'
+import { authenticate, requireCreator } from '../middleware/auth.js'
+import { donationSummary, num, parsePagination } from '../lib/serialize.js'
+import { notifyAdmins, notifyUser, emitCreatorEvent } from '../services/realtime.js'
+import { triggerWebhook } from '../services/webhooks.js'
+import { creatorPreferenceData } from '../services/creator-provisioning.js'
+import { payoutAccountSchema, payoutRequestSchema } from '../../../shared/schemas.js'
+import { MIN_PAYOUT_IDR } from '../config.js'
 
 export const creatorCoreRouter = Router()
 creatorCoreRouter.use(authenticate, requireCreator)

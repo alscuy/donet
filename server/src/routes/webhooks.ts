@@ -1,9 +1,9 @@
 import { Router } from 'express'
-import { env } from '../config'
-import { prisma } from '../db'
-import { ApiError } from '../lib/errors'
-import { processPaymentNotification } from '../services/payments-processing'
-import { verifyKipayNotification } from '../services/payments'
+import { env } from '../config.js'
+import { prisma } from '../db.js'
+import { ApiError } from '../lib/errors.js'
+import { processPaymentNotification } from '../services/payments-processing.js'
+import { verifyKipayNotification } from '../services/payments.js'
 
 export const webhookRouter = Router()
 

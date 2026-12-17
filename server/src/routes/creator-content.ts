@@ -1,10 +1,10 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { prisma } from '../db'
-import { env } from '../config'
-import { ApiError } from '../lib/errors'
-import { authenticate, requireCreator } from '../middleware/auth'
-import { num, parsePagination } from '../lib/serialize'
+import { prisma } from '../db.js'
+import { env } from '../config.js'
+import { ApiError } from '../lib/errors.js'
+import { authenticate, requireCreator } from '../middleware/auth.js'
+import { num, parsePagination } from '../lib/serialize.js'
 import {
   achievementSchema,
   actionSchema,
@@ -16,11 +16,11 @@ import {
   webhookEndpointSchema,
   WEBHOOK_EVENTS,
   type OverlayTypeValue,
-} from '../../../shared/schemas'
-import { enqueueApprovedMedia, getMediaQueue } from '../services/media'
-import { emitCreatorEvent, notifyUser } from '../services/realtime'
-import { queueTestWebhook, triggerWebhook } from '../services/webhooks'
-import { randomHex, randomToken } from '../lib/crypto'
+} from '../../../shared/schemas.js'
+import { enqueueApprovedMedia, getMediaQueue } from '../services/media.js'
+import { emitCreatorEvent, notifyUser } from '../services/realtime.js'
+import { queueTestWebhook, triggerWebhook } from '../services/webhooks.js'
+import { randomHex, randomToken } from '../lib/crypto.js'
 
 export const creatorContentRouter = Router()
 creatorContentRouter.use(authenticate, requireCreator)
@@ -846,7 +846,7 @@ creatorContentRouter.get('/connected-accounts', async (req, res) => {
 creatorContentRouter.get('/connected-accounts/:provider/start', async (req, res) => {
   const provider = String(req.params.provider).toUpperCase()
   const state = Buffer.from(JSON.stringify({ creatorId: req.auth!.creatorProfileId!, provider, t: Date.now() })).toString('base64url')
-  const app = (await import('../config')).env
+  const app = (await import('../config.js')).env
 
   if (provider === 'SPOTIFY') {
     if (!app.SPOTIFY_CLIENT_ID) throw ApiError.badRequest('Spotify is not configured. Add SPOTIFY_CLIENT_ID/SECRET in .env.')

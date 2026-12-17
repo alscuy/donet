@@ -1,10 +1,10 @@
 import bcrypt from 'bcryptjs'
 import type { OtpPurpose, User } from '@prisma/client'
-import { env } from '../config'
-import { prisma } from '../db'
-import { ApiError } from '../lib/errors'
-import { numericCode } from '../lib/crypto'
-import { sendOtpEmail } from './email'
+import { env } from '../config.js'
+import { prisma } from '../db.js'
+import { ApiError } from '../lib/errors.js'
+import { numericCode } from '../lib/crypto.js'
+import { sendOtpEmail } from './email.js'
 
 const OTP_TTL_MINUTES = 10
 const RESEND_COOLDOWN_SECONDS = 60

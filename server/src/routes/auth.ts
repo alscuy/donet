@@ -1,9 +1,9 @@
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import rateLimit from 'express-rate-limit'
-import { prisma } from '../db'
-import { ApiError } from '../lib/errors'
-import { authenticate } from '../middleware/auth'
+import { prisma } from '../db.js'
+import { ApiError } from '../lib/errors.js'
+import { authenticate } from '../middleware/auth.js'
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -12,17 +12,17 @@ import {
   registerSchema,
   resendOtpSchema,
   resetPasswordSchema,
-} from '../../../shared/schemas'
-import { requestOtp, verifyOtp } from '../services/otp'
+} from '../../../shared/schemas.js'
+import { requestOtp, verifyOtp } from '../services/otp.js'
 import {
   clearRefreshCookie,
   issueTokens,
   revokeAllUserTokens,
   revokeRefreshToken,
-} from '../services/tokens'
-import { provisionCreator } from '../services/creator-provisioning'
-import { sha256 } from '../lib/crypto'
-import { env } from '../config'
+} from '../services/tokens.js'
+import { provisionCreator } from '../services/creator-provisioning.js'
+import { sha256 } from '../lib/crypto.js'
+import { env } from '../config.js'
 
 export const authRouter = Router()
 

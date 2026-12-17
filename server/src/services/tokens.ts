@@ -1,9 +1,9 @@
 import type { Response } from 'express'
 import type { Role } from '@prisma/client'
-import { prisma } from '../db'
-import { env } from '../config'
-import { randomToken, sha256 } from '../lib/crypto'
-import { signAccessToken } from '../lib/jwt'
+import { prisma } from '../db.js'
+import { env } from '../config.js'
+import { randomToken, sha256 } from '../lib/crypto.js'
+import { signAccessToken } from '../lib/jwt.js'
 
 const REFRESH_COOKIE = 'donet_refresh'
 

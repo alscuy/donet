@@ -1,8 +1,8 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { env } from '../config'
-import { ApiError } from '../lib/errors'
+import { env } from '../config.js'
+import { ApiError } from '../lib/errors.js'
 
 export type UploadKind = 'IMAGE' | 'VIDEO' | 'AUDIO'
 

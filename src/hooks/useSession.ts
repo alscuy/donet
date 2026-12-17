@@ -69,9 +69,15 @@ export function useDashboardRealtime(enabled = true) {
 
   useEffect(() => {
     if (!enabled || !token) return
-    const socket = connectSocket(token)
     const invalidate = (...keys: string[]) => {
       keys.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }))
+    }
+    const socket = connectSocket(token)
+    if (!socket) {
+      const timer = window.setInterval(() => {
+        invalidate('notifications', 'dashboard')
+      }, 30_000)
+      return () => window.clearInterval(timer)
     }
     const onNotification = (notification: { title?: string; body?: string }) => {
       toast(notification.title ?? 'New notification', { description: notification.body })

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import { Crown, Heart, Image as ImageIcon, ListMusic, Play, Sparkles, Target, Trophy, Users } from 'lucide-react'
 import { api } from '@/lib/api'
-import { connectSocket, disconnectSocket } from '@/lib/socket'
+import { connectSocket, disconnectSocket, isSocketSupported } from '@/lib/socket'
 import type { OverlayData, QueueItem } from '@/lib/types'
 import { cn, formatDate, formatIdr, percent } from '@/lib/utils'
 import { ProviderIcon } from '@/components/BrandIcons'
@@ -122,7 +122,7 @@ export function OverlayPage() {
     queryKey: ['overlay', token],
     queryFn: () => api.get<OverlayData>(`/overlay/${token}`),
     enabled: Boolean(token),
-    refetchInterval: 60_000,
+    refetchInterval: isSocketSupported() ? 60_000 : 10_000,
     retry: 1,
   })
 
@@ -160,6 +160,7 @@ export function OverlayPage() {
   useEffect(() => {
     if (!token) return
     const socket = connectSocket()
+    if (!socket) return
     socket.on('connect', () => socket.emit('overlay:subscribe', token))
     if (socket.connected) socket.emit('overlay:subscribe', token)
 

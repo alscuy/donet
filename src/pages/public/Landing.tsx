@@ -22,7 +22,7 @@ const steps = [
   {
     number: '01',
     title: 'Claim your handle',
-    body: 'Create your account and get a public page at /@username. Add a bio, links, and a goal so people know what they are supporting.',
+    body: 'Create your account and get a creator page at /@username. Add a bio, links, and a goal so people know what they are supporting.',
   },
   {
     number: '02',
@@ -93,7 +93,7 @@ const faqs = [
   },
   {
     q: 'Do viewers need an account to donate?',
-    a: 'No. Viewers open your public page, enter their name or stay anonymous, choose an amount, and pay with their preferred QRIS-enabled banking or e-wallet app. Signing in is only required for creators and administrators.',
+    a: 'No. Viewers open your creator page, enter their name or stay anonymous, choose an amount, and pay with their preferred QRIS-enabled banking or e-wallet app. Signing in is only required for creators and administrators.',
   },
   {
     q: 'How are media attachments moderated?',
@@ -193,7 +193,7 @@ export function LandingPage() {
                     <LogoMark size={26} />
                     <div>
                       <p className="text-[11px] font-semibold text-ink">donet / @creator</p>
-                      <p className="text-[9px] uppercase tracking-[0.18em] text-muted">Public donation page</p>
+                      <p className="text-[9px] uppercase tracking-[0.18em] text-muted">Creator page</p>
                     </div>
                   </div>
                   <span className="rounded-full border border-white/[0.09] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
@@ -295,7 +295,7 @@ export function LandingPage() {
                 </Link>
                 <span className="h-4 w-px bg-white/10" />
                 <Link to="/explore" className="text-[13px] text-muted transition-colors hover:text-ink">
-                  See public pages
+                  See creator pages
                 </Link>
               </div>
             </Reveal>

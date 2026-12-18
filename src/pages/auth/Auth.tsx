@@ -45,7 +45,7 @@ function AuthShell({
               Support that lands with the moment.
             </h2>
             <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-muted">
-              One account gives you a public donation page, QRIS checkout, media moderation, OBS overlays, goals, and a ledger-backed wallet.
+              One account gives you a creator page, QRIS checkout, media moderation, OBS overlays, goals, and a ledger-backed wallet.
             </p>
             <div className="mt-8 space-y-3">
               {[
@@ -273,7 +273,7 @@ export function RegisterPage() {
   return (
     <AuthShell
       title="Create your page"
-      subtitle="Free to start. Every new creator account comes with a public donation page, overlays, and a wallet."
+      subtitle="Free to start. Every new creator account comes with a creator page, overlays, and a wallet."
       footer={
         <>
           Already have an account?{' '}

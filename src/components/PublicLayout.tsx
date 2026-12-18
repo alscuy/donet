@@ -41,7 +41,7 @@ export function PublicLayout() {
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      <AmbientBackground fixed intensity={0.92} light={0.95} />
+      <AmbientBackground fixed intensity={1.05} light={1.1} />
 
       <header
         className={cn(

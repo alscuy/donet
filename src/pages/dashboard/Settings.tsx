@@ -518,14 +518,14 @@ export function SettingsPage() {
                     onClick={() => window.open(data.publicUrl, '_blank', 'noopener')}
                     leftIcon={<ExternalLink className="h-3.5 w-3.5" />}
                   >
-                    Open public page
+                    Open creator page
                   </Button>
                 ) : null}
                 <Switch
                   checked={data?.profile.donationPageEnabled ?? true}
                   onChange={(value) => void toggleDonationPage(value)}
                   label="Accept donations on my page"
-                  description="When paused, the public page hides the donation form."
+                  description="When paused, the creator page hides the donation form."
                 />
               </CardContent>
             </Card>
@@ -637,7 +637,7 @@ export function SettingsPage() {
                   checked={settings.anonymousAllowed}
                   onChange={(value) => patchSettings({ anonymousAllowed: value })}
                   label="Allow anonymous donations"
-                  description="Supporters can hide their name from your public page and overlays."
+                  description="Supporters can hide their name from your creator page and overlays."
                 />
               </div>
               <Alert tone="info">

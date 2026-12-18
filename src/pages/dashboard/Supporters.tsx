@@ -37,7 +37,7 @@ export function SupportersPage() {
     <div>
       <PageHeader
         title="Supporters"
-        description="Supporter leaderboard ranked by cumulative support. Click Passport to view the supporter's public page."
+        description="Supporter leaderboard ranked by cumulative support. Click Passport to view the supporter's creator page."
       />
 
       <div className="mb-3 grid gap-2.5 sm:grid-cols-3">

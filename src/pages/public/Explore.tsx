@@ -63,7 +63,7 @@ export function ExplorePage() {
               Find creators worth supporting.
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Browse public donation pages, see active goals, and send support directly. Every checkout runs securely over
+              Browse creator pages, see active goals, and send support directly. Every checkout runs securely over
               QRIS and settles in Indonesian Rupiah.
             </p>
           </div>
@@ -122,7 +122,7 @@ export function ExplorePage() {
           </p>
           <p className="flex items-center gap-1.5 text-[10px] font-semibold text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-mint" />
-            Public pages are active and accepting support
+            Creator pages are active and accepting support
           </p>
         </div>
 

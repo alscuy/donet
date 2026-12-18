@@ -576,7 +576,7 @@ function ChallengesSection({ challenges, loading, error, onRefresh }: { challeng
         open={Boolean(cancelTarget)}
         onOpenChange={(change) => !change && setCancelTarget(null)}
         title="Cancel challenge?"
-        description="The challenge will be marked as cancelled and hidden from the public page. Donations are kept."
+        description="The challenge will be marked as cancelled and hidden from the creator page. Donations are kept."
         confirmLabel="Cancel challenge"
         loading={cancelling}
         onConfirm={() => void cancel()}

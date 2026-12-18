@@ -324,7 +324,7 @@ export function GoalsPage() {
         open={Boolean(cancelTarget)}
         onOpenChange={(open) => !open && setCancelTarget(null)}
         title="Cancel goal?"
-        description="The goal will be marked as cancelled and hidden from the public page. Donations already received are kept and not deleted."
+        description="The goal will be marked as cancelled and hidden from the creator page. Donations already received are kept and not deleted."
         confirmLabel="Cancel goal"
         loading={cancelling}
         onConfirm={() => void cancel()}

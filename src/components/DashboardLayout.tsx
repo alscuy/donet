@@ -256,7 +256,7 @@ export function DashboardLayout() {
             {!isAdmin ? (
               <Link to={publicPath} target="_blank" className={cn(buttonClasses('outline', 'sm'), 'hidden sm:inline-flex')}>
                 <ExternalLink className="h-3.5 w-3.5" />
-                Public page
+                Creator page
               </Link>
             ) : null}
             <NotificationBell />

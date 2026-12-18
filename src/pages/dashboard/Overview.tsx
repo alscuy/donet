@@ -62,7 +62,7 @@ export function OverviewPage() {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.12] px-3.5 py-2 text-xs font-semibold text-ink hover:bg-white/[0.05]"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Public page
+                Public creator page
               </Link>
             ) : null}
           </>

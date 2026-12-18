@@ -582,7 +582,7 @@ export function CreatorPage() {
                   checked={isAnonymous}
                   onChange={setIsAnonymous}
                   label="Donate anonymously"
-                  description="Your name will be hidden from the public page."
+                  description="Your name will be hidden from the creator page."
                 />
               ) : null}
 

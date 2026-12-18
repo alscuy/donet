@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { useEffect, useRef, useState } from 'react'
 
 type AmbientBackgroundProps = {
   /** Overall glow opacity (0.4 – 1.4). */
@@ -13,8 +14,8 @@ type AmbientBackgroundProps = {
 }
 
 /**
- * Lightweight GPU-composited ambient backdrop.
- * Avoids heavy per-frame WebGL shaders so scrolling and mobile devices stay fast.
+ * Continuously moving ambient background with gentle floating ribbons.
+ * GPU-composited, avoids heavy per-frame WebGL, stays smooth on scroll/mobile.
  */
 export function AmbientBackground({
   intensity = 1,
@@ -25,6 +26,9 @@ export function AmbientBackground({
 }: AmbientBackgroundProps) {
   const glowOpacity = Math.min(1, Math.max(0.25, 0.72 * intensity))
   const ribbonOpacity = Math.min(0.22, Math.max(0.04, 0.08 * light))
+
+  const scale = 1 + 0.02 * Math.sin(Date.now() / 20000)
+  const rotate = 0.5 * Math.sin(Date.now() / 15000)
 
   return (
     <div
@@ -40,10 +44,11 @@ export function AmbientBackground({
         style={{
           opacity: glowOpacity,
           backgroundImage: `
-            radial-gradient(ellipse 75% 48% at 50% -8%, rgba(255, 255, 255, ${ribbonOpacity}), transparent 68%),
-            radial-gradient(ellipse 55% 42% at 12% 18%, rgba(255, 255, 255, ${ribbonOpacity * 0.55}), transparent 62%),
-            radial-gradient(ellipse 50% 42% at 92% 72%, rgba(255, 255, 255, ${ribbonOpacity * 0.45}), transparent 65%)
+            radial-gradient(ellipse 75% 48% at 50% -8%, rgba(255, 255, 255, ${ribbonOpacity} * ${scale}), transparent 68%),
+            radial-gradient(ellipse 55% 42% at 12% 18%, rgba(255, 255, 255, ${ribbonOpacity * 0.55} * ${scale}), transparent 62%),
+            radial-gradient(ellipse 50% 42% at 92% 72%, rgba(255, 255, 255, ${ribbonOpacity * 0.45} * ${scale}), transparent 65%)
           `,
+          transform: `rotate(${rotate}deg)`,
         }}
       />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,transparent_40%,rgba(0,0,0,.38)_100%)]" />

@@ -645,7 +645,7 @@ export function SettingsPage() {
                 shown at checkout.
               </Alert>
               <div className="space-y-4">
-                <Field label="Alert Duration Rules" hint="Set duration (seconds) based on donation amount (IDR).">
+                <Field label="Alert Duration Rules" hint="Set duration (seconds) based on donation amount (IDR). Rules are matched from highest to lowest threshold. Example: min 10000 = 5s, min 25000 = 10s.">
                   <div className="space-y-2">
                     {(settings.alertDurationRules || []).map((rule: any, index: number) => (
                       <div key={index} className="flex gap-2">
@@ -680,7 +680,7 @@ export function SettingsPage() {
                     <Button variant="outline" size="sm" onClick={() => patchSettings({ alertDurationRules: [...(settings.alertDurationRules || []), { minAmountIdr: 0, durationSec: 5 }] })}>Add Rule</Button>
                   </div>
                 </Field>
-                <Field label="Media & Song Duration Rules" hint="How long a shared media / Spotify song plays, based on donation amount (IDR).">
+                <Field label="Media & Song Duration Rules" hint="How long a shared media / Spotify song plays, based on donation amount (IDR). Rules matched from highest threshold. Example: min 10000 = 10s, min 25000 = 30s.">
                   <div className="space-y-2">
                     {(settings.mediaDurationRules || []).map((rule: any, index: number) => (
                       <div key={index} className="flex gap-2">

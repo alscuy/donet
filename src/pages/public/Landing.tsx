@@ -169,7 +169,7 @@ export function LandingPage() {
               transition={{ duration: 1, delay: 0.4 }}
               className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] text-muted"
             >
-              {['No viewer account needed', 'QRIS checkout', 'English interface'].map((item) => (
+              {['Donate', 'Checkout', 'Cashout'].map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
                   <Check className="h-3.5 w-3.5 text-ink/70" />
                   {item}

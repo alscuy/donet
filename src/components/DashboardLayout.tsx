@@ -5,6 +5,7 @@ import {
   BadgeCheck,
   Banknote,
   Bell,
+  CalendarDays,
   ChevronDown,
   Clapperboard,
   CreditCard,
@@ -20,6 +21,7 @@ import {
   ScrollText,
   Settings,
   ShieldAlert,
+  ShoppingBag,
   Sparkles,
   Target,
   Trophy,
@@ -54,6 +56,8 @@ const creatorNav: NavGroup[] = [
       { to: '/dashboard/achievements', label: 'Achievements', icon: Trophy },
       { to: '/dashboard/engagement', label: 'Engagement', icon: Sparkles },
       { to: '/dashboard/recaps', label: 'Stream recaps', icon: Clapperboard },
+      { to: '/dashboard/shop', label: 'Shop', icon: ShoppingBag },
+      { to: '/dashboard/schedule', label: 'Schedule', icon: CalendarDays },
     ],
   },
   {
@@ -61,6 +65,7 @@ const creatorNav: NavGroup[] = [
     items: [
       { to: '/dashboard/media', label: 'Media share', icon: Clapperboard },
       { to: '/dashboard/playlist', label: 'Playlist', icon: ListMusic },
+      { to: '/dashboard/stream-alerts', label: 'Stream alerts', icon: Bell },
       { to: '/dashboard/overlays', label: 'Overlay studio', icon: Layers },
       { to: '/dashboard/webhooks', label: 'Webhooks', icon: Webhook },
     ],

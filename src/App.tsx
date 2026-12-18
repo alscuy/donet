@@ -33,6 +33,9 @@ const WebhooksPage = lazy(() => import('@/pages/dashboard/Webhooks').then((modul
 const WalletPage = lazy(() => import('@/pages/dashboard/Wallet').then((module) => ({ default: module.WalletPage })))
 const NotificationsPage = lazy(() => import('@/pages/dashboard/Notifications').then((module) => ({ default: module.NotificationsPage })))
 const SettingsPage = lazy(() => import('@/pages/dashboard/Settings').then((module) => ({ default: module.SettingsPage })))
+const ShopPage = lazy(() => import('@/pages/dashboard/Shop').then((module) => ({ default: module.ShopPage })))
+const SchedulePage = lazy(() => import('@/pages/dashboard/Schedule').then((module) => ({ default: module.SchedulePage })))
+const StreamAlertsPage = lazy(() => import('@/pages/dashboard/StreamAlerts').then((module) => ({ default: module.StreamAlertsPage })))
 const AdminOverviewPage = lazy(() => import('@/pages/admin/Overview').then((module) => ({ default: module.AdminOverviewPage })))
 const AdminUsersPage = lazy(() => import('@/pages/admin/People').then((module) => ({ default: module.AdminUsersPage })))
 const AdminCreatorsPage = lazy(() => import('@/pages/admin/People').then((module) => ({ default: module.AdminCreatorsPage })))
@@ -142,6 +145,9 @@ export function App() {
             <Route path="wallet" element={<Page><WalletPage /></Page>} />
             <Route path="notifications" element={<Page><NotificationsPage /></Page>} />
             <Route path="settings" element={<Page><SettingsPage /></Page>} />
+            <Route path="shop" element={<Page><ShopPage /></Page>} />
+            <Route path="schedule" element={<Page><SchedulePage /></Page>} />
+            <Route path="stream-alerts" element={<Page><StreamAlertsPage /></Page>} />
           </Route>
 
           <Route

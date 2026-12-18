@@ -101,7 +101,7 @@ overlayRouter.get('/:token', async (req, res) => {
       orderBy: { unlockedAt: 'desc' },
       take: 5,
       include: {
-        achievement: { select: { name: true, icon: true, color: true, description: true } },
+        achievement: { select: { name: true, icon: true, color: true, description: true, imageUrl: true } },
         supporter: { select: { displayName: true, isAnonymous: true } },
       },
     }),
@@ -179,6 +179,7 @@ overlayRouter.get('/:token', async (req, res) => {
         description: unlock.achievement.description,
         icon: unlock.achievement.icon,
         color: unlock.achievement.color,
+        imageUrl: unlock.achievement.imageUrl,
         supporter: unlock.supporter.isAnonymous ? 'Anonim' : unlock.supporter.displayName,
         unlockedAt: unlock.unlockedAt,
       })),

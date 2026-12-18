@@ -236,6 +236,7 @@ publicRouter.get('/creators/:username', async (req, res) => {
         color: achievement.color,
         criteria: achievement.criteria,
         threshold: num(achievement.threshold),
+        imageUrl: achievement.imageUrl,
         unlockCount: achievement._count.unlocks,
         recentUnlockers: achievement.unlocks.map((unlock) => (unlock.supporter.isAnonymous ? 'Anonim' : unlock.supporter.displayName)),
       })),

@@ -102,6 +102,7 @@ export type Achievement = {
   isActive?: boolean
   unlockCount: number
   recentUnlockers?: Array<{ name: string; unlockedAt?: string; level?: string | null }>
+  imageUrl?: string
 }
 
 export type RateQuote = {

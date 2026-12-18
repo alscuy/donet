@@ -56,6 +56,7 @@ type CreatorSettings = {
   mediaAutoApprove: boolean
   musicMinDonation: number
   alertMinDonation: number
+  alertDurationRules: Array<{ minAmountIdr: number; durationSec: number }>
   imageUploadAllowed: boolean
   videoUploadAllowed: boolean
   mediaLinkAllowed: boolean
@@ -640,6 +641,44 @@ export function SettingsPage() {
                 QRIS always settles in IDR. Other currencies are display estimates only and are converted using the valid rate
                 shown at checkout.
               </Alert>
+              <div className="space-y-4">
+                <Field label="Alert Duration Rules" hint="Set duration (seconds) based on donation amount (IDR).">
+                  <div className="space-y-2">
+                    {(settings.alertDurationRules || []).map((rule: any, index: number) => (
+                      <div key={index} className="flex gap-2">
+                        <Input 
+                          type="number" 
+                          value={rule.minAmountIdr} 
+                          onChange={(e) => {
+                            const rules = [...settings.alertDurationRules];
+                            rules[index].minAmountIdr = Number(e.target.value);
+                            patchSettings({ alertDurationRules: rules });
+                          }}
+                          placeholder="Amount (e.g. 10000)"
+                          className="w-1/2"
+                        />
+                        <Input 
+                          type="number" 
+                          value={rule.durationSec} 
+                          onChange={(e) => {
+                            const rules = [...settings.alertDurationRules];
+                            rules[index].durationSec = Number(e.target.value);
+                            patchSettings({ alertDurationRules: rules });
+                          }}
+                          placeholder="Seconds (e.g. 5)"
+                          className="w-1/2"
+                        />
+                        <Button variant="ghost" size="icon" onClick={() => {
+                            const rules = settings.alertDurationRules.filter((_: any, i: number) => i !== index);
+                            patchSettings({ alertDurationRules: rules });
+                        }}><span className="text-coral">X</span></Button>
+                      </div>
+                    ))}
+                    <Button variant="outline" size="sm" onClick={() => patchSettings({ alertDurationRules: [...(settings.alertDurationRules || []), { minAmountIdr: 0, durationSec: 5 }] })}>Add Rule</Button>
+                  </div>
+                </Field>
+              </div>
+
               <div className="flex justify-end">
                 <Button size="sm" loading={savingSettings} onClick={() => void saveSettings({})} leftIcon={<Save className="h-3.5 w-3.5" />}>
                   Save donation limits

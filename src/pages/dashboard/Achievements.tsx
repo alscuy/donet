@@ -395,6 +395,30 @@ export function AchievementsPage() {
               </div>
             </Field>
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Custom icon image URL (optional)" hint="Use direct image link (png/jpg/webp/gif). Overrides icon.">
+              <Input
+                value={form.imageUrl}
+                onChange={(event) => setForm({ ...form, imageUrl: event.target.value })}
+                placeholder="https://.../icon.png"
+              />
+            </Field>
+            <Field label="Icon display size">
+              <Select
+                value={form.icon.includes(':') ? form.icon.split(':')[1] : '36'}
+                onChange={(event) => {
+                  const base = form.icon.includes(':') ? form.icon.split(':')[0] : form.icon
+                  setForm({ ...form, icon: `${base}:${event.target.value}` })
+                }}
+              >
+                <option value="28">Small (28px)</option>
+                <option value="36">Medium (36px)</option>
+                <option value="48">Large (48px)</option>
+                <option value="64">Extra Large (64px)</option>
+              </Select>
+            </Field>
+          </div>
+
           <Field label="Color">
             <div className="flex flex-wrap gap-2">
               {colorOptions.map((color) => (
@@ -411,8 +435,18 @@ export function AchievementsPage() {
           </Field>
 
           <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
-            <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.06] text-ink">
-              {form.imageUrl ? <img src={form.imageUrl} alt="Preview" className="h-full w-full object-cover" /> : <AchievementIcon icon={form.icon} className="h-5 w-5" />}
+            <span 
+              className="flex items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.06] text-ink"
+              style={{
+                width: form.icon.includes(':') ? `${form.icon.split(':')[1]}px` : '36px',
+                height: form.icon.includes(':') ? `${form.icon.split(':')[1]}px` : '36px',
+              }}
+            >
+              {form.imageUrl ? (
+                <img src={form.imageUrl} alt="Preview" className="h-full w-full object-cover" />
+              ) : (
+                <AchievementIcon icon={form.icon.split(':')[0]} className="h-5 w-5" />
+              )}
             </span>
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-ink">{form.name || 'Achievement name'}</p>

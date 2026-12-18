@@ -1048,12 +1048,27 @@ export function CreatorPage() {
                 </CardHeader>
                 <CardContent className="grid gap-2.5 pt-3 sm:grid-cols-2">
                   {achievementList.slice(0, 6).map((achievement) => (
-                    <div key={achievement.id} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.04] text-ink">
-                        <Trophy className="h-3.5 w-3.5" />
-                      </span>
-                      <p className="mt-2.5 text-[11px] font-semibold text-ink">{achievement.name}</p>
-                      <p className="mt-0.5 line-clamp-2 text-[10px] leading-relaxed text-muted">{achievement.description}</p>
+                    <div key={achievement.id} className="group relative overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 transition-colors hover:border-white/[0.12]">
+                      <div className="flex items-start gap-3">
+                        <span 
+                          className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.1] bg-white/[0.04] text-ink"
+                          style={{ 
+                            width: achievement.icon?.startsWith('size:') ? parseInt(achievement.icon.split(':')[1]) : 32,
+                            height: achievement.icon?.startsWith('size:') ? parseInt(achievement.icon.split(':')[1]) : 32,
+                            borderColor: `${achievement.color}44`
+                          }}
+                        >
+                          {achievement.imageUrl ? (
+                            <img src={achievement.imageUrl} alt={achievement.name} className="h-full w-full object-cover" />
+                          ) : (
+                            <Trophy className="h-3.5 w-3.5" style={{ color: achievement.color }} />
+                          )}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold text-ink">{achievement.name}</p>
+                          <p className="mt-0.5 line-clamp-2 text-[10px] leading-relaxed text-muted">{achievement.description}</p>
+                        </div>
+                      </div>
                     </div>
                   ))}
                 </CardContent>

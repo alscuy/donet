@@ -80,6 +80,55 @@ uploadsRouter.post('/profile', uploadLimiter, authenticate, (req, res, next) => 
   })
 })
 
+uploadsRouter.post('/sound', uploadLimiter, authenticate, (req, res, next) => {
+  const soundUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 8 * 1024 * 1024, files: 1 },
+  })
+  soundUpload.single('file')(req, res, (error: unknown) => {
+    if (error) {
+      if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
+        next(ApiError.badRequest('Sound file is too large. Maximum size is 8 MB.', 'FILE_TOO_LARGE'))
+        return
+      }
+      next(ApiError.badRequest('Upload could not be processed.', 'UPLOAD_INVALID'))
+      return
+    }
+    next()
+  })
+}, async (req, res) => {
+  const file = req.file
+  if (!file) throw ApiError.badRequest('Select a sound file to upload.', 'FILE_REQUIRED')
+  const kind = mimeToKind(file.mimetype)
+  if (kind !== 'AUDIO') throw ApiError.badRequest('Only MP3, WAV, OGG, M4A, or AAC audio files are allowed.', 'UNSUPPORTED_AUDIO_TYPE')
+
+  const creator = await prisma.creatorProfile.findUnique({
+    where: { userId: req.auth!.userId },
+    select: { id: true },
+  })
+  if (!creator) throw ApiError.notFound('Creator not found', 'CREATOR_NOT_FOUND')
+
+  const stored = await storeUploadedMedia({
+    buffer: file.buffer,
+    mime: file.mimetype,
+    originalName: file.originalname,
+  })
+
+  res.status(201).json({
+    data: {
+      sound: {
+        provider: stored.provider,
+        kind: stored.kind,
+        url: stored.url,
+        publicId: stored.publicId,
+        mimeType: stored.mimeType,
+        sizeBytes: stored.sizeBytes,
+        fileName: stored.fileName,
+      },
+    },
+  })
+})
+
 uploadsRouter.post('/media', uploadLimiter, (req, res, next) => {
   upload.single('file')(req, res, (error: unknown) => {
     if (error) {

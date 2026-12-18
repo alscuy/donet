@@ -314,6 +314,54 @@ creatorCoreRouter.get('/donations', async (req, res) => {
 creatorCoreRouter.get('/supporters', async (req, res) => {
   const creatorId = req.auth!.creatorProfileId!
   const { page, pageSize, skip, take } = parsePagination(req.query as Record<string, unknown>)
+  const period = String(req.query.period ?? 'all')
+  const range = period !== 'all' ? resolveRange({ period }) : null
+
+  if (range) {
+    const agg = await prisma.donation.groupBy({
+      by: ['supporterId'],
+      where: { creatorId, status: 'PAID', createdAt: { gte: range.from, lte: range.to }, supporterId: { not: null } },
+      _sum: { amountIdr: true },
+      _count: { _all: true },
+      orderBy: { _sum: { amountIdr: 'desc' } },
+    })
+    const ids = agg.map((row) => row.supporterId as string)
+    const supporters = ids.length
+      ? await prisma.supporter.findMany({
+          where: { id: { in: ids } },
+          include: { level: true, _count: { select: { achievements: true } } },
+        })
+      : []
+    const map = new Map(supporters.map((s) => [s.id, s]))
+    const ranked = agg
+      .map((row) => {
+        const s = map.get(row.supporterId as string)
+        if (!s) return null
+        return {
+          id: s.id,
+          displayName: s.displayName,
+          isAnonymous: s.isAnonymous,
+          totalAmount: num(row._sum.amountIdr ?? 0),
+          donationCount: row._count._all,
+          firstSupportedAt: s.firstSupportedAt,
+          lastSupportedAt: s.lastSupportedAt,
+          achievements: s._count.achievements,
+          level: s.level ? { name: s.level.name, color: s.level.color, icon: s.level.icon } : null,
+        }
+      })
+      .filter(Boolean)
+    const start = (page - 1) * pageSize
+    const slice = ranked.slice(start, start + pageSize)
+    return res.json({
+      data: {
+        period,
+        label: range.label,
+        supporters: slice,
+        pagination: { page, pageSize, total: ranked.length, pages: Math.ceil(ranked.length / pageSize) },
+      },
+    })
+  }
+
   const [items, total] = await Promise.all([
     prisma.supporter.findMany({
       where: { creatorId, donationCount: { gt: 0 } },
@@ -326,6 +374,8 @@ creatorCoreRouter.get('/supporters', async (req, res) => {
   ])
   res.json({
     data: {
+      period: 'all',
+      label: 'All time',
       supporters: items.map((supporter) => ({
         id: supporter.id,
         displayName: supporter.displayName,
@@ -340,6 +390,293 @@ creatorCoreRouter.get('/supporters', async (req, res) => {
       pagination: { page, pageSize, total, pages: Math.ceil(total / pageSize) },
     },
   })
+})
+
+function csvEscape(value: unknown) {
+  const str = value === null || value === undefined ? '' : String(value)
+  return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str
+}
+
+creatorCoreRouter.get('/supporters/export.csv', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const period = String(req.query.period ?? 'all')
+  const range = period !== 'all' ? resolveRange({ period }) : null
+  const rows: Array<Array<unknown>> = [['Rank', 'Supporter', 'Anonymous', 'Total IDR', 'Donations', 'Achievements', 'Level', 'First supported', 'Last active']]
+
+  if (range) {
+    const agg = await prisma.donation.groupBy({
+      by: ['supporterId'],
+      where: { creatorId, status: 'PAID', createdAt: { gte: range.from, lte: range.to }, supporterId: { not: null } },
+      _sum: { amountIdr: true },
+      _count: { _all: true },
+      orderBy: { _sum: { amountIdr: 'desc' } },
+    })
+    const ids = agg.map((row) => row.supporterId as string)
+    const supporters = ids.length
+      ? await prisma.supporter.findMany({ where: { id: { in: ids } }, include: { level: true, _count: { select: { achievements: true } } } })
+      : []
+    const map = new Map(supporters.map((s) => [s.id, s]))
+    agg.forEach((row, index) => {
+      const s = map.get(row.supporterId as string)
+      if (!s) return
+      rows.push([
+        index + 1,
+        s.displayName,
+        s.isAnonymous ? 'yes' : 'no',
+        num(row._sum.amountIdr ?? 0),
+        row._count._all,
+        s._count.achievements,
+        s.level?.name ?? '',
+        s.firstSupportedAt ? new Date(s.firstSupportedAt).toISOString().slice(0, 10) : '',
+        s.lastSupportedAt ? new Date(s.lastSupportedAt).toISOString().slice(0, 10) : '',
+      ])
+    })
+  } else {
+    const supporters = await prisma.supporter.findMany({
+      where: { creatorId, donationCount: { gt: 0 } },
+      orderBy: { totalAmount: 'desc' },
+      include: { level: true, _count: { select: { achievements: true } } },
+    })
+    supporters.forEach((s, index) => {
+      rows.push([
+        index + 1,
+        s.displayName,
+        s.isAnonymous ? 'yes' : 'no',
+        num(s.totalAmount),
+        s.donationCount,
+        s._count.achievements,
+        s.level?.name ?? '',
+        s.firstSupportedAt ? new Date(s.firstSupportedAt).toISOString().slice(0, 10) : '',
+        s.lastSupportedAt ? new Date(s.lastSupportedAt).toISOString().slice(0, 10) : '',
+      ])
+    })
+  }
+
+  const csv = rows.map((row) => row.map(csvEscape).join(',')).join('\n')
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8')
+  res.setHeader('Content-Disposition', `attachment; filename="supporters-${period}.csv"`)
+  res.send(`\uFEFF${csv}`)
+})
+
+creatorCoreRouter.get('/donations/export.csv', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const period = String(req.query.period ?? 'all')
+  const range = period !== 'all' ? resolveRange({ period }) : null
+  const where = {
+    creatorId,
+    ...(range ? { createdAt: { gte: range.from, lte: range.to } } : {}),
+  }
+  const donations = await prisma.donation.findMany({
+    where,
+    orderBy: { createdAt: 'desc' },
+    include: { message: true, supporter: true, payment: true, mediaRequest: true },
+    take: 50000,
+  })
+  const rows: Array<Array<unknown>> = [['Reference', 'Donor', 'Anonymous', 'Amount IDR', 'Status', 'Paid at', 'Message', 'Media', 'Payment provider']]
+  donations.forEach((d) => {
+    rows.push([
+      d.reference,
+      d.isAnonymous ? 'Anonim' : d.donorName,
+      d.isAnonymous ? 'yes' : 'no',
+      num(d.amountIdr),
+      d.status,
+      d.paidAt ? new Date(d.paidAt).toISOString() : '',
+      d.message?.content ?? '',
+      d.mediaRequest?.title ?? '',
+      d.payment?.provider ?? '',
+    ])
+  })
+  const csv = rows.map((row) => row.map(csvEscape).join(',')).join('\n')
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8')
+  res.setHeader('Content-Disposition', `attachment; filename="donations-${period}.csv"`)
+  res.send(`\uFEFF${csv}`)
+})
+
+const shopItemSchema = z.object({
+  name: z.string().min(2).max(120),
+  description: z.string().max(500).optional().nullable(),
+  priceIdr: z.coerce.number().int().min(1000).max(100_000_000),
+  imageUrl: z.string().url().optional().nullable(),
+  isActive: z.boolean().optional(),
+  sortOrder: z.coerce.number().int().min(0).max(999).optional(),
+})
+
+creatorCoreRouter.get('/shop', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const items = await prisma.shopItem.findMany({
+    where: { creatorId },
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+  })
+  res.json({ data: { items: items.map((item) => ({ ...item, priceIdr: num(item.priceIdr) })) } })
+})
+
+creatorCoreRouter.post('/shop', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const input = shopItemSchema.parse(req.body)
+  const item = await prisma.shopItem.create({
+    data: {
+      creatorId,
+      name: input.name,
+      description: input.description ?? null,
+      priceIdr: input.priceIdr,
+      imageUrl: input.imageUrl ?? null,
+      isActive: input.isActive ?? true,
+      sortOrder: input.sortOrder ?? 0,
+    },
+  })
+  res.status(201).json({ data: { item: { ...item, priceIdr: num(item.priceIdr) }, message: 'Item created.' } })
+})
+
+creatorCoreRouter.patch('/shop/:id', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const input = shopItemSchema.partial().parse(req.body)
+  const item = await prisma.shopItem.findFirst({ where: { id: req.params.id, creatorId } })
+  if (!item) throw ApiError.notFound('Item not found')
+  const updated = await prisma.shopItem.update({
+    where: { id: item.id },
+    data: {
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.priceIdr !== undefined ? { priceIdr: input.priceIdr } : {}),
+      ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+      ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+      ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+    },
+  })
+  res.json({ data: { item: { ...updated, priceIdr: num(updated.priceIdr) }, message: 'Item updated.' } })
+})
+
+creatorCoreRouter.delete('/shop/:id', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const item = await prisma.shopItem.findFirst({ where: { id: req.params.id, creatorId } })
+  if (!item) throw ApiError.notFound('Item not found')
+  await prisma.shopItem.delete({ where: { id: item.id } })
+  res.json({ data: { message: 'Item deleted.' } })
+})
+
+const scheduleSchema = z.object({
+  title: z.string().min(2).max(160),
+  description: z.string().max(500).optional().nullable(),
+  startsAt: z.coerce.date(),
+  endsAt: z.coerce.date().optional().nullable(),
+  platform: z.string().min(1).max(40),
+  streamUrl: z.string().url().optional().nullable(),
+  isLive: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+})
+
+creatorCoreRouter.get('/stream-schedule', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const items = await prisma.streamSchedule.findMany({
+    where: { creatorId, isActive: true },
+    orderBy: { startsAt: 'asc' },
+  })
+  res.json({ data: { schedule: items } })
+})
+
+creatorCoreRouter.post('/stream-schedule', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const input = scheduleSchema.parse(req.body)
+  const item = await prisma.streamSchedule.create({
+    data: {
+      creatorId,
+      title: input.title,
+      description: input.description ?? null,
+      startsAt: input.startsAt,
+      endsAt: input.endsAt ?? null,
+      platform: input.platform,
+      streamUrl: input.streamUrl ?? null,
+      isLive: input.isLive ?? false,
+    },
+  })
+  res.status(201).json({ data: { schedule: item, message: 'Stream scheduled.' } })
+})
+
+creatorCoreRouter.patch('/stream-schedule/:id', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const input = scheduleSchema.partial().parse(req.body)
+  const item = await prisma.streamSchedule.findFirst({ where: { id: req.params.id, creatorId } })
+  if (!item) throw ApiError.notFound('Schedule not found')
+  const updated = await prisma.streamSchedule.update({
+    where: { id: item.id },
+    data: {
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.startsAt !== undefined ? { startsAt: input.startsAt } : {}),
+      ...(input.endsAt !== undefined ? { endsAt: input.endsAt } : {}),
+      ...(input.platform !== undefined ? { platform: input.platform } : {}),
+      ...(input.streamUrl !== undefined ? { streamUrl: input.streamUrl } : {}),
+      ...(input.isLive !== undefined ? { isLive: input.isLive } : {}),
+    },
+  })
+  res.json({ data: { schedule: updated, message: 'Schedule updated.' } })
+})
+
+creatorCoreRouter.delete('/stream-schedule/:id', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const item = await prisma.streamSchedule.findFirst({ where: { id: req.params.id, creatorId } })
+  if (!item) throw ApiError.notFound('Schedule not found')
+  await prisma.streamSchedule.delete({ where: { id: item.id } })
+  res.json({ data: { message: 'Schedule deleted.' } })
+})
+
+const streamAlertSchema = z.object({
+  type: z.enum(['FOLLOW', 'SUBSCRIBE', 'DONATION', 'HOST', 'CHEER']),
+  name: z.string().min(1).max(120),
+  soundUrl: z.string().url().optional().nullable(),
+  imageUrl: z.string().url().optional().nullable(),
+  durationSec: z.coerce.number().int().min(3).max(60),
+  isActive: z.boolean().optional(),
+})
+
+creatorCoreRouter.get('/stream-alerts', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const items = await prisma.streamAlert.findMany({ where: { creatorId }, orderBy: { createdAt: 'desc' } })
+  res.json({ data: { alerts: items } })
+})
+
+creatorCoreRouter.post('/stream-alerts', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const input = streamAlertSchema.parse(req.body)
+  const item = await prisma.streamAlert.create({
+    data: {
+      creatorId,
+      type: input.type,
+      name: input.name,
+      soundUrl: input.soundUrl ?? null,
+      imageUrl: input.imageUrl ?? null,
+      durationSec: input.durationSec,
+      isActive: input.isActive ?? true,
+    },
+  })
+  res.status(201).json({ data: { alert: item, message: 'Stream alert created.' } })
+})
+
+creatorCoreRouter.patch('/stream-alerts/:id', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const input = streamAlertSchema.partial().parse(req.body)
+  const item = await prisma.streamAlert.findFirst({ where: { id: req.params.id, creatorId } })
+  if (!item) throw ApiError.notFound('Stream alert not found')
+  const updated = await prisma.streamAlert.update({
+    where: { id: item.id },
+    data: {
+      ...(input.type !== undefined ? { type: input.type } : {}),
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.soundUrl !== undefined ? { soundUrl: input.soundUrl } : {}),
+      ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+      ...(input.durationSec !== undefined ? { durationSec: input.durationSec } : {}),
+      ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+    },
+  })
+  res.json({ data: { alert: updated, message: 'Stream alert updated.' } })
+})
+
+creatorCoreRouter.delete('/stream-alerts/:id', async (req, res) => {
+  const creatorId = req.auth!.creatorProfileId!
+  const item = await prisma.streamAlert.findFirst({ where: { id: req.params.id, creatorId } })
+  if (!item) throw ApiError.notFound('Stream alert not found')
+  await prisma.streamAlert.delete({ where: { id: item.id } })
+  res.json({ data: { message: 'Stream alert deleted.' } })
 })
 
 creatorCoreRouter.get('/wallet', async (req, res) => {

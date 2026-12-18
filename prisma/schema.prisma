@@ -160,6 +160,7 @@ enum OverlayType {
   CHALLENGE
   LEADERBOARD
   LIVE_CHAT
+  STREAM_ALERT
 }
 
 enum WebhookStatus {
@@ -319,6 +320,10 @@ model CreatorProfile {
   interactiveActions InteractiveAction[]
   streamRecaps      StreamRecap[]
   reports           Report[]
+  shopItems         ShopItem[]
+  shopOrders        ShopOrder[]
+  streamSchedules   StreamSchedule[]
+  streamAlerts      StreamAlert[]
 
   @@index([isFeatured])
   @@index([category])
@@ -401,6 +406,7 @@ model Supporter {
   achievements UserAchievement[]
   pollVotes  PollVote[]
   mediaRequests MediaRequest[]
+  shopOrders    ShopOrder[]
 
   @@unique([creatorId, supporterKey])
   @@index([creatorId, totalAmount])
@@ -1125,4 +1131,91 @@ model ConnectedAccount {
   @@unique([creatorId, provider])
   @@index([creatorId])
   @@map("connected_accounts")
+}
+
+model ShopItem {
+  id            String   @id @default(cuid())
+  creatorId     String
+  name          String   @db.VarChar(120)
+  description   String?  @db.Text
+  priceIdr      Int
+  imageUrl      String?  @db.Text
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  orders    ShopOrder[]
+
+  @@index([creatorId, isActive])
+  @@map("shop_items")
+}
+
+model ShopOrder {
+  id          String   @id @default(cuid())
+  creatorId   String
+  itemId      String
+  supporterId String?
+  reference   String   @unique @db.VarChar(80)
+  amountIdr   Int
+  status      OrderStatus @default(PENDING)
+  buyerName   String   @db.VarChar(120)
+  buyerEmail  String?  @db.Text
+  message     String?  @db.Text
+  createdAt   DateTime @default(now())
+  paidAt      DateTime?
+
+  item     ShopItem    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  creator  CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  supporter Supporter?   @relation(fields: [supporterId], references: [id], onDelete: SetNull)
+
+  @@index([creatorId, status])
+  @@map("shop_orders")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  EXPIRED
+  FAILED
+  REFUNDED
+}
+
+model StreamSchedule {
+  id          String   @id @default(cuid())
+  creatorId   String
+  title       String   @db.VarChar(160)
+  description String?  @db.Text
+  startsAt    DateTime
+  endsAt      DateTime?
+  platform    String   @db.VarChar(40)
+  streamUrl   String?  @db.Text
+  isLive      Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId, startsAt])
+  @@map("stream_schedules")
+}
+
+model StreamAlert {
+  id           String   @id @default(cuid())
+  creatorId    String
+  type         String   @db.VarChar(40)
+  name         String   @db.VarChar(120)
+  soundUrl     String?  @db.Text
+  imageUrl     String?  @db.Text
+  durationSec  Int      @default(8)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId, type])
+  @@map("stream_alerts")
 }

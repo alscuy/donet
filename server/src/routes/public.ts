@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { z } from 'zod'
 import rateLimit from 'express-rate-limit'
 import QRCode from 'qrcode'
 import type { Currency } from '@prisma/client'
@@ -320,6 +321,137 @@ publicRouter.get('/qris/dynamic', async (req, res) => {
 publicRouter.get('/public/rates', async (_req, res) => {
   const rates = await Promise.all(['IDR', 'USD', 'MYR', 'SGD', 'EUR', 'GBP', 'JPY'].map((currency) => getRateToIdr(currency)))
   res.json({ data: { rates, note: 'QRIS selalu diproses dalam IDR. Mata uang asing hanya untuk tampilan dan konversi.' } })
+})
+
+publicRouter.get('/public/creators/:username/shop', async (req, res) => {
+  const username = String(req.params.username).replace(/^@/, '').toLowerCase()
+  const creator = await prisma.creatorProfile.findUnique({
+    where: { username },
+    include: { user: { select: { isSuspended: true } } },
+  })
+  if (!creator || !creator.donationPageEnabled || creator.user.isSuspended) {
+    throw ApiError.notFound('Creator page not found', 'CREATOR_NOT_FOUND')
+  }
+  const [items, schedule] = await Promise.all([
+    prisma.shopItem.findMany({
+      where: { creatorId: creator.id, isActive: true },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+    }),
+    prisma.streamSchedule.findMany({
+      where: { creatorId: creator.id, isActive: true, startsAt: { gte: new Date(Date.now() - 86400000) } },
+      orderBy: { startsAt: 'asc' },
+      take: 10,
+    }),
+  ])
+  res.json({
+    data: {
+      items: items.map((item) => ({ ...item, priceIdr: num(item.priceIdr) })),
+      schedule,
+    },
+  })
+})
+
+publicRouter.post('/public/creators/:username/shop/order', donationLimiter, optionalAuthenticate, async (req, res) => {
+  const username = String(req.params.username).replace(/^@/, '').toLowerCase()
+  const creator = await prisma.creatorProfile.findUnique({
+    where: { username },
+    include: { settings: true, user: { select: { isSuspended: true } } },
+  })
+  if (!creator || !creator.donationPageEnabled || creator.user.isSuspended) {
+    throw ApiError.notFound('Creator page not found', 'CREATOR_NOT_FOUND')
+  }
+  const body = z.object({
+    itemId: z.string().min(1),
+    buyerName: z.string().min(2).max(120),
+    buyerEmail: z.string().email().optional().nullable(),
+    message: z.string().max(200).optional().nullable(),
+  }).parse(req.body)
+  const item = await prisma.shopItem.findFirst({ where: { id: body.itemId, creatorId: creator.id, isActive: true } })
+  if (!item) throw ApiError.notFound('Item not found', 'ITEM_NOT_FOUND')
+
+  const reference = newReference('SHP')
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000)
+  const adapter = getPaymentAdapter()
+  const charge = await adapter.createQris({
+    reference,
+    amount: item.priceIdr,
+    customerName: body.buyerName,
+    customerEmail: body.buyerEmail ?? undefined,
+    description: `Shop order ${item.name} from @${creator.username}`,
+    expiresAt,
+  })
+  const amountIdr = Math.round(charge.grossAmount ?? item.priceIdr)
+  const settings = creator.settings
+  const fees = calculateFees(amountIdr, settings ? num(settings.platformFeePercent) : 0)
+
+  await prisma.$transaction(async (tx) => {
+    let supporter = await tx.supporter.findFirst({ where: { creatorId: creator.id, displayName: body.buyerName } })
+    if (!supporter) {
+      supporter = await tx.supporter.create({
+        data: {
+          creatorId: creator.id,
+          supporterKey: `shop:${body.buyerEmail ?? body.buyerName.toLowerCase()}`,
+          displayName: body.buyerName,
+          email: body.buyerEmail ?? null,
+          isAnonymous: false,
+          showOnLeaderboard: true,
+        },
+      })
+    }
+    const donation = await tx.donation.create({
+      data: {
+        creatorId: creator.id,
+        supporterId: supporter.id,
+        viewerId: req.auth?.userId ?? null,
+        reference,
+        donorName: body.buyerName,
+        donorEmail: body.buyerEmail ?? null,
+        isAnonymous: false,
+        originalAmount: amountIdr,
+        originalCurrency: 'IDR',
+        exchangeRate: 1,
+        amountIdr,
+        status: 'PENDING',
+        expiresAt,
+      },
+    })
+    await tx.shopOrder.create({
+      data: {
+        creatorId: creator.id,
+        itemId: item.id,
+        supporterId: supporter.id,
+        reference: donation.reference,
+        amountIdr,
+        buyerName: body.buyerName,
+        buyerEmail: body.buyerEmail ?? null,
+        message: body.message ?? null,
+      },
+    })
+  })
+
+  res.status(201).json({
+    data: {
+      reference,
+      amountIdr,
+      item: { id: item.id, name: item.name, priceIdr: num(item.priceIdr) },
+      payment: { qrString: charge.qrString, qrUrl: charge.qrUrl, expiresAt },
+    },
+  })
+})
+
+publicRouter.post('/public/shop/:reference/confirm', donationLimiter, async (req, res) => {
+  const reference = String(req.params.reference)
+  const order = await prisma.shopOrder.findUnique({ where: { reference } })
+  if (!order || order.status !== 'PENDING') throw ApiError.notFound('Order not found', 'ORDER_NOT_FOUND')
+  const result = await processPaymentNotification({
+    providerRef: `QRISS-${reference}`,
+    status: 'PAID',
+    grossAmount: num(order.amountIdr),
+    providerTransactionId: `shop_${Date.now()}`,
+    raw: { channel: 'SHOPEEPAY', confirmedVia: 'already_pay', paidAt: new Date().toISOString() },
+  })
+  await prisma.shopOrder.update({ where: { reference }, data: { status: 'PAID', paidAt: new Date() } })
+  res.json({ data: { reference, status: result.outcome === 'ALREADY_PAID' ? 'PAID' : result.outcome } })
 })
 
 publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuthenticate, async (req, res) => {

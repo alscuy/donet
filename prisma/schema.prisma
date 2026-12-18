@@ -727,6 +727,8 @@ model MediaRequest {
   playedAt      DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
+  isSuspicious  Boolean    @default(false)
+  suspicionReason String?  @db.Text
 
   creator   CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
   supporter Supporter?     @relation(fields: [supporterId], references: [id], onDelete: SetNull)

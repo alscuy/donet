@@ -209,6 +209,8 @@ overlayRouter.get('/:token', async (req, res) => {
           durationSec: item.mediaRequest.durationSec,
           message: item.mediaRequest.message,
           mimeType: item.mediaRequest.mimeType,
+          isSuspicious: item.mediaRequest.isSuspicious,
+          suspicionReason: item.mediaRequest.suspicionReason,
           embedUrl:
             item.mediaRequest.provider === 'YOUTUBE' && item.mediaRequest.videoId
               ? `https://www.youtube.com/embed/${item.mediaRequest.videoId}?autoplay=1&controls=0&rel=0`

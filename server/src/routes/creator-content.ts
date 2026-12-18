@@ -291,7 +291,7 @@ async function emitQueue(creatorId: string, userId: string) {
   return queue
 }
 
-function serializeQueueItem(item: { id: string; status: string; position: number; mediaRequest: { id: string; provider: string; kind: string; mimeType: string | null; url: string; videoId: string | null; title: string | null; thumbnailUrl: string | null; durationSec: number | null; message: string | null; priority: number } } | null) {
+function serializeQueueItem(item: { id: string; status: string; position: number; mediaRequest: { id: string; provider: string; kind: string; mimeType: string | null; url: string; videoId: string | null; title: string | null; thumbnailUrl: string | null; durationSec: number | null; message: string | null; priority: number; isSuspicious: boolean; suspicionReason: string | null } } | null) {
   if (!item) return null
   return {
     id: item.id,
@@ -309,6 +309,8 @@ function serializeQueueItem(item: { id: string; status: string; position: number
       durationSec: item.mediaRequest.durationSec,
       message: item.mediaRequest.message,
       priority: item.mediaRequest.priority,
+      isSuspicious: item.mediaRequest.isSuspicious,
+      suspicionReason: item.mediaRequest.suspicionReason,
       embedUrl:
         item.mediaRequest.provider === 'YOUTUBE' && item.mediaRequest.videoId
           ? `https://www.youtube.com/embed/${item.mediaRequest.videoId}?autoplay=1&controls=0&rel=0`

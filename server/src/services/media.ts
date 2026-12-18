@@ -10,6 +10,7 @@ export type ParsedMedia = {
   videoId: string | null
   title: string | null
   thumbnailUrl: string | null
+  suspicious: boolean
 }
 
 const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be']
@@ -39,6 +40,8 @@ export function extractYouTubeId(url: URL): string | null {
   return null
 }
 
+const SHORTENERS = ['bit.ly', 'tinyurl.com', 't.co', 'rebrand.ly', 'shorturl.at', 'cutt.ly', 'ow.ly', 'is.gd', 'buff.ly']
+
 export function parseMediaUrl(rawUrl: string): ParsedMedia {
   let url: URL
   try {
@@ -48,6 +51,7 @@ export function parseMediaUrl(rawUrl: string): ParsedMedia {
   }
   if (!['http:', 'https:'].includes(url.protocol)) throw ApiError.badRequest('Invalid media URL', 'INVALID_MEDIA_URL')
   const host = url.hostname.toLowerCase()
+  const isShortener = SHORTENERS.some((s) => host.includes(s) || url.pathname.includes(s))
   if (YOUTUBE_HOSTS.includes(host)) {
     const videoId = extractYouTubeId(url)
     if (!videoId || !/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
@@ -59,6 +63,7 @@ export function parseMediaUrl(rawUrl: string): ParsedMedia {
       videoId,
       title: null,
       thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+      suspicious: isShortener,
     }
   }
   if (TIKTOK_HOSTS.includes(host)) {
@@ -69,6 +74,7 @@ export function parseMediaUrl(rawUrl: string): ParsedMedia {
       videoId: match?.[1] ?? null,
       title: null,
       thumbnailUrl: null,
+      suspicious: isShortener,
     }
   }
   if (SPOTIFY_HOSTS.includes(host)) {
@@ -82,6 +88,7 @@ export function parseMediaUrl(rawUrl: string): ParsedMedia {
       videoId: parsed.id,
       title: null,
       thumbnailUrl: null,
+      suspicious: isShortener,
     }
   }
   throw ApiError.badRequest('Media platform not supported. Use YouTube, YouTube Shorts, TikTok, or Spotify.', 'UNSUPPORTED_MEDIA')

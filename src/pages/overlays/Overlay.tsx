@@ -50,6 +50,33 @@ function getSpotifyEmbed(rawUrl: unknown): string | null {
   }
 }
 
+function SpotifyPlayer({ url, title }: { url: string; title: string }) {
+  const [ready, setReady] = useState(false)
+  const iframeRef = useRef<HTMLIFrameElement | null>(null)
+
+  return (
+    <div className="relative h-full w-full min-h-[152px] aspect-[16/9] rounded-xl bg-[#0B0B0B] overflow-hidden">
+      <iframe
+        ref={iframeRef}
+        src={url}
+        title={title}
+        className="h-full w-full"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"
+      />
+      {!ready && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl bg-[#0B0B0B]/90 backdrop-blur-sm" onClick={() => void iframeRef.current?.contentWindow?.postMessage('play', '*')}>
+          <Play className="h-8 w-8 text-white fill-white" />
+          <p className="text-[11px] font-semibold text-white">Klik untuk mainkan musik</p>
+        </div>
+      )}
+      <div className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center">
+        <div className="h-6 w-6 border-2 border-white/10 border-t-white rounded-full animate-spin" />
+      </div>
+    </div>
+  )
+}
+
 type LiveChatData = {
   messages: Array<{
     id: string
@@ -100,13 +127,7 @@ function mediaFrame(item: QueueItem) {
     const embed = media.embedUrl?.includes('/embed/') ? media.embedUrl : getSpotifyEmbed(media.url)
     if (embed) {
       return (
-        <iframe
-          src={embed}
-          title={media.title ?? 'Spotify'}
-          className="h-full w-full min-h-[152px]"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          loading="lazy"
-        />
+        <SpotifyPlayer url={embed} title={media.title ?? 'Spotify'} />
       )
     }
   }

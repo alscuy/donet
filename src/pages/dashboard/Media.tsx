@@ -56,6 +56,8 @@ type QueueMedia = {
   embedUrl: string
   kind?: QueueMediaKind
   mimeType?: string | null
+  isSuspicious?: boolean
+  suspicionReason?: string | null
 }
 
 type QueueItem = {
@@ -473,6 +475,7 @@ export function MediaPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <p className="truncate text-[12px] font-semibold text-ink">{request.title ?? 'Untitled media'}</p>
+                    {request.isSuspicious ? <Badge tone="coral" className="ml-2 text-[8px]">Suspicious</Badge> : null}
                     <Badge tone="neutral" className="inline-flex items-center gap-1 text-[8px]"><ProviderIcon provider={request.provider} className="h-3 w-3" />{mediaKindLabel(request.kind, request.provider)}</Badge>
                     <StatusBadge status={request.status} />
                     {request.priority ? <Badge tone="brand" className="text-[8px]">Priority</Badge> : null}
@@ -489,6 +492,7 @@ export function MediaPage() {
                   </div>
                   {request.message ? <p className="mt-1 line-clamp-1 text-[10px] italic text-muted">“{request.message}”</p> : null}
                   {request.rejectionReason ? <p className="mt-1 text-[9px] text-coral">Rejected: {request.rejectionReason}</p> : null}
+                  {request.isSuspicious ? <p className="mt-1 text-[9px] text-amber-300/80">Suspicious: {request.suspicionReason || 'Flagged by safety rules.'}</p> : null}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-1">
                   <Button variant="ghost" size="xs" onClick={() => openPreview(request)} leftIcon={<ExternalLink className="h-3 w-3" />}>

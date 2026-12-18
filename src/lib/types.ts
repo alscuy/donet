@@ -239,6 +239,8 @@ export type MediaRequestItem = {
   rejectionReason: string | null
   createdAt: string
   supporter: { name: string } | null
+  isSuspicious: boolean
+  suspicionReason: string | null
 }
 
 export type QueueItem = {

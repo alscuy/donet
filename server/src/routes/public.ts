@@ -520,6 +520,8 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
                   donationAmount: amountIdr,
                   priority: input.addToPlaylist ? 1 : 0,
                   status: 'PENDING',
+                  isSuspicious: mediaData.suspicious === true,
+                  suspicionReason: mediaData.suspicious === true ? 'Shortened or redirect link detected.' : null,
                 },
               },
             }

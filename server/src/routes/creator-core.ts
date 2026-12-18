@@ -627,6 +627,15 @@ const settingsSchema = z.object({
     )
     .max(12)
     .optional(),
+  mediaDurationRules: z
+    .array(
+      z.object({
+        minAmountIdr: z.coerce.number().int().min(1000).max(100_000_000),
+        durationSec: z.coerce.number().int().min(5).max(600),
+      }),
+    )
+    .max(12)
+    .optional(),
   mediaMinDurationSec: z.coerce.number().int().min(5).max(600).optional(),
   mediaMaxDurationSec: z.coerce.number().int().min(10).max(3600).optional(),
   mediaMaxItems: z.coerce.number().int().min(1).max(50).optional(),
@@ -692,6 +701,9 @@ creatorCoreRouter.patch('/settings', async (req, res) => {
       : {}),
     ...(input.alertDurationRules
       ? { alertDurationRules: [...input.alertDurationRules].sort((a, b) => a.minAmountIdr - b.minAmountIdr) }
+      : {}),
+    ...(input.mediaDurationRules
+      ? { mediaDurationRules: [...input.mediaDurationRules].sort((a, b) => a.minAmountIdr - b.minAmountIdr) }
       : {}),
   }
   const settings = await prisma.creatorSettings.update({

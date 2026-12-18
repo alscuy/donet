@@ -209,7 +209,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                     transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                     className="rounded-2xl bg-white p-4 shadow-[0_24px_70px_-30px_rgba(255,255,255,0.35)]"
                   >
-                    {data.payment.qrUrl && /\.(jpg|jpeg|png|webp)(\?|$)/i.test(data.payment.qrUrl) ? (
+                    {data.payment.qrUrl && (data.payment.qrUrl.includes('/qris/dynamic') || /\.(jpg|jpeg|png|webp)(\?|$)/i.test(data.payment.qrUrl)) ? (
                       <img src={data.payment.qrUrl} alt="QRIS payment code" className="h-auto w-full rounded-lg object-contain" />
                     ) : (
                       <QRCodeSVG value={data.payment.qrString} className="h-auto w-full" size={220} level="H" />

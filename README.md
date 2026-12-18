@@ -160,9 +160,10 @@ All local URLs use `APP_URL` (`https://donet-stream.vercel.app`), e.g.:
 - `https://donet-stream.vercel.app/receipt/<reference>`
 - `https://donet-stream.vercel.app/overlay/<slug>/<token>`
 
-## Payments — QRIS (qriss.jpg)
+## Payments — QRIS (dynamic)
 
-- Uses static QRIS image (`qriss.jpg`) for payments.
+- Uses a dynamic QRIS QR code generated per donation. The payload is `DONET-QRISS|<reference>|<amount>|<expiresAt>`, so the scanned amount always matches the selected donation. Served from `GET /api/qris/dynamic?amount=<id>&reference=<ref>&expiresAt=<iso>`.
+- `public/qriss.jpg` remains only as a static fallback asset; it is no longer used for checkout.
 - All balance changes are written to the append-only `WalletTransaction` ledger.
 
 ## Media uploads — Cloudinary

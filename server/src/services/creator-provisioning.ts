@@ -124,6 +124,7 @@ export function creatorPreferenceData(input: {
   musicMinDonation?: number
   alertMinDonation?: number
   alertDurationRules?: Array<{ minAmountIdr: number; durationSec: number }>
+  mediaDurationRules?: Array<{ minAmountIdr: number; durationSec: number }>
   mediaMinDurationSec?: number
   mediaMaxDurationSec?: number
   mediaMaxItems?: number
@@ -149,6 +150,7 @@ export function creatorPreferenceData(input: {
     ...(input.musicMinDonation !== undefined ? { musicMinDonation: input.musicMinDonation } : {}),
     ...(input.alertMinDonation !== undefined ? { alertMinDonation: input.alertMinDonation } : {}),
     ...(input.alertDurationRules !== undefined ? { alertDurationRules: input.alertDurationRules as Prisma.InputJsonValue } : {}),
+    ...(input.mediaDurationRules !== undefined ? { mediaDurationRules: input.mediaDurationRules as Prisma.InputJsonValue } : {}),
     ...(input.mediaMinDurationSec !== undefined ? { mediaMinDurationSec: input.mediaMinDurationSec } : {}),
     ...(input.mediaMaxDurationSec !== undefined ? { mediaMaxDurationSec: input.mediaMaxDurationSec } : {}),
     ...(input.mediaMaxItems !== undefined ? { mediaMaxItems: input.mediaMaxItems } : {}),

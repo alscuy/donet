@@ -294,6 +294,29 @@ publicRouter.get('/creators/:username/qr', async (req, res) => {
   res.send(buffer)
 })
 
+publicRouter.get('/qris/dynamic', async (req, res) => {
+  const { amount, reference, expiresAt } = req.query
+  const amountNum = Number(amount)
+  const ref = String(reference)
+  const exp = String(expiresAt)
+  if (!amountNum || !ref || !exp) throw ApiError.badRequest('Missing QRIS dynamic params', 'MISSING_QRIS_PARAMS')
+  const payload = `DONET-QRISS|${ref}|${amountNum}|${exp}`
+  try {
+    const buffer = await QRCode.toBuffer(payload, {
+      type: 'png',
+      margin: 2,
+      width: 512,
+      color: { dark: '#111318', light: '#FFFFFF' },
+      errorCorrectionLevel: 'H',
+    })
+    res.setHeader('Content-Type', 'image/png')
+    res.setHeader('Content-Disposition', `attachment; filename="qris-dynamic.png"`)
+    res.send(buffer)
+  } catch (e) {
+    res.status(500).json({ error: { message: 'Gagal generate QRIS code' } })
+  }
+})
+
 publicRouter.get('/public/rates', async (_req, res) => {
   const rates = await Promise.all(['IDR', 'USD', 'MYR', 'SGD', 'EUR', 'GBP', 'JPY'].map((currency) => getRateToIdr(currency)))
   res.json({ data: { rates, note: 'QRIS selalu diproses dalam IDR. Mata uang asing hanya untuk tampilan dan konversi.' } })

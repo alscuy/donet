@@ -75,6 +75,9 @@ overlayRouter.get('/:token', async (req, res) => {
   const alertDurationRules = Array.isArray(creatorSettings?.alertDurationRules)
     ? (creatorSettings?.alertDurationRules as Array<{ minAmountIdr: number; durationSec: number }>)
     : []
+  const mediaDurationRules = Array.isArray(creatorSettings?.mediaDurationRules)
+    ? (creatorSettings?.mediaDurationRules as Array<{ minAmountIdr: number; durationSec: number }>)
+    : []
 
   const [config, goals, recentDonations, topSupporters, achievements, challenge, queue, playlist, nowPlaying] = await Promise.all([
     prisma.overlayConfig.findUnique({ where: { creatorId_type: { creatorId, type: overlay.type } } }),
@@ -150,6 +153,7 @@ overlayRouter.get('/:token', async (req, res) => {
         alertDurationRules,
         mediaMinDurationSec,
         mediaMaxDurationSec,
+        mediaDurationRules,
         mediaMaxItems,
       },
       goals: goals.map((goal) => ({
@@ -209,6 +213,7 @@ overlayRouter.get('/:token', async (req, res) => {
           durationSec: item.mediaRequest.durationSec,
           message: item.mediaRequest.message,
           mimeType: item.mediaRequest.mimeType,
+          donationAmount: num(item.mediaRequest.donationAmount),
           isSuspicious: item.mediaRequest.isSuspicious,
           suspicionReason: item.mediaRequest.suspicionReason,
           embedUrl:

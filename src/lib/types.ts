@@ -257,6 +257,7 @@ export type QueueItem = {
     thumbnailUrl: string | null
     durationSec: number | null
     message: string | null
+    donationAmount: number
     priority: number
     mimeType?: string | null
     embedUrl: string
@@ -334,6 +335,7 @@ export type OverlayData = {
     alertDurationRules: Array<{ minAmountIdr: number; durationSec: number }>
     mediaMinDurationSec: number
     mediaMaxDurationSec: number
+    mediaDurationRules: Array<{ minAmountIdr: number; durationSec: number }>
     mediaMaxItems: number
   }
   goals: Goal[]

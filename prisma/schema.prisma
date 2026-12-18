@@ -338,6 +338,7 @@ model CreatorSettings {
   musicMinDonation         Int     @default(0)
   alertMinDonation         Int     @default(0)
   alertDurationRules       Json?
+  mediaDurationRules       Json?
   mediaMinDurationSec      Int     @default(10)
   mediaMaxDurationSec      Int     @default(300)
   mediaMaxItems            Int     @default(10)

@@ -194,20 +194,37 @@ export function OverlayPage() {
   const baseDurationSec = config?.durationSec ?? data?.rules?.alertDurationSec ?? 8
   const font = config?.font ?? 'Plus Jakarta Sans'
 
+  const alertDurationRules = data?.rules?.alertDurationRules ?? []
+  const mediaDurationRules = data?.rules?.mediaDurationRules ?? []
+
   const activeAlertDurationSec = useMemo(() => {
     const current = alerts[0]
     if (!current) return baseDurationSec
-    const rules = data?.rules?.alertDurationRules ?? []
     let matchedDuration = baseDurationSec
     let highestThreshold = -1
-    for (const rule of rules) {
+    for (const rule of alertDurationRules) {
       if (current.amountIdr >= rule.minAmountIdr && rule.minAmountIdr > highestThreshold) {
         highestThreshold = rule.minAmountIdr
         matchedDuration = rule.durationSec
       }
     }
     return matchedDuration
-  }, [alerts, baseDurationSec, data?.rules?.alertDurationRules])
+  }, [alerts, baseDurationSec, alertDurationRules])
+
+  const activeMediaDurationSec = useMemo(() => {
+    const playing = data?.queue.find((item) => item.status === 'PLAYING' || item.status === 'PAUSED') ?? data?.queue[0]
+    if (!playing?.media) return data?.rules?.mediaMaxDurationSec ?? 300
+    const amount = playing.media.donationAmount ?? 0
+    let matchedDuration = data?.rules?.mediaMaxDurationSec ?? 300
+    let highestThreshold = -1
+    for (const rule of mediaDurationRules) {
+      if (amount >= rule.minAmountIdr && rule.minAmountIdr > highestThreshold) {
+        highestThreshold = rule.minAmountIdr
+        matchedDuration = rule.durationSec
+      }
+    }
+    return Math.max(matchedDuration, data?.rules?.mediaMinDurationSec ?? 0)
+  }, [data?.queue, mediaDurationRules, data?.rules?.mediaMinDurationSec, data?.rules?.mediaMaxDurationSec])
 
   useEffect(() => {
     document.body.classList.add('overlay-page')
@@ -433,7 +450,7 @@ export function OverlayPage() {
             </div>
             {data.rules ? (
               <span className="shrink-0 rounded-md border border-white/15 px-2 py-0.5 text-[9px] opacity-65">
-                {data.rules.mediaMinDurationSec}–{data.rules.mediaMaxDurationSec}s
+                {activeMediaDurationSec}s{' · '}{playing.media.provider}
               </span>
             ) : null}
           </div>

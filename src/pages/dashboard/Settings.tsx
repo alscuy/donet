@@ -57,6 +57,7 @@ type CreatorSettings = {
   musicMinDonation: number
   alertMinDonation: number
   alertDurationRules: Array<{ minAmountIdr: number; durationSec: number }>
+  mediaDurationRules: Array<{ minAmountIdr: number; durationSec: number }>
   imageUploadAllowed: boolean
   videoUploadAllowed: boolean
   mediaLinkAllowed: boolean
@@ -264,6 +265,8 @@ export function SettingsPage() {
         mediaMaxDurationSec: merged.mediaMaxDurationSec,
         mediaMaxItems: merged.mediaMaxItems,
         mediaAutoApprove: merged.mediaAutoApprove,
+        alertDurationRules: merged.alertDurationRules || [],
+        mediaDurationRules: merged.mediaDurationRules || [],
         imageUploadAllowed: merged.imageUploadAllowed,
         videoUploadAllowed: merged.videoUploadAllowed,
         mediaLinkAllowed: merged.mediaLinkAllowed,
@@ -675,6 +678,41 @@ export function SettingsPage() {
                       </div>
                     ))}
                     <Button variant="outline" size="sm" onClick={() => patchSettings({ alertDurationRules: [...(settings.alertDurationRules || []), { minAmountIdr: 0, durationSec: 5 }] })}>Add Rule</Button>
+                  </div>
+                </Field>
+                <Field label="Media & Song Duration Rules" hint="How long a shared media / Spotify song plays, based on donation amount (IDR).">
+                  <div className="space-y-2">
+                    {(settings.mediaDurationRules || []).map((rule: any, index: number) => (
+                      <div key={index} className="flex gap-2">
+                        <Input
+                          type="number"
+                          value={rule.minAmountIdr}
+                          onChange={(e) => {
+                            const rules = [...(settings.mediaDurationRules || [])];
+                            rules[index] = { ...rules[index], minAmountIdr: Number(e.target.value) };
+                            patchSettings({ mediaDurationRules: rules });
+                          }}
+                          placeholder="Min amount (e.g. 10000)"
+                          className="w-1/2"
+                        />
+                        <Input
+                          type="number"
+                          value={rule.durationSec}
+                          onChange={(e) => {
+                            const rules = [...(settings.mediaDurationRules || [])];
+                            rules[index] = { ...rules[index], durationSec: Number(e.target.value) };
+                            patchSettings({ mediaDurationRules: rules });
+                          }}
+                          placeholder="Play seconds (e.g. 10)"
+                          className="w-1/2"
+                        />
+                        <Button variant="ghost" size="icon" onClick={() => {
+                          const rules = (settings.mediaDurationRules || []).filter((_: any, i: number) => i !== index);
+                          patchSettings({ mediaDurationRules: rules });
+                        }}><span className="text-coral">X</span></Button>
+                      </div>
+                    ))}
+                    <Button variant="outline" size="sm" onClick={() => patchSettings({ mediaDurationRules: [...(settings.mediaDurationRules || []), { minAmountIdr: 10000, durationSec: 10 }] })}>Add Rule</Button>
                   </div>
                 </Field>
               </div>

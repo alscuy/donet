@@ -258,11 +258,23 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                 ) : null}
 
                 {isPending ? (
-                  <div className="mt-3">
+                  <div className="no-print mt-3 rounded-xl border border-[#EE4D2D]/30 bg-[#EE4D2D]/[0.07] p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#FF886B]">
+                        <Smartphone className="h-3.5 w-3.5" />
+                        ShopeePay · QRIS
+                      </span>
+                      <span className="rounded-full bg-[#EE4D2D]/20 px-2 py-0.5 text-[9px] font-semibold text-[#FFB29F]">
+                        Instant
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[10px] leading-relaxed text-ink/75">
+                      Pay via ShopeePay or any QRIS app, then tap the button below to confirm.
+                    </p>
                     <Button
                       variant="primary"
                       size="sm"
-                      className="w-full"
+                      className="mt-3 w-full bg-[#EE4D2D] text-white hover:bg-[#d94122]"
                       loading={confirming}
                       onClick={confirmPayment}
                       leftIcon={<CheckCircle2 className="h-4 w-4" />}

@@ -15,7 +15,7 @@ import { optionalAuthenticate } from '../middleware/auth.js'
 import { triggerWebhook } from '../services/webhooks.js'
 import { enrichYoutubeMetadata, isProviderEnabled, parseMediaUrl, type ParsedMedia } from '../services/media.js'
 import { isTrustedUploadUrl } from '../services/uploads.js'
-import { newReference } from '../lib/crypto.js'
+import { maskEmail, newReference } from '../lib/crypto.js'
 
 export const publicRouter = Router()
 
@@ -437,7 +437,7 @@ publicRouter.post('/public/shop/:reference/confirm', donationLimiter, async (req
     status: 'PAID',
     grossAmount: num(order.amountIdr),
     providerTransactionId: `shop_${Date.now()}`,
-    raw: { channel: 'SHOPEEPAY', confirmedVia: 'already_pay', paidAt: new Date().toISOString() },
+    raw: { channel: 'QRIS', confirmedVia: 'already_pay', paidAt: new Date().toISOString() },
   })
   await prisma.shopOrder.update({ where: { reference }, data: { status: 'PAID', paidAt: new Date() } })
   res.json({ data: { reference, status: result.outcome === 'ALREADY_PAID' ? 'PAID' : result.outcome } })
@@ -601,7 +601,8 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
     anonymous: input.isAnonymous,
   })
 
-  const donation = await prisma.$transaction(async (tx) => {
+  const donation = await prisma.$transaction(
+    async (tx) => {
     let supporter = await tx.supporter.findUnique({ where: { creatorId_supporterKey: { creatorId: creator.id, supporterKey } } })
     if (!supporter) {
       supporter = await tx.supporter.create({
@@ -623,10 +624,10 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
     }
 
     if (input.pollId) {
-      const existingVote = await tx.pollVote.findUnique({
-        where: { pollId_supporterId: { pollId: input.pollId, supporterId: supporter.id } },
-      })
-      if (existingVote) throw ApiError.conflict('Kamu sudah memberikan suara di polling ini.', 'ALREADY_VOTED')
+      // const existingVote = await tx.pollVote.findUnique({
+    //   where: { pollId_supporterId: { pollId: input.pollId, supporterId: supporter.id } },
+    // })
+    // if (existingVote) throw ApiError.conflict('Kamu sudah memberikan suara di polling ini.', 'ALREADY_VOTED')
     }
 
     const created = await tx.donation.create({
@@ -760,7 +761,7 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
         sandbox: charge.provider === 'SANDBOX',
       },
       creator: { username: creator.username, displayName: creator.displayName },
-      note: 'QRIS diproses dalam IDR melalui ShopeePay.',
+      note: 'QRIS diproses dalam IDR.',
     },
   })
 })
@@ -853,6 +854,7 @@ publicRouter.get('/public/donations/:reference', async (req, res) => {
       reference: donation.reference,
       status: donation.status,
       donorName: donation.isAnonymous ? 'Anonim' : donation.donorName,
+      donorEmail: maskEmail(donation.donorEmail),
       isAnonymous: donation.isAnonymous,
       amountIdr: num(donation.amountIdr),
       originalAmount: num(donation.originalAmount),
@@ -895,7 +897,7 @@ publicRouter.post('/public/donations/:reference/confirm', donationLimiter, async
     status: 'PAID',
     grossAmount: num(payment.grossAmount),
     providerTransactionId: payment.providerTransactionId ?? `spay_${Date.now()}`,
-    raw: { channel: 'SHOPEEPAY', confirmedVia: 'already_pay', paidAt: new Date().toISOString() },
+    raw: { channel: 'QRIS', confirmedVia: 'already_pay', paidAt: new Date().toISOString() },
   })
   res.json({ data: { reference, status: result.outcome === 'ALREADY_PAID' ? 'PAID' : result.outcome } })
 })

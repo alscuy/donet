@@ -12,11 +12,9 @@ import {
   Download,
   ExternalLink,
   Lock,
-  Printer,
   QrCode,
   RefreshCw,
   ShieldCheck,
-  Smartphone,
   XCircle,
 } from 'lucide-react'
 import { PublicContainer } from '@/components/PublicLayout'
@@ -43,6 +41,7 @@ type CheckoutData = {
   reference: string
   status: string
   donorName: string
+  donorEmail: string | null
   isAnonymous: boolean
   amountIdr: number
   originalAmount: number
@@ -171,7 +170,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                   </p>
                   <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-[28px]">
                     {isPaid
-                      ? 'Thank you — your support is recorded.'
+                      ? 'Thank you. Your support is recorded.'
                       : isDead
                         ? 'This payment window has closed.'
                         : 'Scan to complete your support.'}
@@ -181,7 +180,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                       ? 'Your payment is confirmed. The amount has been added to the creator’s ledger.'
                       : isDead
                         ? 'This transaction can no longer be paid. Start a new donation from the creator page.'
-                        : 'Scan the QRIS code with ShopeePay or any QRIS app, then tap the confirmation button once you have paid.'}
+                        : 'Scan the QRIS code with any QRIS app, then tap the confirmation button once you have paid.'}
                   </p>
                 </div>
                 <span
@@ -257,29 +256,22 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                 ) : null}
 
                 {isPending ? (
-                  <div className="no-print mt-3 rounded-xl border border-[#EE4D2D]/30 bg-[#EE4D2D]/[0.07] p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF886B]">
-                        <Smartphone className="h-3.5 w-3.5" />
-                        ShopeePay · QRIS
-                      </span>
-                      <span className="rounded-full bg-[#EE4D2D]/20 px-2 py-0.5 text-xs font-semibold text-[#FFB29F]">
-                        Instant
-                      </span>
+                  <div className="no-print mt-3 space-y-3">
+                    <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                      <p className="text-xs leading-relaxed text-muted">
+                        Bayar lewat aplikasi QRIS apa saja, lalu tekan tombol di bawah setelah bayar.
+                      </p>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="mt-3 w-full"
+                        loading={confirming}
+                        onClick={confirmPayment}
+                        leftIcon={<CheckCircle2 className="h-4 w-4" />}
+                      >
+                        I've paid - confirm
+                      </Button>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-ink/75">
-                      Pay via ShopeePay or any QRIS app, then tap the button below to confirm.
-                    </p>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      className="mt-3 w-full bg-[#EE4D2D] text-white hover:bg-[#d94122]"
-                      loading={confirming}
-                      onClick={confirmPayment}
-                      leftIcon={<CheckCircle2 className="h-4 w-4" />}
-                    >
-                      I've paid — confirm
-                    </Button>
                   </div>
                 ) : null}
               </div>
@@ -296,7 +288,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                   ) : null}
                   <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
                     <span className="text-muted">Method</span>
-                    <span className="font-semibold text-ink">QRIS · ShopeePay</span>
+                    <span className="font-semibold text-ink">QRIS</span>
                   </div>
                 </div>
 
@@ -326,25 +318,29 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                 </div>
 
                 {isPaid ? (
-                  <div className="no-print mt-5 flex flex-wrap gap-2">
-                    <Button variant="outline" size="sm" onClick={() => window.print()} leftIcon={<Printer className="h-3.5 w-3.5" />}>
-                      Print receipt
-                    </Button>
-                    {data.payment.qrUrl ? (
-                      <a
-                        href={data.payment.qrUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={buttonClasses('secondary', 'sm')}
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        Gateway QR
-                      </a>
-                    ) : null}
-                    <Link to={`/@${data.creator.username}`} className={buttonClasses('primary', 'sm')}>
-                      Support again
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                  <div className="no-print mt-5 space-y-3">
+                    <p className="text-xs leading-relaxed text-muted">
+                      {data.donorEmail
+                        ? `Receipt sudah dikirim ke ${data.donorEmail}.`
+                        : 'Receipt digital tersimpan di link ini.'}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {data.payment.qrUrl ? (
+                        <a
+                          href={data.payment.qrUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={buttonClasses('secondary', 'sm')}
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Gateway QR
+                        </a>
+                      ) : null}
+                      <Link to={`/@${data.creator.username}`} className={buttonClasses('primary', 'sm')}>
+                        Support again
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 ) : null}
               </div>

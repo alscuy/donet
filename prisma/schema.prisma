@@ -1,4 +1,4 @@
-// DONET — Prisma schema (PostgreSQL / Supabase)
+// DONET - Prisma schema (PostgreSQL / Supabase)
 // Financial data is append-only through wallet_transactions. Balances are cached,
 // but always mutated inside a database transaction together with a ledger row.
 
@@ -1007,7 +1007,7 @@ model PollVote {
   user       User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
   donation   Donation?  @relation(fields: [donationId], references: [id], onDelete: SetNull)
 
-  @@unique([pollId, supporterId])
+  @@index([pollId, supporterId])
   @@index([pollOptionId])
   @@map("poll_votes")
 }

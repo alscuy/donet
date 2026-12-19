@@ -254,7 +254,7 @@ export function LandingPage() {
                 One link your audience can actually use.
               </h2>
               <p className="mt-5 max-w-md text-sm leading-relaxed text-muted">
-                DONET is built around a single idea: supporting a creator should be as simple as scanning a code and writing a message. Everything else — media, alerts, goals, supporter history — stays connected to that moment.
+                DONET is built around a single idea: supporting a creator should be as simple as scanning a code and writing a message. Everything else (media, alerts, goals, supporter history) stays connected to that moment.
               </p>
               <div className="mt-8 flex items-center gap-4">
                 <Link to="/register" className="group inline-flex items-center gap-2 text-sm font-semibold text-ink">

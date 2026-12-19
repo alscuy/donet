@@ -400,7 +400,7 @@ export function AchievementsPage() {
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Custom icon image URL (optional)" hint="Use direct image link (png/jpg/webp/gif). Overrides icon.">
+            <Field label="Custom icon image URL " hint="Use direct image link (png/jpg/webp/gif). Overrides icon.">
               <Input
                 value={form.imageUrl}
                 onChange={(event) => setForm({ ...form, imageUrl: event.target.value })}

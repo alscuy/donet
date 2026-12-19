@@ -249,7 +249,7 @@ export function GoalsPage() {
             <Field label="Target (IDR)" required>
               <Input type="number" min={10000} step={1000} value={form.targetAmount} onChange={(event) => setForm({ ...form, targetAmount: event.target.value })} />
             </Field>
-            <Field label="Image URL (optional)">
+            <Field label="Image URL ">
               <Input value={form.imageUrl} onChange={(event) => setForm({ ...form, imageUrl: event.target.value })} placeholder="https://…" />
             </Field>
             <Field label="Start date">
@@ -310,7 +310,7 @@ export function GoalsPage() {
                       setForm({ ...form, milestones })
                     }}
                     className="h-9 text-sm"
-                    placeholder="Description (optional)"
+                    placeholder="Description "
                   />
                   <Button
                     variant="ghost"

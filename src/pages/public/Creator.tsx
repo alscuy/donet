@@ -616,7 +616,7 @@ export function CreatorPage() {
                     placeholder="Your name"
                   />
                 </Field>
-                <Field label="Email (optional)" hint="Only used for your receipt.">
+                <Field label="Email " hint="Only used for your receipt.">
                   <Input
                     type="email"
                     value={donorEmail}
@@ -637,7 +637,7 @@ export function CreatorPage() {
               ) : null}
 
               <Field
-                label="Message (optional)"
+                label="Message "
                 hint={`${message.length}/${messageLimit}`}
               >
                 <Textarea
@@ -839,14 +839,14 @@ export function CreatorPage() {
                       )}
 
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Title (optional)">
+                        <Field label="Title ">
                           <Input
                             value={mediaTitle}
                             onChange={(event) => setMediaTitle(event.target.value.slice(0, 120))}
                             placeholder={mediaMode === 'link' ? 'Taken from the link' : 'Short attachment title'}
                           />
                         </Field>
-                        <Field label="Note for the creator (optional)">
+                        <Field label="Note for the creator ">
                           <Input
                             value={mediaMessage}
                             onChange={(event) => setMediaMessage(event.target.value.slice(0, 200))}

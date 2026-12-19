@@ -392,6 +392,19 @@ export function OverlayPage() {
     return () => window.clearTimeout(timer)
   }, [alerts, activeAlertDurationSec])
 
+  const playingMediaId = data?.type === 'MEDIA' ? (data.queue.find((item) => item.status === 'PLAYING')?.id ?? null) : null
+  const activeMediaDurationSecRef = useRef(activeMediaDurationSec)
+  activeMediaDurationSecRef.current = activeMediaDurationSec
+  useEffect(() => {
+    if (!token || !playingMediaId) return
+    const ms = Math.max(3, activeMediaDurationSecRef.current) * 1000
+    const timer = window.setTimeout(() => {
+      void api.post(`/overlay/${token}/media/${playingMediaId}/complete`, {}).catch(() => undefined)
+      void queryClient.invalidateQueries({ queryKey: ['overlay', token] })
+    }, ms)
+    return () => window.clearTimeout(timer)
+  }, [token, playingMediaId, queryClient])
+
   useEffect(() => {
     if (!liveAchievement) return
     const timer = window.setTimeout(() => setLiveAchievement(null), Math.max(6, baseDurationSec) * 1000)
@@ -413,33 +426,32 @@ export function OverlayPage() {
 
     if (type === 'DONATION_ALERT') {
       const donation = currentAlert
+      if (!donation) return null
       return (
         <div className={cn('rounded-3xl border px-7 py-6 shadow-2xl backdrop-blur-md', animationClass(config?.animation ?? 'slide-up'))} style={frameStyle}>
-          {donation ? (
-            <div className="text-center">
-              <div className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.24em]" style={{ color: accent }}>
-                <Heart className="h-3.5 w-3.5" />
-                New donation
-              </div>
-              <div className="mt-2 flex items-center gap-2">
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.24em]" style={{ color: accent }}>
+              <Heart className="h-3.5 w-3.5" />
+              New donation
+            </div>
+            <div className="mt-2 flex items-center gap-2">
               <p className="text-3xl font-extrabold leading-tight">{donation.donorName}</p>
               {Number(donation.amountIdr) >= 10000 && donation.donorSocials?.youtube ? <span className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs font-bold text-white/80">YT</span> : null}
               {Number(donation.amountIdr) >= 10000 && donation.donorSocials?.tiktok ? <span className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs font-bold text-white/80">TT</span> : null}
             </div>
-              <p className="mt-1 text-2xl font-extrabold" style={{ color: accent }}>{formatIdr(donation.amountIdr)}</p>
-              {donation.level ? <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em]" style={{ color: accent }}>{donation.level}</p> : null}
-              {donation.message ? <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed opacity-90">“{donation.message}”</p> : null}
-              {donation.actions?.length ? (
-                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                  {donation.actions.map((action, index) => (
-                    <span key={`${action.name}-${index}`} className="rounded-full px-2.5 py-1 text-xs font-bold uppercase tracking-[0.08em]" style={{ background: `${accent}22`, color: accent }}>
-                      {action.name}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
+            <p className="mt-1 text-2xl font-extrabold" style={{ color: accent }}>{formatIdr(donation.amountIdr)}</p>
+            {donation.level ? <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em]" style={{ color: accent }}>{donation.level}</p> : null}
+            {donation.message ? <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed opacity-90">“{donation.message}”</p> : null}
+            {donation.actions?.length ? (
+              <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                {donation.actions.map((action, index) => (
+                  <span key={`${action.name}-${index}`} className="rounded-full px-2.5 py-1 text-xs font-bold uppercase tracking-[0.08em]" style={{ background: `${accent}22`, color: accent }}>
+                    {action.name}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </div>
       )
     }
@@ -475,7 +487,7 @@ export function OverlayPage() {
     }
 
     if (type === 'MEDIA') {
-      const playing = data.queue.find((item) => item.status === 'PLAYING') ?? data.queue.find((item) => item.status === 'PAUSED') ?? data.queue[0]
+      const playing = data.queue.find((item) => item.status === 'PLAYING') ?? data.queue.find((item) => item.status === 'PAUSED')
       if (!playing) return null
       return (
         <div className="overflow-hidden rounded-2xl border shadow-2xl" style={{ borderColor: `${accent}33`, background }}>

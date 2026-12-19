@@ -144,13 +144,18 @@ export function isProviderEnabled(enabledProviders: unknown, provider: MediaProv
 export async function enqueueApprovedMedia(tx: Tx, creatorId: string, mediaRequestId: string) {
   const existing = await tx.mediaQueue.findUnique({ where: { mediaRequestId } })
   if (existing) return existing
+  const active = await tx.mediaQueue.findFirst({
+    where: { creatorId, status: { in: ['PLAYING', 'PAUSED'] } },
+    select: { id: true },
+  })
   const lastQueue = await tx.mediaQueue.aggregate({ where: { creatorId }, _max: { position: true } })
   const queue = await tx.mediaQueue.create({
     data: {
       creatorId,
       mediaRequestId,
       position: (lastQueue._max.position ?? 0) + 1,
-      status: 'QUEUED',
+      status: active ? 'QUEUED' : 'PLAYING',
+      startedAt: active ? null : new Date(),
     },
   })
   let playlist = await tx.playlist.findFirst({ where: { creatorId, isDefault: true } })

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "DONET — Live Donation & Creator Interaction Platform",
+  "description": "DONET - Live Donation & Creator Interaction Platform",
   "scripts": {
     "dev": "concurrently -k -n API,WEB -c white,gray \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "nodemon",

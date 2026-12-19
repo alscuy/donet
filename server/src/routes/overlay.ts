@@ -253,6 +253,48 @@ overlayRouter.get('/:token', async (req, res) => {
   })
 })
 
+overlayRouter.post('/:token/media/:queueId/complete', async (req, res) => {
+  const token = String(req.params.token)
+  const queueId = String(req.params.queueId)
+  const overlay = await prisma.overlayToken.findUnique({
+    where: { token },
+    include: { creator: { include: { user: { select: { isSuspended: true } } } } },
+  })
+  if (!overlay || !overlay.isActive || overlay.creator.user.isSuspended) {
+    throw ApiError.notFound('Token overlay tidak valid', 'OVERLAY_NOT_FOUND')
+  }
+  const item = await prisma.mediaQueue.findFirst({ where: { id: queueId, creatorId: overlay.creatorId } })
+  if (!item) {
+    res.json({ data: { ok: true, skipped: true } })
+    return
+  }
+  if (item.status === 'PLAYED' || item.status === 'SKIPPED') {
+    res.json({ data: { ok: true } })
+    return
+  }
+  const startedAt = item.startedAt ?? new Date()
+  await prisma.$transaction([
+    prisma.mediaQueue.update({ where: { id: item.id }, data: { status: 'PLAYED', endedAt: new Date() } }),
+    prisma.mediaRequest.update({ where: { id: item.mediaRequestId }, data: { status: 'PLAYED', playedAt: new Date() } }),
+    prisma.mediaHistory.create({
+      data: {
+        mediaRequestId: item.mediaRequestId,
+        playedAt: startedAt,
+        durationPlayed: Math.max(0, Math.round((Date.now() - startedAt.getTime()) / 1000)),
+        completed: true,
+      },
+    }),
+  ])
+  const next = await prisma.mediaQueue.findFirst({
+    where: { creatorId: overlay.creatorId, status: 'QUEUED' },
+    orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+  })
+  if (next) {
+    await prisma.mediaQueue.update({ where: { id: next.id }, data: { status: 'PLAYING', startedAt: new Date() } })
+  }
+  res.json({ data: { ok: true } })
+})
+
 overlayRouter.get('/:token/chat', async (req, res) => {
   const token = String(req.params.token)
   const overlay = await prisma.overlayToken.findUnique({
@@ -284,13 +326,12 @@ overlayRouter.get('/:token/chat', async (req, res) => {
   ])
 
   const donationMessages: LiveChatMessage[] = recentDonations
-    .filter((d) => d.message?.content)
     .map((d) => ({
       id: `donet_${d.id}`,
       platform: 'DONET',
       author: d.isAnonymous ? 'Anonim' : d.donorName,
       avatar: null,
-      message: d.message!.content,
+      message: d.message?.content?.trim() || `Donasi Rp${num(d.amountIdr).toLocaleString('id-ID')}`,
       timestamp: (d.paidAt ?? d.createdAt).toISOString(),
       badge: `Rp${num(d.amountIdr).toLocaleString('id-ID')}`,
     }))

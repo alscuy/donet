@@ -14,7 +14,7 @@ Design direction: strict black-and-white palette (`#111111`, `#080808`, `#F4F4F2
 
 - Landing page, creator directory, public donation pages at `/@username`
 - Auth: register, email OTP verification via Gmail SMTP, login, refresh token rotation, forgot/reset password
-- Roles: `ADMIN` and `USER` — public registration always creates `USER` accounts; viewers do not need an account
+- Roles: `ADMIN` and `USER` - public registration always creates `USER` accounts; viewers do not need an account
 - QRIS donations with realtime status (`PENDING` → `PAID` / `EXPIRED` / `FAILED`)
 - Multi-currency display (IDR/USD/MYR/SGD/EUR/GBP/JPY); QRIS always settles in IDR and stores the rate used
 - Creator wallet ledger (`pending` / `available` / `reserved`), payout requests, admin bank account verification
@@ -88,7 +88,7 @@ DEV_EXPOSE_OTP=true
 Notes:
 - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are required (minimum 32 characters).
 - `SANDBOX_ENABLED` is always disabled when `NODE_ENV=production`.
-- `DEV_EXPOSE_OTP=true` only works outside production. With `SEND_OTP_IN_RESPONSE=false`, OTP codes are never included in API responses — they are emailed through Gmail SMTP or printed to the API console in development.
+- `DEV_EXPOSE_OTP=true` only works outside production. With `SEND_OTP_IN_RESPONSE=false`, OTP codes are never included in API responses. They are emailed through Gmail SMTP or printed to the API console in development.
 
 4. Generate the Prisma client and push the schema:
 
@@ -97,7 +97,7 @@ npm run db:generate
 npm run db:push
 ```
 
-5. Optional — reset to a completely empty database (zero users, creators, donations, or settings):
+5. Optional: reset to a completely empty database (zero users, creators, donations, or settings):
 
 ```bash
 npm run db:seed
@@ -160,13 +160,13 @@ All local URLs use `APP_URL` (`https://donet-stream.vercel.app`), e.g.:
 - `https://donet-stream.vercel.app/receipt/<reference>`
 - `https://donet-stream.vercel.app/overlay/<slug>/<token>`
 
-## Payments — QRIS (dynamic)
+## Payments - QRIS (dynamic)
 
 - Uses a dynamic QRIS QR code generated per donation. The payload is `DONET-QRISS|<reference>|<amount>|<expiresAt>`, so the scanned amount always matches the selected donation. Served from `GET /api/qris/dynamic?amount=<id>&reference=<ref>&expiresAt=<iso>`.
 - `public/qriss.jpg` remains only as a static fallback asset; it is no longer used for checkout.
 - All balance changes are written to the append-only `WalletTransaction` ledger.
 
-## Media uploads — Cloudinary
+## Media uploads - Cloudinary
 
 - Client uploads call `POST /api/uploads/media` (multipart fields: `username`, `file`).
 - Server checks the creator's permissions (`imageUploadAllowed`, `videoUploadAllowed`, `mediaUploadMaxMb`) and validates the MIME type, magic-byte signature, and file size.

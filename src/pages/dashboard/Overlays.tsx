@@ -99,8 +99,8 @@ type OverlayForm = {
 const overlayMeta: Record<OverlayType, { label: string; description: string; icon: typeof Layers }> = {
   DONATION_ALERT: { label: 'Donation alert', description: 'Incoming donation alert with supporter name, amount, and message.', icon: BellRing },
   GOAL: { label: 'Goal progress', description: 'Progress for active goals and the nearest milestones.', icon: Activity },
-  MEDIA: { label: 'Media & music now playing', description: 'Plays supporter Spotify music requests, links, and media.', icon: Play },
-  PLAYLIST: { label: 'Spotify & queue playlist', description: 'Embed your Spotify playlist player + upcoming queue in OBS.', icon: ListMusic },
+  MEDIA: { label: 'Media share', description: 'Tampilkan media share dari donatur (video, musik, gambar) di OBS.', icon: Play },
+  PLAYLIST: { label: 'Sound / playlist', description: 'Putar sound atau playlist Spotify sebagai background di OBS.', icon: ListMusic },
   LIVE_CHAT: { label: 'Double-stream live chat', description: 'Merge YouTube Live & TikTok Live chat into one OBS feed.', icon: MessageSquareText },
   TOP_SUPPORTER: { label: 'Top supporters', description: 'Supporter ranking based on total support.', icon: Crown },
   RECENT_DONOR: { label: 'Recent donations', description: 'The latest confirmed donations.', icon: Heart },
@@ -289,7 +289,7 @@ export function OverlaysPage() {
       <PageHeader
         eyebrow="Live studio"
         title="Overlay studio"
-        description="Overlay URLs are private — the token inside grants live access. Do not share them with viewers."
+        description="Overlay URLs are private. The token inside grants live access. Do not share them with viewers."
         actions={
           <Button variant="outline" size="sm" onClick={() => void refetch()}>
             <RefreshCw className="h-3.5 w-3.5" />

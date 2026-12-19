@@ -93,73 +93,62 @@ publicRouter.get('/creators/:username', async (req, res) => {
   }
 
   const now = new Date()
-  const [
-    goals,
-    recentDonations,
-    topSupporters,
-    achievements,
-    totalAgg,
-    supporterCount,
-    activePollRaw,
-    activeChallenge,
-  ] = await Promise.all([
-    prisma.donationGoal.findMany({
-      where: { creatorId: creator.id, status: 'ACTIVE', isActive: true },
-      orderBy: [{ createdAt: 'desc' }],
-      include: { milestones: { orderBy: { percentage: 'asc' } } },
-      take: 6,
-    }),
-    prisma.donation.findMany({
-      where: { creatorId: creator.id, status: 'PAID' },
-      orderBy: { paidAt: 'desc' },
-      take: 10,
-      include: {
-        message: true,
-        supporter: { include: { level: true } },
-        mediaRequest: true,
+  const goals = await prisma.donationGoal.findMany({
+    where: { creatorId: creator.id, status: 'ACTIVE', isActive: true },
+    orderBy: [{ createdAt: 'desc' }],
+    include: { milestones: { orderBy: { percentage: 'asc' } } },
+    take: 6,
+  })
+  const recentDonations = await prisma.donation.findMany({
+    where: { creatorId: creator.id, status: 'PAID' },
+    orderBy: { paidAt: 'desc' },
+    take: 10,
+    include: {
+      message: true,
+      supporter: { include: { level: true } },
+      mediaRequest: true,
+    },
+  })
+  const topSupporters = await prisma.supporter.findMany({
+    where: { creatorId: creator.id, showOnLeaderboard: true, isAnonymous: false, donationCount: { gt: 0 } },
+    orderBy: { totalAmount: 'desc' },
+    take: 10,
+    include: { level: true },
+  })
+  const achievements = await prisma.achievement.findMany({
+    where: { creatorId: creator.id, isActive: true },
+    orderBy: [{ isSystem: 'desc' }, { threshold: 'asc' }],
+    include: {
+      _count: { select: { unlocks: true } },
+      unlocks: {
+        orderBy: { unlockedAt: 'desc' },
+        take: 3,
+        include: { supporter: { select: { displayName: true, isAnonymous: true } } },
       },
-    }),
-    prisma.supporter.findMany({
-      where: { creatorId: creator.id, showOnLeaderboard: true, isAnonymous: false, donationCount: { gt: 0 } },
-      orderBy: { totalAmount: 'desc' },
-      take: 10,
-      include: { level: true },
-    }),
-    prisma.achievement.findMany({
-      where: { creatorId: creator.id, isActive: true },
-      orderBy: [{ isSystem: 'desc' }, { threshold: 'asc' }],
-      include: {
-        _count: { select: { unlocks: true } },
-        unlocks: {
-          orderBy: { unlockedAt: 'desc' },
-          take: 3,
-          include: { supporter: { select: { displayName: true, isAnonymous: true } } },
+    },
+  })
+  const totalAgg = await prisma.donation.aggregate({ where: { creatorId: creator.id, status: 'PAID' }, _sum: { amountIdr: true }, _count: { _all: true } })
+  const supporterCount = await prisma.supporter.count({ where: { creatorId: creator.id, donationCount: { gt: 0 } } })
+  const activePollRaw = await prisma.poll.findFirst({
+    where: {
+      creatorId: creator.id,
+      status: 'ACTIVE',
+      OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+    },
+    orderBy: { createdAt: 'desc' },
+    include: {
+      options: {
+        orderBy: { position: 'asc' },
+        include: {
+          votes: { where: { donation: { status: 'PAID' } }, select: { id: true } },
         },
       },
-    }),
-    prisma.donation.aggregate({ where: { creatorId: creator.id, status: 'PAID' }, _sum: { amountIdr: true }, _count: { _all: true } }),
-    prisma.supporter.count({ where: { creatorId: creator.id, donationCount: { gt: 0 } } }),
-    prisma.poll.findFirst({
-      where: {
-        creatorId: creator.id,
-        status: 'ACTIVE',
-        OR: [{ endsAt: null }, { endsAt: { gt: now } }],
-      },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        options: {
-          orderBy: { position: 'asc' },
-          include: {
-            votes: { where: { donation: { status: 'PAID' } }, select: { id: true } },
-          },
-        },
-      },
-    }),
-    prisma.communityChallenge.findFirst({
-      where: { creatorId: creator.id, status: 'ACTIVE', endsAt: { gt: now } },
-      orderBy: { createdAt: 'desc' },
-    }),
-  ])
+    },
+  })
+  const activeChallenge = await prisma.communityChallenge.findFirst({
+    where: { creatorId: creator.id, status: 'ACTIVE', endsAt: { gt: now } },
+    orderBy: { createdAt: 'desc' },
+  })
 
   const settings = creator.settings
   res.json({

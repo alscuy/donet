@@ -79,51 +79,50 @@ overlayRouter.get('/:token', async (req, res) => {
     ? (creatorSettings?.mediaDurationRules as Array<{ minAmountIdr: number; durationSec: number }>)
     : []
 
-  const [config, goals, recentDonations, topSupporters, achievements, challenge, queue, playlist, nowPlaying] = await Promise.all([
-    prisma.overlayConfig.findUnique({ where: { creatorId_type: { creatorId, type: overlay.type } } }),
-    prisma.donationGoal.findMany({
-      where: { creatorId, status: 'ACTIVE', isActive: true },
-      orderBy: { createdAt: 'desc' },
-      take: 3,
-      include: { milestones: { orderBy: { percentage: 'asc' } } },
-    }),
-    prisma.donation.findMany({
-      where: { creatorId, status: 'PAID' },
-      orderBy: { paidAt: 'desc' },
-      take: 15,
-      include: { message: true, supporter: { include: { level: true } } },
-    }),
-    prisma.supporter.findMany({
-      where: { creatorId, donationCount: { gt: 0 }, showOnLeaderboard: true, isAnonymous: false },
-      orderBy: { totalAmount: 'desc' },
-      take: 10,
-      include: { level: true },
-    }),
-    prisma.userAchievement.findMany({
-      where: { achievement: { creatorId } },
-      orderBy: { unlockedAt: 'desc' },
-      take: 5,
-      include: {
-        achievement: { select: { name: true, icon: true, color: true, description: true, imageUrl: true } },
-        supporter: { select: { displayName: true, isAnonymous: true } },
-      },
-    }),
-    prisma.communityChallenge.findFirst({
-      where: { creatorId, status: 'ACTIVE', endsAt: { gt: new Date() } },
-      orderBy: { createdAt: 'desc' },
-    }),
-    prisma.mediaQueue.findMany({
-      where: { creatorId, status: { in: ['QUEUED', 'PLAYING', 'PAUSED'] } },
-      orderBy: [{ position: 'asc' }],
-      take: Math.max(1, Math.min(50, mediaMaxItems)),
-      include: { mediaRequest: true },
-    }),
-    prisma.playlist.findFirst({
-      where: { creatorId, isDefault: true },
-      include: { items: { orderBy: { position: 'asc' }, take: Math.max(1, Math.min(50, mediaMaxItems)), include: { mediaRequest: true } } },
-    }),
-    getSpotifyNowPlaying(),
-  ])
+  // Eksekusi berurutan untuk menghindari rebutan koneksi pool (connection_limit: 1 / Serverless)
+  const config = await prisma.overlayConfig.findUnique({ where: { creatorId_type: { creatorId, type: overlay.type } } })
+  const goals = await prisma.donationGoal.findMany({
+    where: { creatorId, status: 'ACTIVE', isActive: true },
+    orderBy: { createdAt: 'desc' },
+    take: 3,
+    include: { milestones: { orderBy: { percentage: 'asc' } } },
+  })
+  const recentDonations = await prisma.donation.findMany({
+    where: { creatorId, status: 'PAID' },
+    orderBy: { paidAt: 'desc' },
+    take: 15,
+    include: { message: true, supporter: { include: { level: true } } },
+  })
+  const topSupporters = await prisma.supporter.findMany({
+    where: { creatorId, donationCount: { gt: 0 }, showOnLeaderboard: true, isAnonymous: false },
+    orderBy: { totalAmount: 'desc' },
+    take: 10,
+    include: { level: true },
+  })
+  const achievements = await prisma.userAchievement.findMany({
+    where: { achievement: { creatorId } },
+    orderBy: { unlockedAt: 'desc' },
+    take: 5,
+    include: {
+      achievement: { select: { name: true, icon: true, color: true, description: true, imageUrl: true } },
+      supporter: { select: { displayName: true, isAnonymous: true } },
+    },
+  })
+  const challenge = await prisma.communityChallenge.findFirst({
+    where: { creatorId, status: 'ACTIVE', endsAt: { gt: new Date() } },
+    orderBy: { createdAt: 'desc' },
+  })
+  const queue = await prisma.mediaQueue.findMany({
+    where: { creatorId, status: { in: ['QUEUED', 'PLAYING', 'PAUSED'] } },
+    orderBy: [{ position: 'asc' }],
+    take: Math.max(1, Math.min(50, mediaMaxItems)),
+    include: { mediaRequest: true },
+  })
+  const playlist = await prisma.playlist.findFirst({
+    where: { creatorId, isDefault: true },
+    include: { items: { orderBy: { position: 'asc' }, take: Math.max(1, Math.min(50, mediaMaxItems)), include: { mediaRequest: true } } },
+  })
+  const nowPlaying = await getSpotifyNowPlaying()
   const filteredAlertDonations = recentDonations.filter((donation) => num(donation.amountIdr) >= alertMinDonation)
   res.json({
     data: {

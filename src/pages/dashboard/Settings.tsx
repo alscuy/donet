@@ -59,6 +59,8 @@ type CreatorSettings = {
   alertMinDonation: number
   alertDurationRules: Array<{ minAmountIdr: number; durationSec: number }>
   mediaDurationRules: Array<{ minAmountIdr: number; durationSec: number }>
+  mediaDurationStepAmount: number
+  mediaDurationStepSec: number
   imageUploadAllowed: boolean
   videoUploadAllowed: boolean
   mediaLinkAllowed: boolean
@@ -268,6 +270,8 @@ export function SettingsPage() {
         mediaAutoApprove: merged.mediaAutoApprove,
         alertDurationRules: merged.alertDurationRules || [],
         mediaDurationRules: merged.mediaDurationRules || [],
+        mediaDurationStepAmount: merged.mediaDurationStepAmount ?? 25000,
+        mediaDurationStepSec: merged.mediaDurationStepSec ?? 10,
         imageUploadAllowed: merged.imageUploadAllowed,
         videoUploadAllowed: merged.videoUploadAllowed,
         mediaLinkAllowed: merged.mediaLinkAllowed,
@@ -716,6 +720,28 @@ export function SettingsPage() {
                     <Button variant="outline" size="sm" onClick={() => patchSettings({ mediaDurationRules: [...(settings.mediaDurationRules || []), { minAmountIdr: 10000, durationSec: 10 }] })}>Add Rule</Button>
                   </div>
                 </Field>
+                <div className="grid gap-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 sm:grid-cols-2">
+                  <Field label="Duration per multiple (IDR)" hint="Example: every 25,000 donation adds duration.">
+                    <Input
+                      type="number"
+                      min={0}
+                      step={5000}
+                      value={settings.mediaDurationStepAmount}
+                      onChange={(e) => patchSettings({ mediaDurationStepAmount: Number(e.target.value) })}
+                      placeholder="25000"
+                    />
+                  </Field>
+                  <Field label="Seconds per multiple" hint="Example: adds 10 seconds for every multiple above.">
+                    <Input
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={settings.mediaDurationStepSec}
+                      onChange={(e) => patchSettings({ mediaDurationStepSec: Number(e.target.value) })}
+                      placeholder="10"
+                    />
+                  </Field>
+                </div>
               </div>
 
               <div className="flex justify-end">

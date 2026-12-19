@@ -261,7 +261,18 @@ export function StreamAlertsPage() {
             <Input type="number" min={1} value={durationSec} onChange={(e) => setDurationSec(e.target.value)} placeholder="8" required />
           </Field>
           <Field label="Sound URL (MP3 or WAV)" hint="Leave blank to show the alert without sound.">
-            <Input value={soundUrl} onChange={(e) => setSoundUrl(e.target.value)} placeholder="https://cdn.example.com/alert.mp3" />
+            <div className="space-y-2">
+              <Input value={soundUrl} onChange={(e) => setSoundUrl(e.target.value)} placeholder="https://cdn.example.com/alert.mp3" />
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={!soundUrl.trim()}
+                onClick={() => { const a = new Audio(soundUrl.trim()); void a.play().catch(() => { /* ignore */ }); }}
+              >
+                Play sound
+              </Button>
+            </div>
           </Field>
           <Field label="Image URL" hint="Optional image shown with the alert.">
             <Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://cdn.example.com/image.png" />

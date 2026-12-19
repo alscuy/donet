@@ -469,7 +469,7 @@ adminRouter.patch('/payouts/:id', async (req, res) => {
           amount: payout.amount,
           balanceAfter: nextAvailable,
           reference: `payout_release_${payout.id}`,
-          description: input.action === 'REJECT' ? 'Pencairan ditolak, saldo dikembalikan' : 'Pencairan gagal, saldo dikembalikan',
+          description: input.action === 'REJECT' ? 'Payout rejected, balance returned' : 'Payout failed, balance returned',
           payoutId: payout.id,
         },
       })
@@ -493,21 +493,21 @@ adminRouter.patch('/payouts/:id', async (req, res) => {
 
   const creatorUserId = outcome.updated.creator.user.id
   const statusLabel: Record<string, string> = {
-    UNDER_REVIEW: 'sedang ditinjau',
-    APPROVED: 'disetujui',
-    PROCESSING: 'sedang diproses',
-    COMPLETED: 'selesai',
-    REJECTED: 'ditolak',
-    FAILED: 'gagal',
+    UNDER_REVIEW: 'under review',
+    APPROVED: 'approved',
+    PROCESSING: 'processing',
+    COMPLETED: 'completed',
+    REJECTED: 'rejected',
+    FAILED: 'failed',
   }
   await notifyUser({
     userId: creatorUserId,
     type: 'PAYOUT',
-    title: `Pencairan ${statusLabel[outcome.updated.status] ?? outcome.updated.status}`,
+    title: `Payout ${statusLabel[outcome.updated.status] ?? outcome.updated.status}`,
     body:
       outcome.updated.status === 'REJECTED' || outcome.updated.status === 'FAILED'
-        ? `${idr(num(outcome.updated.amount))} dikembalikan ke saldo tersedia.${input.rejectionReason ? ` Alasan: ${input.rejectionReason}` : ''}`
-        : `${idr(num(outcome.updated.amount))} = status: ${outcome.updated.status}.`,
+        ? `${idr(num(outcome.updated.amount))} returned to available balance.${input.rejectionReason ? ` Reason: ${input.rejectionReason}` : ''}`
+        : `${idr(num(outcome.updated.amount))} status: ${outcome.updated.status}.`,
     data: { payoutId: outcome.updated.id, status: outcome.updated.status },
   })
   await sendPayoutStatusEmail(outcome.updated.creator.user.email, {

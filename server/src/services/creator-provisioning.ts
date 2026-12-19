@@ -16,6 +16,7 @@ const OVERLAY_DEFAULTS: Array<{
     | 'CHALLENGE'
     | 'LEADERBOARD'
     | 'LIVE_CHAT'
+    | 'QR_CODE'
   name: string
   width: number
   height: number
@@ -31,6 +32,7 @@ const OVERLAY_DEFAULTS: Array<{
   { type: 'CHALLENGE', name: 'Community Challenge', width: 720, height: 220, durationSec: 0 },
   { type: 'LEADERBOARD', name: 'Donation Leaderboard', width: 560, height: 520, durationSec: 0 },
   { type: 'LIVE_CHAT', name: 'Double-Stream Live Chat', width: 460, height: 560, durationSec: 0 },
+  { type: 'QR_CODE', name: 'Donation QR', width: 420, height: 520, durationSec: 0 },
 ]
 
 export async function provisionCreator(
@@ -125,6 +127,8 @@ export function creatorPreferenceData(input: {
   alertMinDonation?: number
   alertDurationRules?: Array<{ minAmountIdr: number; durationSec: number }>
   mediaDurationRules?: Array<{ minAmountIdr: number; durationSec: number }>
+  mediaDurationStepAmount?: number
+  mediaDurationStepSec?: number
   mediaMinDurationSec?: number
   mediaMaxDurationSec?: number
   mediaMaxItems?: number
@@ -151,6 +155,8 @@ export function creatorPreferenceData(input: {
     ...(input.alertMinDonation !== undefined ? { alertMinDonation: input.alertMinDonation } : {}),
     ...(input.alertDurationRules !== undefined ? { alertDurationRules: input.alertDurationRules as Prisma.InputJsonValue } : {}),
     ...(input.mediaDurationRules !== undefined ? { mediaDurationRules: input.mediaDurationRules as Prisma.InputJsonValue } : {}),
+    ...(input.mediaDurationStepAmount !== undefined ? { mediaDurationStepAmount: input.mediaDurationStepAmount } : {}),
+    ...(input.mediaDurationStepSec !== undefined ? { mediaDurationStepSec: input.mediaDurationStepSec } : {}),
     ...(input.mediaMinDurationSec !== undefined ? { mediaMinDurationSec: input.mediaMinDurationSec } : {}),
     ...(input.mediaMaxDurationSec !== undefined ? { mediaMaxDurationSec: input.mediaMaxDurationSec } : {}),
     ...(input.mediaMaxItems !== undefined ? { mediaMaxItems: input.mediaMaxItems } : {}),

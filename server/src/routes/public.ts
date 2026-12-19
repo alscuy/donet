@@ -562,12 +562,11 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
       where: {
         id: input.pollId,
         creatorId: creator.id,
-        status: 'ACTIVE',
-        OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }],
       },
       include: { options: true },
     })
-    if (!poll) throw ApiError.badRequest('Polling tidak aktif atau sudah berakhir.', 'POLL_INACTIVE')
+    if (!poll) throw ApiError.badRequest('Polling tidak ditemukan.', 'POLL_NOT_FOUND')
+    // if (!poll) throw ApiError.badRequest('Polling tidak aktif atau sudah berakhir.', 'POLL_INACTIVE')
     if (amountIdr < num(poll.minDonation)) {
       throw ApiError.badRequest(`Polling ini membutuhkan donasi minimal Rp${num(poll.minDonation).toLocaleString('id-ID')}.`, 'POLL_MIN_DONATION')
     }
@@ -731,7 +730,7 @@ publicRouter.post('/creators/:username/donations', donationLimiter, optionalAuth
       },
     })
     return created
-  })
+  }, { maxWait: 5000, timeout: 15000 })
 
   await triggerWebhook(creator.id, 'donation.created', {
     reference: donation.reference,

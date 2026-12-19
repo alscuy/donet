@@ -161,6 +161,7 @@ enum OverlayType {
   LEADERBOARD
   LIVE_CHAT
   STREAM_ALERT
+  QR_CODE
 }
 
 enum WebhookStatus {
@@ -344,6 +345,8 @@ model CreatorSettings {
   alertMinDonation         Int     @default(0)
   alertDurationRules       Json?
   mediaDurationRules       Json?
+  mediaDurationStepAmount  Int     @default(25000)
+  mediaDurationStepSec     Int     @default(10)
   mediaMinDurationSec      Int     @default(10)
   mediaMaxDurationSec      Int     @default(300)
   mediaMaxItems            Int     @default(10)

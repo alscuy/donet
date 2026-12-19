@@ -32,6 +32,7 @@ const slugTypes: Record<string, string> = {
   challenge: 'CHALLENGE',
   leaderboard: 'LEADERBOARD',
   'live-chat': 'LIVE_CHAT',
+  qr: 'QR_CODE',
 }
 
 function getSpotifyEmbed(rawUrl: unknown): string | null {
@@ -242,16 +243,26 @@ export function OverlayPage() {
     const playing = data?.queue.find((item) => item.status === 'PLAYING' || item.status === 'PAUSED') ?? data?.queue[0]
     if (!playing?.media) return data?.rules?.mediaMaxDurationSec ?? 300
     const amount = playing.media.donationAmount ?? 0
-    let matchedDuration = data?.rules?.mediaMaxDurationSec ?? 300
-    let highestThreshold = -1
-    for (const rule of mediaDurationRules) {
-      if (amount >= rule.minAmountIdr && rule.minAmountIdr > highestThreshold) {
-        highestThreshold = rule.minAmountIdr
-        matchedDuration = rule.durationSec
+    const stepAmount = data?.rules?.mediaDurationStepAmount ?? 25000
+    const stepSec = data?.rules?.mediaDurationStepSec ?? 10
+    let matchedDuration = 0
+    if (stepAmount > 0 && stepSec > 0 && amount > 0) {
+      matchedDuration = Math.floor(amount / stepAmount) * stepSec
+    }
+    if (matchedDuration <= 0) {
+      matchedDuration = data?.rules?.mediaMaxDurationSec ?? 300
+      let highestThreshold = -1
+      for (const rule of mediaDurationRules) {
+        if (amount >= rule.minAmountIdr && rule.minAmountIdr > highestThreshold) {
+          highestThreshold = rule.minAmountIdr
+          matchedDuration = rule.durationSec
+        }
       }
     }
-    return Math.max(matchedDuration, data?.rules?.mediaMinDurationSec ?? 0)
-  }, [data?.queue, mediaDurationRules, data?.rules?.mediaMinDurationSec, data?.rules?.mediaMaxDurationSec])
+    const minDur = data?.rules?.mediaMinDurationSec ?? 0
+    const maxDur = data?.rules?.mediaMaxDurationSec ?? matchedDuration
+    return Math.min(maxDur, Math.max(minDur, matchedDuration))
+  }, [data?.queue, mediaDurationRules, data?.rules?.mediaMinDurationSec, data?.rules?.mediaMaxDurationSec, data?.rules?.mediaDurationStepAmount, data?.rules?.mediaDurationStepSec])
 
   useEffect(() => {
     document.body.classList.add('overlay-page')
@@ -488,7 +499,7 @@ export function OverlayPage() {
 
     if (type === 'MEDIA') {
       const playing = data.queue.find((item) => item.status === 'PLAYING') ?? data.queue.find((item) => item.status === 'PAUSED')
-      if (!playing) return null
+      if (!playing) return <div className="hidden" />
       return (
         <div className="overflow-hidden rounded-2xl border shadow-2xl" style={{ borderColor: `${accent}33`, background }}>
           <div className="flex items-center justify-between gap-2 px-4 py-2.5" style={{ borderBottom: `1px solid ${accent}22` }}>
@@ -743,6 +754,24 @@ export function OverlayPage() {
                 Reward: {challenge.rewardDescription}
               </p>
             ) : null}
+          </div>
+        </div>
+      )
+    }
+
+    if (type === 'QR_CODE') {
+      const url = data.urls?.donationPage
+      if (!url) return null
+      const qr = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=0&data=${encodeURIComponent(url)}`
+      return (
+        <div className={cn('rounded-3xl border px-6 py-6 shadow-2xl backdrop-blur-md', animationClass(config?.animation ?? 'fade'))} style={frameStyle}>
+          <div className="flex flex-col items-center text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: accent }}>Scan to donate</p>
+            <p className="mt-2 text-2xl font-extrabold">{data.creator.displayName}</p>
+            <div className="mt-4 rounded-2xl bg-white p-3">
+              <img src={qr} alt="Donation QR code" className="h-52 w-52" loading="eager" />
+            </div>
+            <p className="mt-3 break-all text-xs opacity-70">{url.replace(/^https?:\/\//, '')}</p>
           </div>
         </div>
       )

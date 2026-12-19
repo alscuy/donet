@@ -203,6 +203,7 @@ export const OVERLAY_TYPES = [
   'CHALLENGE',
   'LEADERBOARD',
   'LIVE_CHAT',
+  'QR_CODE',
 ] as const
 
 export type OverlayTypeValue = (typeof OVERLAY_TYPES)[number]
@@ -218,6 +219,7 @@ export const overlaySlug: Record<OverlayTypeValue, string> = {
   CHALLENGE: 'challenge',
   LEADERBOARD: 'leaderboard',
   LIVE_CHAT: 'live-chat',
+  QR_CODE: 'qr',
 }
 
 export const slugToOverlay: Record<string, OverlayTypeValue> = Object.fromEntries(

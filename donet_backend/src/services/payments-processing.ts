@@ -550,8 +550,8 @@ export async function settlePayment(paymentId: string) {
     await notifyUser({
       userId: result.payment.creator.userId,
       type: 'SETTLEMENT',
-      title: 'Dana donasi telah tersedia',
-      body: `${idr(num(result.payment.netAmount))} dari donasi ${result.payment.donation.reference} kini dapat dicairkan.`,
+      title: 'Donation funds are now available',
+      body: `${idr(num(result.payment.netAmount))} from donation ${result.payment.donation.reference} is now available for payout.`,
       data: { paymentId: result.payment.id },
     })
     emitCreatorEvent(result.payment.creatorId, result.payment.creator.userId, 'wallet:updated', {
@@ -559,8 +559,8 @@ export async function settlePayment(paymentId: string) {
     })
     await notifyAdmins({
       type: 'SETTLEMENT',
-      title: 'Settlement creator selesai',
-      body: `${result.payment.creator.displayName}: ${idr(num(result.payment.netAmount))} menjadi saldo tersedia.`,
+      title: 'Creator settlement completed',
+      body: `${result.payment.creator.displayName}: ${idr(num(result.payment.netAmount))} is now available as balance.`,
       data: { paymentId: result.payment.id },
     })
   }

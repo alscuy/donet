@@ -121,7 +121,7 @@ export function initials(name?: string | null) {
 
 export function percent(current: number, target: number) {
   if (!target || target <= 0) return 0
-  return Math.min(100, Math.max(0, (current / target) * 100))
+  return Math.max(0, (current / target) * 100)
 }
 
 export function clamp(value: number, min: number, max: number) {

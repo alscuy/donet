@@ -755,7 +755,7 @@ creatorCoreRouter.get('/wallet', async (req, res) => {
         },
       })),
       minimumPayout: MIN_PAYOUT_IDR,
-      disclaimer: 'Pencairan diproses manual oleh admin ke rekening yang sudah terverifikasi. Tidak ada transfer otomatis ke rekening yang belum diverifikasi.',
+      disclaimer: 'Payouts are processed manually by an admin to a verified account. There is no automatic transfer to an unverified account. The platform fee is 5%.',
     },
   })
 })
@@ -782,8 +782,8 @@ creatorCoreRouter.post('/payout-accounts', async (req, res) => {
   })
   await notifyAdmins({
     type: 'PAYOUT',
-    title: 'Rekening pencairan baru',
-    body: `${req.auth!.name} menambahkan rekening ${account.provider} yang perlu diverifikasi.`,
+    title: 'New payout account',
+    body: `${req.auth!.name} added a new ${account.provider} payout account that needs verification.`,
     data: { payoutAccountId: account.id, creatorId },
   })
   res.status(201).json({
@@ -973,6 +973,8 @@ const settingsSchema = z.object({
     )
     .max(12)
     .optional(),
+  mediaDurationStepAmount: z.coerce.number().int().min(1000).max(100_000_000).optional(),
+  mediaDurationStepSec: z.coerce.number().int().min(1).max(600).optional(),
   mediaMinDurationSec: z.coerce.number().int().min(5).max(600).optional(),
   mediaMaxDurationSec: z.coerce.number().int().min(10).max(3600).optional(),
   mediaMaxItems: z.coerce.number().int().min(1).max(50).optional(),

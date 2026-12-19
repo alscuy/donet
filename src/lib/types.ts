@@ -336,6 +336,8 @@ export type OverlayData = {
     mediaMinDurationSec: number
     mediaMaxDurationSec: number
     mediaDurationRules: Array<{ minAmountIdr: number; durationSec: number }>
+    mediaDurationStepAmount: number
+    mediaDurationStepSec: number
     mediaMaxItems: number
   }
   goals: Goal[]

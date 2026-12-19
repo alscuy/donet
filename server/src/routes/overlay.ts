@@ -153,6 +153,8 @@ overlayRouter.get('/:token', async (req, res) => {
         mediaMinDurationSec,
         mediaMaxDurationSec,
         mediaDurationRules,
+        mediaDurationStepAmount: creatorSettings?.mediaDurationStepAmount ?? 25000,
+        mediaDurationStepSec: creatorSettings?.mediaDurationStepSec ?? 10,
         mediaMaxItems,
       },
       goals: goals.map((goal) => ({

@@ -54,7 +54,7 @@ creatorContentRouter.get('/goals', async (req, res) => {
         status: goal.status,
         isActive: goal.isActive,
         donationCount: goal._count.donations,
-        progress: num(goal.targetAmount) > 0 ? Math.min(100, (num(goal.currentAmount) / num(goal.targetAmount)) * 100) : 0,
+        progress: num(goal.targetAmount) > 0 ? (num(goal.currentAmount) / num(goal.targetAmount)) * 100 : 0,
         milestones: goal.milestones.map((milestone) => ({
           id: milestone.id,
           percentage: milestone.percentage,

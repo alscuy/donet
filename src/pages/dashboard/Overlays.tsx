@@ -57,6 +57,7 @@ type OverlayType =
   | 'CHALLENGE'
   | 'LEADERBOARD'
   | 'LIVE_CHAT'
+  | 'QR_CODE'
 
 type Overlay = {
   type: OverlayType
@@ -99,14 +100,15 @@ type OverlayForm = {
 const overlayMeta: Record<OverlayType, { label: string; description: string; icon: typeof Layers }> = {
   DONATION_ALERT: { label: 'Donation alert', description: 'Incoming donation alert with supporter name, amount, and message.', icon: BellRing },
   GOAL: { label: 'Goal progress', description: 'Progress for active goals and the nearest milestones.', icon: Activity },
-  MEDIA: { label: 'Media share', description: 'Tampilkan media share dari donatur (video, musik, gambar) di OBS.', icon: Play },
-  PLAYLIST: { label: 'Sound / playlist', description: 'Putar sound atau playlist Spotify sebagai background di OBS.', icon: ListMusic },
+  MEDIA: { label: 'Media share', description: 'Show supporter media share (video, music, image) in OBS.', icon: Play },
+  PLAYLIST: { label: 'Sound / playlist', description: 'Play a sound or Spotify playlist as background in OBS.', icon: ListMusic },
   LIVE_CHAT: { label: 'Double-stream live chat', description: 'Merge YouTube Live & TikTok Live chat into one OBS feed.', icon: MessageSquareText },
   TOP_SUPPORTER: { label: 'Top supporters', description: 'Supporter ranking based on total support.', icon: Crown },
   RECENT_DONOR: { label: 'Recent donations', description: 'The latest confirmed donations.', icon: Heart },
   ACHIEVEMENT: { label: 'Achievement', description: 'The newest achievement unlocked by a supporter.', icon: Trophy },
   CHALLENGE: { label: 'Community challenge', description: 'Progress for the currently active community challenge.', icon: Users },
   LEADERBOARD: { label: 'Leaderboard', description: 'Full supporter ranking with levels.', icon: BarChart3 },
+  QR_CODE: { label: 'Donation QR', description: 'QR code that links to your creator donation page.', icon: MonitorPlay },
 }
 
 const overlayOrder: OverlayType[] = [
@@ -120,6 +122,7 @@ const overlayOrder: OverlayType[] = [
   'ACHIEVEMENT',
   'CHALLENGE',
   'LEADERBOARD',
+  'QR_CODE',
 ]
 
 const fontOptions = ['Plus Jakarta Sans', 'Inter', 'Poppins', 'Montserrat', 'DM Sans', 'Nunito']
@@ -478,7 +481,18 @@ export function OverlaysPage() {
               <Input className="h-9 w-36 font-mono" value={form.text} onChange={(event) => setForm({ ...form, text: event.target.value })} />
             </Field>
             <Field label="Alert sound URL" hint="Optional. Used only by the donation alert overlay; make sure OBS allows audio on the browser source.">
-              <Textarea value={form.sound} onChange={(event) => setForm({ ...form, sound: event.target.value })} placeholder="https://…/alert.mp3" className="min-h-[64px]" />
+              <div className="space-y-2">
+                <Textarea value={form.sound} onChange={(event) => setForm({ ...form, sound: event.target.value })} placeholder="https://…/alert.mp3" className="min-h-[64px]" />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={!form.sound.trim()}
+                  onClick={() => { const a = new Audio(form.sound.trim()); void a.play().catch(() => { /* ignore */ }); }}
+                >
+                  Play sound
+                </Button>
+              </div>
             </Field>
             {editing?.type === 'PLAYLIST' ? (
               <Field

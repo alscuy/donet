@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
   Check,
@@ -9,7 +11,7 @@ import {
   MessageSquareWarning,
   ShieldAlert,
   X,
-} from 'lucide-react'
+  } from 'lucide-react'
 import {
   Alert,
   Avatar,
@@ -17,7 +19,6 @@ import {
   Button,
   Field,
   Input,
-  Modal,
   PageHeader,
   Pagination,
   Segmented,
@@ -25,6 +26,7 @@ import {
   StatusBadge,
   Textarea,
 } from '@/components/ui'
+import { Modal } from '@/components/Modal'
 import { DataTable, QueryState, TableRow, TableScroll, TableShell, Td, Th } from '@/components/DataTable'
 import { api, errorMessage, qs } from '@/lib/api'
 import { formatDateTime, formatIdr, timeAgo } from '@/lib/utils'
@@ -116,7 +118,7 @@ export function AdminMediaPage() {
             <article key={media.id} className="surface flex flex-wrap items-start gap-3 p-3.5">
               <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-lg bg-black/40">
                 {media.thumbnailUrl ? (
-                  <img src={media.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  <img src={media.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
                 ) : (
                   <span className="flex h-full items-center justify-center text-muted"><Film className="h-5 w-5" /></span>
                 )}

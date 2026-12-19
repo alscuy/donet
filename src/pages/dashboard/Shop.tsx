@@ -1,7 +1,12 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Edit2, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import { Edit2,
+  Plus,
+  ShoppingBag,
+  Trash2 } from 'lucide-react'
 import {
   Badge,
   Button,
@@ -10,15 +15,14 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
-  ConfirmDialog,
   EmptyState,
   Field,
   Input,
-  Modal,
   PageHeader,
   Skeleton,
   Textarea,
 } from '@/components/ui'
+import { Modal, ConfirmDialog } from '@/components/Modal'
 import { api, errorMessage } from '@/lib/api'
 import { formatIdr } from '@/lib/utils'
 
@@ -171,7 +175,7 @@ export function ShopPage() {
                   <div key={item.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-center gap-3">
                       {item.imageUrl ? (
-                        <img src={item.imageUrl} alt="" className="h-11 w-11 shrink-0 rounded-lg border border-white/10 object-cover" />
+                        <img src={item.imageUrl} alt="" loading="lazy" decoding="async" className="h-11 w-11 shrink-0 rounded-lg border border-white/10 object-cover" />
                       ) : (
                         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.03] text-muted">
                           <ShoppingBag className="h-4 w-4" />

@@ -419,7 +419,7 @@ export function SettingsPage() {
                           }}
                         />
                       </label>
-                      {profile.avatarUrl ? <img src={profile.avatarUrl} alt="Avatar preview" className="h-9 w-9 rounded-xl border border-white/[0.08] object-cover" /> : null}
+                      {profile.avatarUrl ? <img src={profile.avatarUrl} alt="Avatar preview" loading="lazy" decoding="async" className="h-9 w-9 rounded-xl border border-white/[0.08] object-cover" /> : null}
                     </div>
                   </div>
                 </Field>
@@ -452,7 +452,7 @@ export function SettingsPage() {
                           }}
                         />
                       </label>
-                      {profile.bannerUrl ? <img src={profile.bannerUrl} alt="Banner preview" className="h-9 w-16 rounded-xl border border-white/[0.08] object-cover" /> : null}
+                      {profile.bannerUrl ? <img src={profile.bannerUrl} alt="Banner preview" loading="lazy" decoding="async" className="h-9 w-16 rounded-xl border border-white/[0.08] object-cover" /> : null}
                     </div>
                   </div>
                 </Field>

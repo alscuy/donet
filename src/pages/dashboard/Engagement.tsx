@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
   BarChart3,
@@ -13,16 +15,14 @@ import {
   Trash2,
   Trophy,
   Zap,
-} from 'lucide-react'
+  } from 'lucide-react'
 import {
   Alert,
   Badge,
   Button,
-  ConfirmDialog,
   EmptyState,
   Field,
   Input,
-  Modal,
   PageHeader,
   Progress,
   Segmented,
@@ -31,6 +31,7 @@ import {
   Switch,
   Textarea,
 } from '@/components/ui'
+import { Modal, ConfirmDialog } from '@/components/Modal'
 import { api, errorMessage } from '@/lib/api'
 import { cn, formatDate, formatDateTime, formatIdr, percent, timeAgo } from '@/lib/utils'
 

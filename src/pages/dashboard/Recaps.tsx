@@ -1,7 +1,15 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { CalendarDays, Clapperboard, Clock3, Plus, Sparkles, Trophy, Users } from 'lucide-react'
+import { CalendarDays,
+  Clapperboard,
+  Clock3,
+  Plus,
+  Sparkles,
+  Trophy,
+  Users } from 'lucide-react'
 import {
   Alert,
   Badge,
@@ -10,12 +18,12 @@ import {
   EmptyState,
   Field,
   Input,
-  Modal,
   PageHeader,
   Progress,
   Skeleton,
   StatCard,
 } from '@/components/ui'
+import { Modal } from '@/components/Modal'
 import { api, errorMessage } from '@/lib/api'
 import { formatDateTime, formatIdr, percent } from '@/lib/utils'
 

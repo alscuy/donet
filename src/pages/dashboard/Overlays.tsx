@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
   Activity,
@@ -22,7 +24,7 @@ import {
   Trophy,
   Users,
   Radio,
-} from 'lucide-react'
+  } from 'lucide-react'
 import {
   Alert,
   Badge,
@@ -31,17 +33,16 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  ConfirmDialog,
   EmptyState,
   Field,
   Input,
-  Modal,
   PageHeader,
   Select,
   Skeleton,
   Switch,
   Textarea,
 } from '@/components/ui'
+import { Modal, ConfirmDialog } from '@/components/Modal'
 import { api, errorMessage } from '@/lib/api'
 import { cn, copyToClipboard, timeAgo } from '@/lib/utils'
 

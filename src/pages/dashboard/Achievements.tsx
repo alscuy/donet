@@ -1,16 +1,22 @@
-import { useMemo, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMemo,
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Crown, Pencil, Plus, Sparkles, Trash2, Trophy } from 'lucide-react'
+import { Crown,
+  Pencil,
+  Plus,
+  Sparkles,
+  Trash2,
+  Trophy } from 'lucide-react'
 import {
   Alert,
   Badge,
   Button,
-  ConfirmDialog,
   EmptyState,
   Field,
   Input,
-  Modal,
   PageHeader,
   Select,
   Skeleton,
@@ -18,6 +24,7 @@ import {
   Switch,
   Textarea,
 } from '@/components/ui'
+import { Modal, ConfirmDialog } from '@/components/Modal'
 import { AchievementIcon } from '@/components/AchievementIcon'
 import { api, errorMessage } from '@/lib/api'
 import { formatDate, formatIdr, formatNumber } from '@/lib/utils'
@@ -254,7 +261,7 @@ export function AchievementsPage() {
                   <span
                     className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.06] text-ink"
                   >
-                    {achievement.imageUrl ? <img src={achievement.imageUrl} alt={achievement.name} className="h-full w-full object-cover" /> : <AchievementIcon icon={achievement.icon} className="h-5 w-5" />}
+                    {achievement.imageUrl ? <img src={achievement.imageUrl} alt={achievement.name} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <AchievementIcon icon={achievement.icon} className="h-5 w-5" />}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -440,7 +447,7 @@ export function AchievementsPage() {
               }}
             >
               {form.imageUrl ? (
-                <img src={form.imageUrl} alt="Preview" className="h-full w-full object-cover" />
+                <img src={form.imageUrl} alt="Preview" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               ) : (
                 <AchievementIcon icon={form.icon.split(':')[0]} className="h-5 w-5" />
               )}

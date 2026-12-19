@@ -32,16 +32,35 @@ export function kindForMime(mime: string): 'IMAGE' | 'VIDEO' | 'AUDIO' | null {
   return null
 }
 
-function sendUpload(url: string, form: FormData, onProgress: (percent: number) => void): Promise<UploadedMedia> {
+function sendUpload(
+  url: string,
+  form: FormData,
+  onProgress: (percent: number) => void,
+  signal?: AbortSignal,
+): Promise<UploadedMedia> {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Upload cancelled.', 'AbortError'))
+      return
+    }
     const xhr = new XMLHttpRequest()
+    const onAbort = () => xhr.abort()
+    const cleanup = () => signal?.removeEventListener('abort', onAbort)
     xhr.open('POST', url)
     xhr.withCredentials = true
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
     }
-    xhr.onerror = () => reject(new Error('Upload failed. Check your connection and try again.'))
+    xhr.onerror = () => {
+      cleanup()
+      reject(new Error('Upload failed. Check your connection and try again.'))
+    }
+    xhr.onabort = () => {
+      cleanup()
+      reject(new DOMException('Upload cancelled.', 'AbortError'))
+    }
     xhr.onload = () => {
+      cleanup()
       try {
         const payload = JSON.parse(xhr.responseText || '{}') as {
           data?: { upload?: UploadedMedia }
@@ -57,6 +76,7 @@ function sendUpload(url: string, form: FormData, onProgress: (percent: number) =
         reject(new Error('Upload failed.'))
       }
     }
+    signal?.addEventListener('abort', onAbort, { once: true })
     xhr.send(form)
   })
 }
@@ -69,11 +89,12 @@ export function uploadMediaFile(
   file: File,
   username: string,
   onProgress: (percent: number) => void,
+  signal?: AbortSignal,
 ): Promise<UploadedMedia> {
   const form = new FormData()
   form.append('file', file)
   form.append('username', username)
-  return sendUpload('/api/uploads/media', form, onProgress)
+  return sendUpload('/api/uploads/media', form, onProgress, signal)
 }
 
 export function uploadProfileImage(

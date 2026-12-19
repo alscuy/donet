@@ -34,7 +34,7 @@ import { Logo } from '@/components/Logo'
 import { Avatar, Badge, buttonClasses } from '@/components/ui'
 import { NotificationBell } from '@/components/NotificationBell'
 import { useAuthStore } from '@/stores/auth'
-import { useDashboardRealtime, useLogout } from '@/hooks/useSession'
+import { useDashboardRealtime, useLogout } from '@/hooks/useDashboardSession'
 import { cn } from '@/lib/utils'
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; end?: boolean }

@@ -1,7 +1,17 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowDown, ArrowUp, ExternalLink, ListMusic, Play, RefreshCw, Shuffle, Trash2, Wand2 } from 'lucide-react'
+import { ArrowDown,
+  ArrowUp,
+  ExternalLink,
+  ListMusic,
+  Play,
+  RefreshCw,
+  Shuffle,
+  Trash2,
+  Wand2 } from 'lucide-react'
 import {
   Badge,
   Button,
@@ -9,12 +19,12 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  ConfirmDialog,
   EmptyState,
   PageHeader,
   Skeleton,
   Switch,
 } from '@/components/ui'
+import { ConfirmDialog } from '@/components/Modal'
 import { api, errorMessage } from '@/lib/api'
 import { ProviderIcon } from '@/components/BrandIcons'
 import { cn } from '@/lib/utils'
@@ -187,7 +197,7 @@ export function PlaylistPage() {
                     </span>
                     <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-black/40">
                       {item.media?.thumbnailUrl ? (
-                        <img src={item.media.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+                        <img src={item.media.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
                       ) : (
                         <span className="flex h-full items-center justify-center text-muted"><Play className="h-4 w-4" /></span>
                       )}
@@ -281,7 +291,7 @@ export function PlaylistPage() {
                 <div>
                   <div className="relative h-28 w-full overflow-hidden rounded-xl bg-black/40">
                     {data.playing.media.thumbnailUrl ? (
-                      <img src={data.playing.media.thumbnailUrl} alt="" className="h-full w-full object-cover" />
+                      <img src={data.playing.media.thumbnailUrl} alt="" decoding="async" className="h-full w-full object-cover" />
                     ) : (
                       <span className="flex h-full items-center justify-center text-muted"><Play className="h-5 w-5" /></span>
                     )}

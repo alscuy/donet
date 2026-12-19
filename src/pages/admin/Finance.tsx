@@ -1,5 +1,8 @@
-import { useMemo, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMemo,
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
   ArrowRight,
@@ -11,20 +14,20 @@ import {
   RotateCcw,
   ShieldCheck,
   TriangleAlert,
-} from 'lucide-react'
+  } from 'lucide-react'
 import {
   Alert,
   Badge,
   Button,
   Field,
   Input,
-  Modal,
   PageHeader,
   Pagination,
   Segmented,
   StatusBadge,
   Textarea,
 } from '@/components/ui'
+import { Modal } from '@/components/Modal'
 import { DataTable, QueryState, TableRow, TableScroll, TableShell, Td, Th } from '@/components/DataTable'
 import { api, errorMessage, qs } from '@/lib/api'
 import { formatDateTime, formatIdr, timeAgo } from '@/lib/utils'

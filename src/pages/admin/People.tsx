@@ -1,12 +1,21 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { BadgeCheck, Check, ExternalLink, Landmark, Search, ShieldCheck, ShieldX, Users, Wallet } from 'lucide-react'
+import { BadgeCheck,
+  Check,
+  ExternalLink,
+  Landmark,
+  Search,
+  ShieldCheck,
+  ShieldX,
+  Users,
+  Wallet } from 'lucide-react'
 import {
   Avatar,
   Badge,
   Button,
-  ConfirmDialog,
   Field,
   Input,
   PageHeader,
@@ -14,6 +23,7 @@ import {
   Segmented,
   StatusBadge,
 } from '@/components/ui'
+import { ConfirmDialog } from '@/components/Modal'
 import { DataTable, QueryState, TableRow, TableScroll, TableShell, Td, Th } from '@/components/DataTable'
 import { api, errorMessage, qs } from '@/lib/api'
 import { formatDate, formatIdr, formatNumber, timeAgo } from '@/lib/utils'

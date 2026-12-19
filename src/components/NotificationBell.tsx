@@ -22,7 +22,6 @@ export function NotificationBell() {
   const { data, isLoading } = useQuery({
     queryKey: ['notifications', 'bell', isAdmin],
     queryFn: () => api.get<NotificationResponse>(`${base}/notifications?pageSize=8`),
-    refetchInterval: 60_000,
   })
 
   useEffect(() => {

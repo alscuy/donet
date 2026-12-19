@@ -1,22 +1,30 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { CalendarDays, Check, Pencil, Plus, Target, Trash2, Trophy, Flag } from 'lucide-react'
+import { CalendarDays,
+  Check,
+  Pencil,
+  Plus,
+  Target,
+  Trash2,
+  Trophy,
+  Flag } from 'lucide-react'
 import {
   Alert,
   Badge,
   Button,
-  ConfirmDialog,
   EmptyState,
   Field,
   Input,
-  Modal,
   PageHeader,
   Progress,
   Select,
   Skeleton,
   Textarea,
 } from '@/components/ui'
+import { Modal, ConfirmDialog } from '@/components/Modal'
 import { api, errorMessage } from '@/lib/api'
 import type { Goal } from '@/lib/types'
 import { formatDate, formatIdr, percent } from '@/lib/utils'
@@ -351,7 +359,7 @@ function GoalCard({
   return (
     <article className={`surface overflow-hidden ${isActive ? '' : 'opacity-80'}`}>
       <div className="relative h-24 overflow-hidden bg-white/[0.05]">
-        {goal.imageUrl ? <img src={goal.imageUrl} alt="" className="h-full w-full object-cover opacity-70" /> : null}
+        {goal.imageUrl ? <img src={goal.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover opacity-70" /> : null}
         <div className="absolute inset-0 bg-gradient-to-t from-surface to-transparent" />
         <div className="absolute left-3 top-3 flex gap-1.5">
           <Badge tone={isActive ? 'success' : goal.status === 'COMPLETED' ? 'neutral' : 'danger'}>{isActive ? 'Active' : goal.status === 'COMPLETED' ? 'Completed' : 'Cancelled'}</Badge>

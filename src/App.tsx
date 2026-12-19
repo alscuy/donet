@@ -3,12 +3,14 @@ import type { ReactNode } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { PublicLayout } from '@/components/PublicLayout'
-import { DashboardLayout } from '@/components/DashboardLayout'
 import { FullPageLoader, GuestOnly, RequireAuth } from '@/components/guards'
 import { useSessionBootstrap } from '@/hooks/useSession'
 import { useAuthStore } from '@/stores/auth'
 
 const LandingPage = lazy(() => import('@/pages/public/Landing').then((module) => ({ default: module.LandingPage })))
+const DashboardLayout = lazy(() =>
+  import('@/components/DashboardLayout').then((module) => ({ default: module.DashboardLayout })),
+)
 const ExplorePage = lazy(() => import('@/pages/public/Explore').then((module) => ({ default: module.ExplorePage })))
 const CreatorPage = lazy(() => import('@/pages/public/Creator').then((module) => ({ default: module.CreatorPage })))
 const CheckoutPage = lazy(() => import('@/pages/public/Checkout').then((module) => ({ default: module.CheckoutPage })))
@@ -127,7 +129,9 @@ export function App() {
             path="/dashboard"
             element={
               <RequireAuth role="USER">
-                <DashboardLayout />
+                <Suspense fallback={<FullPageLoader />}>
+                  <DashboardLayout />
+                </Suspense>
               </RequireAuth>
             }
           >
@@ -154,7 +158,9 @@ export function App() {
             path="/admin"
             element={
               <RequireAuth role="ADMIN">
-                <DashboardLayout />
+                <Suspense fallback={<FullPageLoader />}>
+                  <DashboardLayout />
+                </Suspense>
               </RequireAuth>
             }
           >

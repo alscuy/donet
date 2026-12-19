@@ -12,7 +12,7 @@ export function LogoMark({ size = 34, className }: { size?: number; className?: 
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
-      <img src={logoImage} alt="" draggable={false} className="h-full w-full object-contain" />
+      <img src={logoImage} alt="" draggable={false} width={720} height={240} decoding="async" className="h-full w-full object-contain" />
     </span>
   )
 }
@@ -35,6 +35,9 @@ export function Logo({
             src={logoImage}
             alt="DONET"
             draggable={false}
+            width={720}
+            height={240}
+            decoding="async"
             className="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           />
         </span>

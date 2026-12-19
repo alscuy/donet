@@ -11,10 +11,22 @@ export const CURRENCIES = {
 export type CurrencyCode = keyof typeof CURRENCIES
 export const CURRENCY_CODES = Object.keys(CURRENCIES) as CurrencyCode[]
 
+const moneyFormatters = new Map<string, Intl.NumberFormat>()
+
+function moneyFormatter(locale: string, currency: string, options: Intl.NumberFormatOptions) {
+  const key = `${locale}:${currency}:${JSON.stringify(options)}`
+  let formatter = moneyFormatters.get(key)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, options)
+    moneyFormatters.set(key, formatter)
+  }
+  return formatter
+}
+
 export function formatMoney(amount: number, currency: CurrencyCode = 'IDR') {
   const meta = CURRENCIES[currency]
   try {
-    return new Intl.NumberFormat(meta.locale, {
+    return moneyFormatter(meta.locale, currency, {
       style: 'currency',
       currency,
       maximumFractionDigits: meta.decimals,
@@ -27,7 +39,7 @@ export function formatMoney(amount: number, currency: CurrencyCode = 'IDR') {
 
 export function formatCompactMoney(amount: number, currency: CurrencyCode = 'IDR') {
   try {
-    return new Intl.NumberFormat('en-US', {
+    return moneyFormatter('en-US', currency, {
       style: 'currency',
       currency,
       notation: 'compact',

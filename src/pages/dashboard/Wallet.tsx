@@ -1,5 +1,8 @@
-import { useMemo, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMemo,
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
   ArrowDownToLine,
@@ -12,7 +15,7 @@ import {
   ShieldCheck,
   Trash2,
   Wallet,
-} from 'lucide-react'
+  } from 'lucide-react'
 import {
   Alert,
   Badge,
@@ -21,11 +24,9 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  ConfirmDialog,
   EmptyState,
   Field,
   Input,
-  Modal,
   PageHeader,
   Select,
   Skeleton,
@@ -33,6 +34,7 @@ import {
   StatusBadge,
   Textarea,
 } from '@/components/ui'
+import { Modal, ConfirmDialog } from '@/components/Modal'
 import { DataTable, FilterRow, LoadingRows, QueryState, TableScroll, TableShell, Td, Th, TableRow } from '@/components/DataTable'
 import { api, errorMessage } from '@/lib/api'
 import type { WalletData } from '@/lib/types'

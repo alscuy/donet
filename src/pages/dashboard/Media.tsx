@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useState } from 'react'
+import { useQuery,
+  useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
   ArrowDown,
@@ -16,7 +18,7 @@ import {
   SkipForward,
   Trash2,
   X,
-} from 'lucide-react'
+  } from 'lucide-react'
 import {
   Badge,
   Button,
@@ -24,11 +26,9 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  ConfirmDialog,
   EmptyState,
   Field,
   Input,
-  Modal,
   PageHeader,
   Pagination,
   Segmented,
@@ -36,6 +36,7 @@ import {
   StatusBadge,
   Textarea,
 } from '@/components/ui'
+import { Modal, ConfirmDialog } from '@/components/Modal'
 import { api, errorMessage, qs } from '@/lib/api'
 import type { MediaRequestItem } from '@/lib/types'
 import { ProviderIcon } from '@/components/BrandIcons'
@@ -107,7 +108,7 @@ function mediaKindLabel(kind?: string | null, provider?: string | null) {
 function mediaPreview(media: QueueMedia) {
   const kind = media.kind ?? (media.provider === 'YOUTUBE' || media.provider === 'TIKTOK' ? 'LINK' : 'LINK')
   if (kind === 'IMAGE') {
-    return <img src={media.url} alt={media.title ?? 'Shared image'} className="h-full w-full object-contain" />
+    return <img src={media.url} alt={media.title ?? 'Shared image'} decoding="async" className="h-full w-full object-contain" />
   }
   if (kind === 'VIDEO') {
     return <video key={media.url} src={media.url} className="h-full w-full object-contain" controls autoPlay muted loop playsInline />
@@ -299,7 +300,7 @@ export function MediaPage() {
                 <div className="flex flex-wrap items-start gap-3">
                   <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-lg bg-black/40">
                     {data.queue.playing.media.thumbnailUrl ? (
-                      <img src={data.queue.playing.media.thumbnailUrl} alt="" className="h-full w-full object-cover" />
+                      <img src={data.queue.playing.media.thumbnailUrl} alt="" decoding="async" className="h-full w-full object-cover" />
                     ) : (
                       <span className="flex h-full items-center justify-center text-muted"><Film className="h-5 w-5" /></span>
                     )}
@@ -461,9 +462,9 @@ export function MediaPage() {
                   aria-label="Preview media"
                 >
                   {request.thumbnailUrl ? (
-                    <img src={request.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    <img src={request.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
                   ) : request.kind === 'IMAGE' ? (
-                    <img src={request.url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    <img src={request.url} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
                   ) : request.kind === 'VIDEO' ? (
                     <video src={request.url} className="pointer-events-none h-full w-full object-cover" muted playsInline preload="metadata" />
                   ) : (

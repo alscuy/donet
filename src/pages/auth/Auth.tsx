@@ -17,6 +17,11 @@ function destinationFor(user: AuthUser) {
   return user.role === 'ADMIN' ? '/admin' : '/dashboard'
 }
 
+function redirectFromState(state: unknown) {
+  const from = (state as { from?: unknown } | null)?.from
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : null
+}
+
 function AuthShell({
   title,
   subtitle,
@@ -132,7 +137,7 @@ export function LoginPage() {
       const data = await api.post<AuthResponse>('/auth/login', { email: email.trim(), password })
       setSession(data.accessToken, data.user)
       toast.success(`Welcome back, ${data.user.name.split(' ')[0]}.`)
-      const from = (location.state as { from?: string } | null)?.from
+      const from = redirectFromState(location.state)
       navigate(from || destinationFor(data.user), { replace: true })
     } catch (caught) {
       if (caught instanceof ApiClientError && caught.code === 'EMAIL_NOT_VERIFIED') {
@@ -154,7 +159,7 @@ export function LoginPage() {
       footer={
         <>
           New to DONET?{' '}
-          <Link to="/register" className="font-semibold text-ink underline-offset-4 hover:underline">
+          <Link to="/register" state={location.state} className="font-semibold text-ink underline-offset-4 hover:underline">
             Create a creator account
           </Link>
         </>
@@ -224,6 +229,7 @@ function passwordScore(password: string) {
 
 export function RegisterPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [form, setForm] = useState({ name: '', email: '', username: '', password: '' })
   const [accept, setAccept] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -258,7 +264,9 @@ export function RegisterPage() {
         acceptTerms: true,
       })
       toast.success('Account created. Check your email for the verification code.')
-      navigate(`/verify?email=${encodeURIComponent(data.email)}&devOtp=${data.devOtp ?? ''}`)
+      navigate(`/verify?email=${encodeURIComponent(data.email)}&devOtp=${data.devOtp ?? ''}`, {
+        state: location.state,
+      })
     } catch (caught) {
       if (caught instanceof ApiClientError && caught.fields?.length) {
         setFieldErrors(Object.fromEntries(caught.fields.map((field) => [field.path.split('.').pop() ?? field.path, field.message])))
@@ -276,7 +284,7 @@ export function RegisterPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-ink underline-offset-4 hover:underline">
+          <Link to="/login" state={location.state} className="font-semibold text-ink underline-offset-4 hover:underline">
             Sign in
           </Link>
         </>
@@ -374,6 +382,7 @@ export function RegisterPage() {
 export function VerifyEmailPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const setSession = useAuthStore((state) => state.setSession)
   const [email, setEmail] = useState(params.get('email') ?? '')
   const [code, setCode] = useState('')
@@ -390,7 +399,7 @@ export function VerifyEmailPage() {
       const data = await api.post<AuthResponse>('/auth/verify-email', { email: email.trim(), code: code.trim() })
       setSession(data.accessToken, data.user)
       toast.success('Email verified. Welcome to DONET.')
-      navigate(destinationFor(data.user), { replace: true })
+      navigate(redirectFromState(location.state) || destinationFor(data.user), { replace: true })
     } catch (caught) {
       setError(errorMessage(caught))
     } finally {
@@ -421,7 +430,7 @@ export function VerifyEmailPage() {
       footer={
         <>
           Wrong email?{' '}
-          <Link to="/register" className="font-semibold text-ink underline-offset-4 hover:underline">
+          <Link to="/register" state={location.state} className="font-semibold text-ink underline-offset-4 hover:underline">
             Start again
           </Link>
         </>

@@ -9,60 +9,80 @@ export function cn(...inputs: ClassValue[]) {
 export { formatMoney, CURRENCIES }
 export type { CurrencyCode }
 
+const idrFormatter = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  maximumFractionDigits: 0,
+})
+const idrCompactFormatter = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+})
+const compactNumberFormatter = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
+const dateFormatter = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+const numberFormatters = new Map<string, Intl.NumberFormat>()
+const dateFormatters = new Map<string, Intl.DateTimeFormat>()
+const dateTimeFormatter = new Intl.DateTimeFormat('id-ID', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+function numberFormatter(options: Intl.NumberFormatOptions) {
+  const key = JSON.stringify(options)
+  let formatter = numberFormatters.get(key)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat('id-ID', options)
+    numberFormatters.set(key, formatter)
+  }
+  return formatter
+}
+
+function formatDateWithOptions(options: Intl.DateTimeFormatOptions) {
+  const key = JSON.stringify(options)
+  let formatter = dateFormatters.get(key)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', ...options })
+    dateFormatters.set(key, formatter)
+  }
+  return formatter
+}
+
 export function formatIdr(value: number | null | undefined, compact = false) {
   const amount = Number(value ?? 0)
-  if (compact) {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      notation: 'compact',
-      maximumFractionDigits: 1,
-    }).format(amount)
-  }
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(amount)
+  return (compact ? idrCompactFormatter : idrFormatter).format(amount)
 }
 
 export function formatNumber(value: number | null | undefined, options: Intl.NumberFormatOptions = {}) {
-  return new Intl.NumberFormat('id-ID', options).format(Number(value ?? 0))
+  return numberFormatter(options).format(Number(value ?? 0))
 }
 
 export function compactNumber(value: number | null | undefined) {
-  return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value ?? 0))
+  return compactNumberFormatter.format(Number(value ?? 0))
 }
 
 export function formatCompactMoney(value: number | null | undefined) {
   const amount = Number(value ?? 0)
   if (amount < 1000) return formatIdr(amount)
-  return `Rp${new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(amount)}`
+  return `Rp${compactNumberFormatter.format(amount)}`
 }
 
 export function formatDate(value?: string | Date | null, options?: Intl.DateTimeFormatOptions) {
   if (!value) return '-'
   const date = typeof value === 'string' ? new Date(value) : value
   if (Number.isNaN(date.getTime())) return '-'
-  return new Intl.DateTimeFormat('id-ID', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    ...options,
-  }).format(date)
+  return (options ? formatDateWithOptions(options) : dateFormatter).format(date)
 }
 
 export function formatDateTime(value?: string | Date | null) {
   if (!value) return '-'
   const date = typeof value === 'string' ? new Date(value) : value
   if (Number.isNaN(date.getTime())) return '-'
-  return new Intl.DateTimeFormat('id-ID', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
+  return dateTimeFormatter.format(date)
 }
 
 export function timeAgo(value?: string | Date | null) {
@@ -116,50 +136,55 @@ export function slugify(value: string) {
     .replace(/^-|-$/g, '')
 }
 
+const SUCCESS_STATUSES = new Set(['PAID', 'COMPLETED', 'APPROVED', 'ACTIVE', 'SETTLED', 'SUCCESS', 'AVAILABLE', 'PLAYED'])
+const WARNING_STATUSES = new Set(['PENDING', 'UNDER_REVIEW', 'PROCESSING', 'QUEUED', 'REVIEWING', 'PLAYING', 'DRAFT', 'RESERVED'])
+const DANGER_STATUSES = new Set(['FAILED', 'REJECTED', 'EXPIRED', 'CANCELLED', 'SUSPENDED', 'SKIPPED', 'DISMISSED'])
+const INFO_STATUSES = new Set(['REFUNDED', 'PAUSED'])
+
+const STATUS_LABELS: Record<string, string> = {
+  PAID: 'Paid',
+  PENDING: 'Pending',
+  UNDER_REVIEW: 'Under review',
+  PROCESSING: 'Processing',
+  COMPLETED: 'Completed',
+  REJECTED: 'Rejected',
+  FAILED: 'Failed',
+  EXPIRED: 'Expired',
+  REFUNDED: 'Refunded',
+  ACTIVE: 'Active',
+  CANCELLED: 'Cancelled',
+  APPROVED: 'Approved',
+  PLAYED: 'Played',
+  PLAYING: 'Playing',
+  PAUSED: 'Paused',
+  QUEUED: 'Queued',
+  SKIPPED: 'Skipped',
+  SETTLED: 'Settled',
+  AVAILABLE: 'Available',
+  SUCCESS: 'Success',
+  DRAFT: 'Draft',
+  CLOSED: 'Closed',
+  OPEN: 'Open',
+  REVIEWING: 'Under review',
+  RESOLVED: 'Resolved',
+  DISMISSED: 'Dismissed',
+  RESERVED: 'Reserved',
+  ADMIN: 'Administrator',
+  USER: 'Creator',
+}
+
 export function statusTone(status?: string | null) {
   const normalized = (status ?? '').toUpperCase()
-  if (['PAID', 'COMPLETED', 'APPROVED', 'ACTIVE', 'SETTLED', 'SUCCESS', 'AVAILABLE', 'PLAYED'].includes(normalized)) return 'success'
-  if (['PENDING', 'UNDER_REVIEW', 'PROCESSING', 'QUEUED', 'REVIEWING', 'PLAYING', 'DRAFT', 'RESERVED'].includes(normalized)) return 'warning'
-  if (['FAILED', 'REJECTED', 'EXPIRED', 'CANCELLED', 'SUSPENDED', 'SKIPPED', 'DISMISSED'].includes(normalized)) return 'danger'
-  if (['REFUNDED', 'PAUSED'].includes(normalized)) return 'info'
+  if (SUCCESS_STATUSES.has(normalized)) return 'success'
+  if (WARNING_STATUSES.has(normalized)) return 'warning'
+  if (DANGER_STATUSES.has(normalized)) return 'danger'
+  if (INFO_STATUSES.has(normalized)) return 'info'
   return 'neutral'
 }
 
 export function statusLabel(status?: string | null) {
   if (!status) return '-'
-  const normalized = status.toUpperCase()
-  const labels: Record<string, string> = {
-    PAID: 'Paid',
-    PENDING: 'Pending',
-    UNDER_REVIEW: 'Under review',
-    PROCESSING: 'Processing',
-    COMPLETED: 'Completed',
-    REJECTED: 'Rejected',
-    FAILED: 'Failed',
-    EXPIRED: 'Expired',
-    REFUNDED: 'Refunded',
-    ACTIVE: 'Active',
-    CANCELLED: 'Cancelled',
-    APPROVED: 'Approved',
-    PLAYED: 'Played',
-    PLAYING: 'Playing',
-    PAUSED: 'Paused',
-    QUEUED: 'Queued',
-    SKIPPED: 'Skipped',
-    SETTLED: 'Settled',
-    AVAILABLE: 'Available',
-    SUCCESS: 'Success',
-    DRAFT: 'Draft',
-    CLOSED: 'Closed',
-    OPEN: 'Open',
-    REVIEWING: 'Under review',
-    RESOLVED: 'Resolved',
-    DISMISSED: 'Dismissed',
-    RESERVED: 'Reserved',
-    ADMIN: 'Administrator',
-    USER: 'Creator',
-  }
-  return labels[normalized] ?? status
+  return STATUS_LABELS[status.toUpperCase()] ?? status
 }
 
 export function copyToClipboard(text: string) {

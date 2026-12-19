@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
   ArrowRight,
@@ -41,13 +40,13 @@ import {
   EmptyState,
   Field,
   Input,
-  Modal,
   Progress,
   Select,
   Skeleton,
   Textarea,
   buttonClasses,
 } from '@/components/ui'
+import { Modal } from '@/components/Modal'
 import { api, errorMessage } from '@/lib/api'
 import {
   IMAGE_UPLOAD_TYPES,
@@ -92,9 +91,11 @@ export function CreatorPage() {
   const isHandle = rawUsername.startsWith('@')
   const username = rawUsername.replace(/^@/, '')
   const navigate = useNavigate()
+  const location = useLocation()
   const user = useAuthStore((state) => state.user)
-  const reduce = useReducedMotion()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const previewUrlRef = useRef<string | null>(null)
+  const uploadAbortRef = useRef<AbortController | null>(null)
   const [dragActive, setDragActive] = useState(false)
 
   const { data, isLoading, error } = useQuery({
@@ -102,14 +103,14 @@ export function CreatorPage() {
     queryFn: () => api.get<PublicCreatorData>(`/creators/${username}`),
     refetchInterval: 30_000,
   })
+  const [amount, setAmount] = useState('50000')
+  const [currency, setCurrency] = useState<CurrencyCode>('IDR')
   const { data: rateData } = useQuery({
     queryKey: ['rates'],
     queryFn: () => api.get<{ rates: RateQuote[]; note: string }>('/public/rates'),
+    enabled: currency !== 'IDR',
     staleTime: 5 * 60_000,
   })
-
-  const [amount, setAmount] = useState('50000')
-  const [currency, setCurrency] = useState<CurrencyCode>('IDR')
   const [donorName, setDonorName] = useState(user?.name ?? '')
   const [donorEmail, setDonorEmail] = useState(user?.email ?? '')
   const [isAnonymous, setIsAnonymous] = useState(false)
@@ -175,15 +176,19 @@ export function CreatorPage() {
   }, [availableModes, mediaMode])
 
   useEffect(() => {
-    if (!donorName && user?.name) setDonorName(user.name)
-    if (!donorEmail && user?.email) setDonorEmail(user.email)
-  }, [user, donorName, donorEmail])
+    if (!user) return
+    setDonorName((current) => current || user.name)
+    setDonorEmail((current) => current || user.email)
+  }, [user])
 
   const clearUpload = useCallback(() => {
+    uploadAbortRef.current?.abort()
+    uploadAbortRef.current = null
     setUpload((previous) => {
       if (previous.previewUrl) URL.revokeObjectURL(previous.previewUrl)
       return IDLE_UPLOAD
     })
+    previewUrlRef.current = null
     if (fileInputRef.current) fileInputRef.current.value = ''
   }, [])
 
@@ -212,14 +217,25 @@ export function CreatorPage() {
         toast.error(`That file is ${formatBytes(file.size)}. The limit here is ${limitMb} MB.`)
         return
       }
+      uploadAbortRef.current?.abort()
+      const controller = new AbortController()
+      uploadAbortRef.current = controller
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
       const previewUrl = URL.createObjectURL(file)
+      previewUrlRef.current = previewUrl
       setUpload({ status: 'uploading', progress: 0, file, previewUrl, result: null, error: null })
       try {
-        const result = await uploadMediaFile(file, username, (percent) =>
-          setUpload((previous) => (previous.status === 'uploading' ? { ...previous, progress: percent } : previous)),
+        const result = await uploadMediaFile(
+          file,
+          username,
+          (percent) =>
+            setUpload((previous) => (previous.status === 'uploading' ? { ...previous, progress: percent } : previous)),
+          controller.signal,
         )
+        if (controller.signal.aborted) return
         setUpload({ status: 'done', progress: 100, file, previewUrl, result, error: null })
       } catch (caught) {
+        if (controller.signal.aborted) return
         setUpload({
           status: 'error',
           progress: 0,
@@ -228,15 +244,21 @@ export function CreatorPage() {
           result: null,
           error: caught instanceof Error ? caught.message : 'Upload failed.',
         })
+      } finally {
+        if (uploadAbortRef.current === controller) uploadAbortRef.current = null
       }
     },
     [settings, username],
   )
 
-  useEffect(() => () => {
-    if (upload.previewUrl) URL.revokeObjectURL(upload.previewUrl)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  useEffect(
+    () => () => {
+      uploadAbortRef.current?.abort()
+      uploadAbortRef.current = null
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    },
+    [],
+  )
 
   const mediaSelected = mediaOpen && anyMedia
   const requiresUpload = mediaSelected && mediaMode !== 'link'
@@ -383,7 +405,7 @@ export function CreatorPage() {
         <AmbientBackground intensity={0.95} light={1.05} fadeBottom={false} />
         <div className="relative h-36 sm:h-52">
           {creator.bannerUrl ? (
-            <img src={creator.bannerUrl} alt="" className="h-full w-full object-cover opacity-40 grayscale" />
+            <img src={creator.bannerUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover opacity-40 grayscale" />
           ) : null}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0B] via-[#0B0B0B]/35 to-transparent" />
           <div className="absolute inset-0 line-grid opacity-50" />
@@ -558,6 +580,31 @@ export function CreatorPage() {
               </div>
 
               {/* Supporter details */}
+              {user ? (
+                <div className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-white/[0.025] px-4 py-3">
+                  <Avatar src={user.avatarUrl} name={user.name} size={32} />
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-ink">
+                      Donating as {user.name}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                      Your donation stays linked to your account. You can edit the display name below or donate anonymously.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs leading-relaxed text-muted">
+                  Donating as a guest.{' '}
+                  <Link
+                    to="/login"
+                    state={{ from: location.pathname }}
+                    className="font-semibold text-ink underline underline-offset-2"
+                  >
+                    Sign in
+                  </Link>{' '}
+                  to link this donation to your account.
+                </p>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Display name" required>
                   <Input
@@ -703,7 +750,7 @@ export function CreatorPage() {
                             <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0D0D0D]">
                               <div className="relative flex max-h-64 items-center justify-center bg-black/40">
                                 {upload.result?.kind === 'IMAGE' || mediaMode === 'image' ? (
-                                  <img src={upload.previewUrl ?? undefined} alt="Attachment preview" className="max-h-64 w-full object-contain" />
+                                  <img src={upload.previewUrl ?? undefined} alt="Attachment preview" decoding="async" className="max-h-64 w-full object-contain" />
                                 ) : (
                                   <video src={upload.previewUrl ?? undefined} controls playsInline className="max-h-64 w-full" />
                                 )}
@@ -890,7 +937,9 @@ export function CreatorPage() {
                 ) : (
                   'Enter an amount to see the QRIS total.'
                 )}{' '}
-                No account needed. Payment is confirmed through a signed webhook, not by closing this page.
+                {user
+                  ? 'Payment is confirmed through a signed webhook, not by closing this page.'
+                  : 'No account needed. Payment is confirmed through a signed webhook, not by closing this page.'}
               </p>
             </div>
           </form>
@@ -1063,7 +1112,7 @@ export function CreatorPage() {
                         <div className="flex items-start gap-3">
                           <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.1] bg-white/[0.04] text-ink">
                             {achievement.imageUrl ? (
-                              <img src={achievement.imageUrl} alt={achievement.name} className="h-full w-full object-cover" />
+                              <img src={achievement.imageUrl} alt={achievement.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                             ) : (
                               <Trophy className="h-4 w-4" style={accentColor ? { color: accentColor } : undefined} />
                             )}

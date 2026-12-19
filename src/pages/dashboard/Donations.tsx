@@ -1,7 +1,25 @@
-import { useState } from 'react'
+import {
+  useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Download, HandCoins, Search, SlidersHorizontal } from 'lucide-react'
-import { PageHeader, Button, Card, CardContent, EmptyState, Input, Modal, Segmented, StatusBadge, Avatar, Badge, InfoRow, Pagination, Skeleton } from '@/components/ui'
+import { Download,
+  HandCoins,
+  Search,
+  SlidersHorizontal } from 'lucide-react'
+import { PageHeader,
+  Button,
+  Card,
+  CardContent,
+  EmptyState,
+  Input,
+  Segmented,
+  StatusBadge,
+  Avatar,
+  Badge,
+  InfoRow,
+  Pagination,
+  Skeleton,
+} from '@/components/ui'
+import { Modal } from '@/components/Modal'
 import { DataTable, LoadingRows, QueryState, SectionCard, TableRow, TableScroll, TableShell, Td, Th } from '@/components/DataTable'
 import { api, qs } from '@/lib/api'
 import type { DonationSummary } from '@/lib/types'

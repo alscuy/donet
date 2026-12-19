@@ -143,7 +143,7 @@ function mediaFrame(item: QueueItem) {
     }
   }
   if (media.kind === 'IMAGE') {
-    return <img src={media.url} alt={media.title ?? 'Shared image'} className="h-full w-full object-contain" />
+    return <img src={media.url} alt={media.title ?? 'Shared image'} decoding="async" className="h-full w-full object-contain" />
   }
   if (media.kind === 'VIDEO') {
     return <video key={media.url} src={media.url} className="h-full w-full object-contain" autoPlay loop muted playsInline controls />
@@ -163,7 +163,7 @@ function NowPlayingCard({ nowPlaying }: { nowPlaying: NonNullable<OverlayData['n
   if (!track?.title) return null
   return (
     <div className="mt-3 flex items-center gap-3 rounded-[16px] border border-white/10 bg-black/35 px-3 py-2 backdrop-blur">
-      {track.albumArt ? <img src={track.albumArt} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-xs font-bold text-white">SP</div>}
+      {track.albumArt ? <img src={track.albumArt} alt="" loading="lazy" decoding="async" className="h-10 w-10 rounded-lg object-cover" /> : <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-xs font-bold text-white">SP</div>}
       <div className="min-w-0 flex-1">
         <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/55">{nowPlaying.isPlaying ? 'Now playing' : 'Last played'} <span className="inline-flex items-center gap-1 normal-case tracking-normal"><ProviderIcon provider="SPOTIFY" className="h-3 w-3" />Spotify</span></p>
         <p className="truncate text-[13px] font-semibold text-white">{track.title}</p>
@@ -179,7 +179,10 @@ export function OverlayPage() {
   const [alerts, setAlerts] = useState<DonationEvent[]>([])
   const [liveAchievement, setLiveAchievement] = useState<{ name: string; description: string; icon: string; color: string; supporter: string } | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const seenDonationIdsRef = useRef<Set<string> | null>(null)
+  const seenDonationIdsRef = useRef<Set<string>>(new Set())
+  const seenDonationIdsReadyRef = useRef(false)
+  const overlayTypeRef = useRef<string | undefined>(undefined)
+  const soundRef = useRef<string | null | undefined>(undefined)
   const chatScrollRef = useRef<HTMLDivElement | null>(null)
 
   const { data, isLoading, error, refetch } = useQuery({
@@ -194,7 +197,7 @@ export function OverlayPage() {
     queryKey: ['overlay-chat', token],
     queryFn: () => api.get<LiveChatData>(`/overlay/${token}/chat`),
     enabled: Boolean(token) && (data?.type === 'LIVE_CHAT' || expectedType === 'LIVE_CHAT'),
-    refetchInterval: 3500,
+    refetchInterval: 5000,
     retry: 1,
   })
 
@@ -204,6 +207,19 @@ export function OverlayPage() {
   const background = String(config?.theme?.background ?? 'rgba(11,11,11,0.86)')
   const baseDurationSec = config?.durationSec ?? data?.rules?.alertDurationSec ?? 8
   const font = config?.font ?? 'Plus Jakarta Sans'
+
+  useEffect(() => {
+    overlayTypeRef.current = data?.type
+  }, [data?.type])
+
+  useEffect(() => {
+    soundRef.current = config?.sound
+  }, [config?.sound])
+
+  useEffect(() => {
+    seenDonationIdsRef.current = new Set()
+    seenDonationIdsReadyRef.current = false
+  }, [token])
 
   const alertDurationRules = data?.rules?.alertDurationRules ?? []
   const mediaDurationRules = data?.rules?.mediaDurationRules ?? []
@@ -247,16 +263,32 @@ export function OverlayPage() {
     }
   }, [config?.name])
 
+  useEffect(
+    () => () => {
+      audioRef.current?.pause()
+      audioRef.current = null
+    },
+    [],
+  )
+
   useEffect(() => {
     if (!config?.font) return
     const id = 'donet-overlay-font'
     const existing = document.getElementById(id) as HTMLLinkElement | null
-    if (existing) existing.remove()
+    if (['Inter', 'Plus Jakarta Sans', 'JetBrains Mono'].includes(config.font)) {
+      existing?.remove()
+      return
+    }
     const family = config.font.replace(/ /g, '+')
+    const href = `https://fonts.googleapis.com/css2?family=${family}:wght@400;600;700;800&display=swap`
+    if (existing) {
+      if (existing.href === href) return
+      existing.remove()
+    }
     const link = document.createElement('link')
     link.id = id
     link.rel = 'stylesheet'
-    link.href = `https://fonts.googleapis.com/css2?family=${family}:wght@400;600;700;800&display=swap`
+    link.href = href
     document.head.appendChild(link)
     return () => link.remove()
   }, [config?.font])
@@ -265,7 +297,8 @@ export function OverlayPage() {
     if (!token) return
     const socket = connectSocket()
     if (!socket) return
-    socket.on('connect', () => socket.emit('overlay:subscribe', token))
+    const onConnect = () => socket.emit('overlay:subscribe', token)
+    socket.on('connect', onConnect)
     if (socket.connected) socket.emit('overlay:subscribe', token)
 
     const refresh = () => {
@@ -273,10 +306,11 @@ export function OverlayPage() {
     }
 
     const onDonation = (payload: DonationEvent) => {
+      seenDonationIdsRef.current.add(payload.donationId)
       setAlerts((current) => [...current, payload].slice(-10))
-      if (data?.type === 'DONATION_ALERT' && config?.sound) {
+      if (overlayTypeRef.current === 'DONATION_ALERT' && soundRef.current) {
         try {
-          if (!audioRef.current) audioRef.current = new Audio(config.sound)
+          if (!audioRef.current) audioRef.current = new Audio(soundRef.current)
           audioRef.current.currentTime = 0
           void audioRef.current.play().catch(() => undefined)
         } catch {
@@ -299,6 +333,7 @@ export function OverlayPage() {
     socket.on('overlay:config', refresh)
 
     return () => {
+      socket.off('connect', onConnect)
       socket.off('donation:new', onDonation)
       socket.off('donation:action', onDonation)
       socket.off('goal:updated', refresh)
@@ -307,19 +342,21 @@ export function OverlayPage() {
       socket.off('overlay:config', refresh)
       disconnectSocket()
     }
-  }, [token, queryClient, data?.type, config?.sound])
+  }, [token, queryClient])
 
   // Polling-based alert trigger for serverless deployments (runs alongside optional Socket.IO)
   useEffect(() => {
     if (!data || data.type !== 'DONATION_ALERT') return
     const list = data.alertDonations ?? data.recentDonations
-    if (!seenDonationIdsRef.current) {
-      seenDonationIdsRef.current = new Set(list.map((d) => d.id))
+    const seen = seenDonationIdsRef.current
+    if (!seenDonationIdsReadyRef.current) {
+      list.forEach((d) => seen.add(d.id))
+      seenDonationIdsReadyRef.current = true
       return
     }
-    const fresh = list.filter((d) => !seenDonationIdsRef.current!.has(d.id))
+    const fresh = list.filter((d) => !seen.has(d.id))
     if (!fresh.length) return
-    fresh.forEach((d) => seenDonationIdsRef.current!.add(d.id))
+    fresh.forEach((d) => seen.add(d.id))
     const mapped: DonationEvent[] = fresh.reverse().map((d) => ({
       donationId: d.id,
       reference: d.reference,
@@ -332,16 +369,16 @@ export function OverlayPage() {
       donorSocials: d.donorSocials,
     }))
     setAlerts((current) => [...current, ...mapped].slice(-10))
-    if (config?.sound) {
+    if (soundRef.current) {
       try {
-        if (!audioRef.current) audioRef.current = new Audio(config.sound)
+        if (!audioRef.current) audioRef.current = new Audio(soundRef.current)
         audioRef.current.currentTime = 0
         void audioRef.current.play().catch(() => undefined)
       } catch {
         /* audio may require user gesture */
       }
     }
-  }, [data, config?.sound])
+  }, [data])
 
   useEffect(() => {
     if (chatScrollRef.current) {
@@ -500,7 +537,7 @@ export function OverlayPage() {
               {items.slice(0, data.rules?.mediaMaxItems ?? 6).map((item, index) => (
                 <div key={item.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5" style={{ background: `${accent}0d` }}>
                   <span className="w-4 text-center text-xs font-bold opacity-50">{index + 1}</span>
-                  {item.media?.thumbnailUrl ? <img src={item.media.thumbnailUrl} alt="" className="h-8 w-12 rounded object-cover" /> : null}
+                  {item.media?.thumbnailUrl ? <img src={item.media.thumbnailUrl} alt="" loading="lazy" decoding="async" className="h-8 w-12 rounded object-cover" /> : null}
                   <p className="min-w-0 flex-1 truncate text-xs font-semibold">{item.media?.title ?? 'Untitled media'}</p>
                   <span className="text-xs opacity-50">{item.media?.provider}</span>
                 </div>

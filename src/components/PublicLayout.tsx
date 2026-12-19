@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Menu, ShieldCheck, X } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { Avatar, buttonClasses } from '@/components/ui'
@@ -27,10 +26,20 @@ export function PublicLayout() {
   const user = useAuthStore((state) => state.user)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16)
-    onScroll()
+    let frame = 0
+    const update = () => {
+      frame = 0
+      setScrolled(window.scrollY > 16)
+    }
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    update()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
   }, [])
 
   useEffect(() => {
@@ -66,11 +75,7 @@ export function PublicLayout() {
                 >
                   {item.label}
                   {isSectionActive(location, item.to) ? (
-                    <motion.span
-                      layoutId="public-nav-dot"
-                      className="absolute inset-x-3.5 -bottom-[1px] h-px bg-ink/80"
-                      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                    />
+                    <span className="absolute inset-x-3.5 -bottom-[1px] h-px bg-ink/80" />
                   ) : null}
                 </NavLink>
               ))}
@@ -116,16 +121,9 @@ export function PublicLayout() {
           </button>
         </div>
 
-        <AnimatePresence>
-          {menuOpen ? (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden border-t border-white/[0.07] bg-[#0A0A0A]/95 backdrop-blur-2xl lg:hidden"
-            >
-              <div className="mx-auto max-w-[1240px] px-5 py-4 sm:px-8">
+        {menuOpen ? (
+          <div className="animate-in overflow-hidden border-t border-white/[0.07] bg-[#0A0A0A]/95 backdrop-blur-2xl fade-in-0 slide-in-from-top-2 duration-200 lg:hidden">
+            <div className="mx-auto max-w-[1240px] px-5 py-4 sm:px-8">
                 <nav className="flex flex-col" aria-label="Mobile">
                   {navItems.map((item) => (
                     <Link
@@ -174,9 +172,8 @@ export function PublicLayout() {
                   )}
                 </div>
               </div>
-            </motion.div>
+            </div>
           ) : null}
-        </AnimatePresence>
       </header>
 
       <main className="flex-1">

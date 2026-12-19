@@ -17,6 +17,7 @@ import {
   SlidersHorizontal,
   UploadCloud,
   UserRound,
+  X,
 } from 'lucide-react'
 import {
   Alert,
@@ -505,10 +506,10 @@ export function SettingsPage() {
                     <Avatar src={data?.profile.avatarUrl} name={data?.profile.displayName} size={44} />
                     <div className="min-w-0">
                       <p className="truncate text-xs font-bold text-ink">{data?.profile.displayName}</p>
-                      <p className="truncate text-[10px] text-muted">@{data?.profile.username}</p>
+                      <p className="truncate text-xs text-muted">@{data?.profile.username}</p>
                     </div>
                   </div>
-                  <p className="break-all pt-2 font-mono text-[10px] text-muted">{publicPreviewUrl}</p>
+                  <p className="break-all pt-2 font-mono text-xs text-muted">{publicPreviewUrl}</p>
                 </div>
                 {data?.publicUrl ? (
                   <Button
@@ -537,7 +538,7 @@ export function SettingsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-2">
-                <div className="space-y-1 text-[10px]">
+                <div className="space-y-1 text-xs">
                   <div className="flex items-center justify-between border-b border-white/[0.055] py-2">
                     <span className="text-muted">Email</span>
                     <span className="font-medium text-ink">{currentUser?.email}</span>
@@ -554,10 +555,10 @@ export function SettingsPage() {
                   </div>
                   <div className="flex items-center justify-between py-2">
                     <span className="text-muted">Creator ID</span>
-                    <span className="truncate font-mono text-[9px] text-muted">{currentUser?.creator?.id}</span>
+                    <span className="truncate font-mono text-xs text-muted">{currentUser?.creator?.id}</span>
                   </div>
                 </div>
-                <p className="mt-2 text-[9px] leading-relaxed text-muted">
+                <p className="mt-2 text-xs leading-relaxed text-muted">
                   To change your password, use the reset flow from the sign-in page. Old sessions can be revoked by signing out
                   on other devices.
                 </p>
@@ -608,7 +609,7 @@ export function SettingsPage() {
                       }}
                       placeholder="25000, 50000, 100000"
                     />
-                    <p className="text-[9px] text-muted">
+                    <p className="text-xs text-muted">
                       Presets must be between your minimum ({formatIdr(settings.donationMin)}) and maximum ({formatIdr(settings.donationMax)}) donation.
                     </p>
                   </div>
@@ -626,7 +627,7 @@ export function SettingsPage() {
                   <Select value={settings.currency} onChange={(event) => patchSettings({ currency: event.target.value as CurrencyCode })}>
                     {Object.entries(CURRENCIES).map(([code, info]) => (
                       <option key={code} value={code}>
-                        {code} = {info.symbol}
+                        {code} ({info.symbol})
                       </option>
                     ))}
                   </Select>
@@ -645,42 +646,42 @@ export function SettingsPage() {
                 shown at checkout.
               </Alert>
               <div className="space-y-4">
-                <Field label="Alert Duration Rules" hint="Set duration (seconds) based on donation amount (IDR). Rules are matched from highest to lowest threshold. Example: min 10000 = 5s, min 25000 = 10s.">
+                <Field label="Alert Duration Rules" hint="Set duration (seconds) based on donation amount (IDR). Rules are matched from highest to lowest threshold. Example: min 10000 → 5s, min 25000 → 10s.">
                   <div className="space-y-2">
                     {(settings.alertDurationRules || []).map((rule: any, index: number) => (
                       <div key={index} className="flex gap-2">
-                        <Input 
-                          type="number" 
-                          value={rule.minAmountIdr} 
+                        <Input
+                          type="number"
+                          value={rule.minAmountIdr}
                           onChange={(e) => {
                             const rules = [...settings.alertDurationRules];
                             rules[index].minAmountIdr = Number(e.target.value);
                             patchSettings({ alertDurationRules: rules });
                           }}
                           placeholder="Amount (e.g. 10000)"
-                          className="w-1/2"
+                          className="min-w-0 flex-1"
                         />
-                        <Input 
-                          type="number" 
-                          value={rule.durationSec} 
+                        <Input
+                          type="number"
+                          value={rule.durationSec}
                           onChange={(e) => {
                             const rules = [...settings.alertDurationRules];
                             rules[index].durationSec = Number(e.target.value);
                             patchSettings({ alertDurationRules: rules });
                           }}
                           placeholder="Seconds (e.g. 5)"
-                          className="w-1/2"
+                          className="min-w-0 flex-1"
                         />
-                        <Button variant="ghost" size="icon" onClick={() => {
+                        <Button variant="ghost" size="icon" aria-label="Remove rule" onClick={() => {
                             const rules = settings.alertDurationRules.filter((_: any, i: number) => i !== index);
                             patchSettings({ alertDurationRules: rules });
-                        }}><span className="text-coral">X</span></Button>
+                        }}><X className="h-4 w-4 text-coral" /></Button>
                       </div>
                     ))}
                     <Button variant="outline" size="sm" onClick={() => patchSettings({ alertDurationRules: [...(settings.alertDurationRules || []), { minAmountIdr: 0, durationSec: 5 }] })}>Add Rule</Button>
                   </div>
                 </Field>
-                <Field label="Media & Song Duration Rules" hint="How long a shared media / Spotify song plays, based on donation amount (IDR). Rules matched from highest threshold. Example: min 10000 = 10s, min 25000 = 30s.">
+                <Field label="Media & Song Duration Rules" hint="How long a shared media / Spotify song plays, based on donation amount (IDR). Rules matched from highest threshold. Example: min 10000 → 10s, min 25000 → 30s.">
                   <div className="space-y-2">
                     {(settings.mediaDurationRules || []).map((rule: any, index: number) => (
                       <div key={index} className="flex gap-2">
@@ -693,7 +694,7 @@ export function SettingsPage() {
                             patchSettings({ mediaDurationRules: rules });
                           }}
                           placeholder="Min amount (e.g. 10000)"
-                          className="w-1/2"
+                          className="min-w-0 flex-1"
                         />
                         <Input
                           type="number"
@@ -704,12 +705,12 @@ export function SettingsPage() {
                             patchSettings({ mediaDurationRules: rules });
                           }}
                           placeholder="Play seconds (e.g. 10)"
-                          className="w-1/2"
+                          className="min-w-0 flex-1"
                         />
-                        <Button variant="ghost" size="icon" onClick={() => {
+                        <Button variant="ghost" size="icon" aria-label="Remove rule" onClick={() => {
                           const rules = (settings.mediaDurationRules || []).filter((_: any, i: number) => i !== index);
                           patchSettings({ mediaDurationRules: rules });
-                        }}><span className="text-coral">X</span></Button>
+                        }}><X className="h-4 w-4 text-coral" /></Button>
                       </div>
                     ))}
                     <Button variant="outline" size="sm" onClick={() => patchSettings({ mediaDurationRules: [...(settings.mediaDurationRules || []), { minAmountIdr: 10000, durationSec: 10 }] })}>Add Rule</Button>
@@ -739,7 +740,7 @@ export function SettingsPage() {
                 <Row label="Timezone" value={settings.timezone} />
                 <Row label="Minimum withdrawal" value="Rp50,000" />
               </div>
-              <p className="mt-3 text-[9px] leading-relaxed text-muted">
+              <p className="mt-3 text-xs leading-relaxed text-muted">
                 Fees and settlement timing are managed by the platform. Contact an administrator if something does not match.
               </p>
             </CardContent>
@@ -768,7 +769,7 @@ export function SettingsPage() {
                       onChange={(event) => patchSettings({ mediaMinDonation: Number(event.target.value) })}
                     />
                   </Field>
-                  <Field label="Minimum song/music request (IDR)" hint="Applies to Spotify links and audio uploads. 0 = no extra minimum.">
+                  <Field label="Minimum song/music request (IDR)" hint="Applies to Spotify links and audio uploads. 0 means no extra minimum.">
                     <Input
                       type="number"
                       min={0}
@@ -855,8 +856,8 @@ export function SettingsPage() {
                           )}
                         >
                           <div>
-                            <p className="text-[11px] font-semibold text-ink">{provider === 'YOUTUBE' ? 'YouTube' : 'TikTok'}</p>
-                            <p className="text-[9px] text-muted">
+                            <p className="text-xs font-semibold text-ink">{provider === 'YOUTUBE' ? 'YouTube' : 'TikTok'}</p>
+                            <p className="text-xs text-muted">
                               {provider === 'YOUTUBE' ? 'Metadata and duration fetched automatically' : 'Public link, manual moderation'}
                             </p>
                           </div>
@@ -874,7 +875,7 @@ export function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-[10px] text-muted">
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs text-muted">
                   <ImageIcon className="h-3.5 w-3.5" />
                   <Film className="h-3.5 w-3.5" />
                   <Link2 className="h-3.5 w-3.5" />
@@ -902,7 +903,7 @@ export function SettingsPage() {
                     <Input
                       value={settings.accentColor}
                       onChange={(event) => patchSettings({ accentColor: event.target.value })}
-                      className="h-9 w-32 font-mono text-[11px]"
+                      className="h-9 w-32 font-mono text-xs"
                     />
                   </div>
                 </Field>
@@ -918,9 +919,9 @@ export function SettingsPage() {
                   />
                 </Field>
                 <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                  <p className="text-[10px] font-semibold text-ink">Accent preview</p>
+                  <p className="text-xs font-semibold text-ink">Accent preview</p>
                   <div
-                    className="mt-2 rounded-lg px-3 py-2 text-[11px] font-bold text-[#0B0B0B]"
+                    className="mt-2 rounded-lg px-3 py-2 text-xs font-bold text-[#0B0B0B]"
                     style={{ background: settings.accentColor }}
                   >
                     {data?.profile.displayName ?? 'Creator'} received a donation!
@@ -941,7 +942,7 @@ export function SettingsPage() {
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[10px] leading-relaxed text-muted">
+                <p className="text-xs leading-relaxed text-muted">
                   Moderation still applies to rejected content. You can review every submission in Media share.
                 </p>
                 <Button size="sm" loading={savingSettings} onClick={() => void saveSettings({})} leftIcon={<Save className="h-3.5 w-3.5" />}>
@@ -1011,7 +1012,7 @@ export function SettingsPage() {
                   ))}
                 </Select>
               </Field>
-              <p className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[9px] leading-relaxed text-muted">
+              <p className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs leading-relaxed text-muted">
                 In-app notifications are always on and realtime. These preferences only control email and which categories are
                 delivered.
               </p>
@@ -1029,7 +1030,7 @@ export function SettingsPage() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-white/[0.055] py-2 text-[10px] last:border-0">
+    <div className="flex items-center justify-between gap-3 border-b border-white/[0.055] py-2 text-xs last:border-0">
       <span className="text-muted">{label}</span>
       <span className="font-semibold text-ink">{value}</span>
     </div>

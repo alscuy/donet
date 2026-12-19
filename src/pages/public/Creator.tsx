@@ -403,7 +403,7 @@ export function CreatorPage() {
                     {creator.displayName}
                   </h1>
                   {creator.isVerified ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.14] bg-white/[0.06] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-ink">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.14] bg-white/[0.06] px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-ink">
                       <BadgeCheck className="h-3 w-3" />
                       Verified
                     </span>
@@ -427,7 +427,7 @@ export function CreatorPage() {
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.09] bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium text-muted transition-colors hover:border-white/[0.18] hover:text-ink"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.09] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-white/[0.18] hover:text-ink"
                 >
                   {item.label}
                   <ArrowUpRight className="h-3 w-3" />
@@ -463,7 +463,7 @@ export function CreatorPage() {
               { label: 'Donations', value: stats.donationCount.toLocaleString('en-US') },
             ].map((stat) => (
               <div key={stat.label} className="bg-[#0E0E0E]/90 px-4 py-3.5 backdrop-blur">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{stat.label}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{stat.label}</p>
                 <p className="mt-1 font-display text-base font-bold tracking-tight text-ink sm:text-lg">{stat.value}</p>
               </div>
             ))}
@@ -477,10 +477,10 @@ export function CreatorPage() {
           <form id="donation-form" onSubmit={submit} className="surface overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-5 sm:px-7">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted">Support {creator.displayName}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted">Support {creator.displayName}</p>
                 <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.025em] text-ink">Make a donation</h2>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-medium text-muted">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-muted">
                 <ShieldCheck className="h-3 w-3 text-mint" />
                 QRIS · Settles in IDR
               </span>
@@ -492,12 +492,14 @@ export function CreatorPage() {
               {/* Amount */}
               <div>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">Amount</label>
-                  <div className="w-[136px]">
+                  <label htmlFor="donation-amount" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+                    Amount
+                  </label>
+                  <div className="w-[104px]">
                     <Select
                       value={currency}
                       onChange={(event) => setCurrency(event.target.value as CurrencyCode)}
-                      className="h-8 py-1 text-[11px]"
+                      className="h-9 px-3 py-1.5 text-[13px]"
                       aria-label="Display currency"
                     >
                       {CURRENCY_KEYS.map((code) => (
@@ -508,15 +510,16 @@ export function CreatorPage() {
                     </Select>
                   </div>
                 </div>
-                <div className="relative">
-                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-display text-sm font-semibold text-muted">
+                <div className="flex h-14 w-full items-center rounded-xl border border-white/[0.1] bg-[#0D0D0D] transition-colors focus-within:border-white/[0.34] focus-within:ring-2 focus-within:ring-white/[0.1]">
+                  <span className="flex h-full w-16 shrink-0 items-center justify-center border-r border-white/[0.08] font-display text-sm font-semibold text-muted">
                     {currency}
                   </span>
-                  <Input
+                  <input
+                    id="donation-amount"
                     value={amount}
                     onChange={(event) => setAmount(event.target.value.replace(/[^\d.]/g, ''))}
                     inputMode="decimal"
-                    className="h-14 pl-[62px] font-display text-xl font-bold tracking-tight"
+                    className="h-full min-w-0 flex-1 bg-transparent px-4 font-display text-xl font-bold tracking-tight text-ink outline-none placeholder:text-muted/55"
                     aria-label="Donation amount"
                   />
                 </div>
@@ -529,7 +532,7 @@ export function CreatorPage() {
                         type="button"
                         onClick={() => setAmount(String(preset))}
                         className={cn(
-                          'rounded-lg border px-3 py-1.5 font-mono text-[11px] font-medium transition-all duration-200',
+                          'rounded-lg border px-3 py-1.5 font-mono text-xs font-medium transition-all duration-200',
                           active
                             ? 'border-white/70 bg-[#F4F4F2] text-[#0B0B0B]'
                             : 'border-white/[0.08] bg-white/[0.025] text-muted hover:border-white/[0.2] hover:text-ink',
@@ -540,7 +543,7 @@ export function CreatorPage() {
                     )
                   })}
                 </div>
-                <p className="mt-3 text-[11px] text-muted">
+                <p className="mt-3 text-xs text-muted">
                   {currency === 'IDR' ? (
                     <>Minimum {formatIdr(settings.donationMin)} · Maximum {formatIdr(settings.donationMax)}</>
                   ) : quote ? (
@@ -615,11 +618,11 @@ export function CreatorPage() {
                 <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+                      <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
                         <ListMusic className="h-4 w-4 text-muted" />
                         Attach something for the stream
                       </p>
-                      <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                      <p className="mt-1 text-xs leading-relaxed text-muted">
                         Share a link or upload an image or short video. Minimum donation {formatIdr(mediaMin)}. The creator
                         reviews every attachment before it goes live.
                       </p>
@@ -631,7 +634,7 @@ export function CreatorPage() {
                         if (mediaOpen) clearUpload()
                       }}
                       className={cn(
-                        'shrink-0 rounded-lg border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors',
+                        'shrink-0 rounded-lg border px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] transition-colors',
                         mediaOpen
                           ? 'border-white/[0.16] bg-[#F4F4F2] text-[#0B0B0B]'
                           : 'border-white/[0.1] text-muted hover:text-ink',
@@ -657,7 +660,7 @@ export function CreatorPage() {
                                 clearUpload()
                               }}
                               className={cn(
-                                'flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-semibold transition-all',
+                                'flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold transition-all',
                                 active ? 'bg-[#F4F4F2] text-[#0B0B0B]' : 'text-muted hover:text-ink',
                               )}
                             >
@@ -674,9 +677,9 @@ export function CreatorPage() {
                           hint={`Paste YouTube, TikTok, or Spotify song/playlist link.${((creator.settings as any).musicMinDonation ?? 0) > 0 ? ` Min song request: Rp${Number((creator.settings as any).musicMinDonation ?? 0).toLocaleString('id-ID')}.` : ''}`}
                         >
                           <div className="mb-2 flex items-center gap-2 text-muted">
-                            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[10px]"><ProviderIcon provider="YOUTUBE" className="h-3 w-3" />YouTube</span>
-                            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[10px]"><ProviderIcon provider="TIKTOK" className="h-3 w-3" />TikTok</span>
-                            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[10px]"><ProviderIcon provider="SPOTIFY" className="h-3 w-3" />Spotify</span>
+                            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-xs"><ProviderIcon provider="YOUTUBE" className="h-3 w-3" />YouTube</span>
+                            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-xs"><ProviderIcon provider="TIKTOK" className="h-3 w-3" />TikTok</span>
+                            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-xs"><ProviderIcon provider="SPOTIFY" className="h-3 w-3" />Spotify</span>
                           </div>
                           <Input
                             value={mediaUrl}
@@ -710,14 +713,14 @@ export function CreatorPage() {
                                     <div className="w-44">
                                       <Progress value={upload.progress} size="sm" />
                                     </div>
-                                    <p className="font-mono text-[10px] text-muted">Uploading {upload.progress}%</p>
+                                    <p className="font-mono text-xs text-muted">Uploading {upload.progress}%</p>
                                   </div>
                                 ) : null}
                               </div>
                               <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] px-3.5 py-2.5">
                                 <div className="min-w-0">
-                                  <p className="truncate text-[11px] font-semibold text-ink">{upload.file.name}</p>
-                                  <p className="mt-0.5 flex items-center gap-1.5 text-[10px] text-muted">
+                                  <p className="truncate text-xs font-semibold text-ink">{upload.file.name}</p>
+                                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                                     {formatBytes(upload.file.size)}
                                     {upload.status === 'done' ? (
                                       <span className="inline-flex items-center gap-1 text-mint">
@@ -731,7 +734,7 @@ export function CreatorPage() {
                                 <button
                                   type="button"
                                   onClick={clearUpload}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] px-2 py-1 text-[10px] font-semibold text-muted hover:text-ink"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] px-2 py-1 text-xs font-semibold text-muted hover:text-ink"
                                   disabled={upload.status === 'uploading'}
                                 >
                                   <Trash2 className="h-3 w-3" />
@@ -739,7 +742,7 @@ export function CreatorPage() {
                                 </button>
                               </div>
                               {upload.error ? (
-                                <p className="border-t border-coral/20 bg-coral/[0.06] px-3.5 py-2 text-[11px] text-[#F2BAB3]">{upload.error}</p>
+                                <p className="border-t border-coral/20 bg-coral/[0.06] px-3.5 py-2 text-xs text-[#F2BAB3]">{upload.error}</p>
                               ) : null}
                             </div>
                           ) : (
@@ -774,10 +777,10 @@ export function CreatorPage() {
                               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.04] text-ink">
                                 <UploadCloud className="h-4 w-4" />
                               </span>
-                              <p className="mt-3 text-[12px] font-semibold text-ink">
+                              <p className="mt-3 text-[13px] font-semibold text-ink">
                                 {dragActive ? 'Drop to upload' : `Drop ${mediaMode === 'image' ? 'an image' : 'a video'} here, or browse`}
                               </p>
-                              <p className="mt-1.5 max-w-xs text-[10px] leading-relaxed text-muted">
+                              <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted">
                                 {mediaMode === 'image'
                                   ? 'JPG, PNG, or WEBP'
                                   : 'MP4 or WEBM'}{' '}
@@ -818,8 +821,8 @@ export function CreatorPage() {
               {/* Poll */}
               {poll ? (
                 <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
-                  <p className="text-[12px] font-semibold text-ink">{poll.question}</p>
-                  <p className="mt-1 text-[11px] text-muted">
+                  <p className="text-[13px] font-semibold text-ink">{poll.question}</p>
+                  <p className="mt-1 text-xs text-muted">
                     Vote with a donation of at least {formatIdr(poll.minDonation)}.{' '}
                     {poll.endsAt ? `Ends ${formatDate(poll.endsAt)}.` : ''}
                   </p>
@@ -833,7 +836,7 @@ export function CreatorPage() {
                           type="button"
                           onClick={() => setPollOptionId(selected ? '' : option.id)}
                           className={cn(
-                            'flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-[12px] transition-colors',
+                            'flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-[13px] transition-colors',
                             selected
                               ? 'border-white/60 bg-white/[0.08] text-ink'
                               : 'border-white/[0.07] text-muted hover:border-white/[0.18] hover:text-ink',
@@ -850,7 +853,7 @@ export function CreatorPage() {
                             </span>
                             {option.label}
                           </span>
-                          <span className="font-mono text-[10px] text-muted">{share}%</span>
+                          <span className="font-mono text-xs text-muted">{share}%</span>
                         </button>
                       )
                     })}
@@ -878,10 +881,16 @@ export function CreatorPage() {
 
               <Button type="submit" size="lg" className="w-full" loading={submitting} rightIcon={<ArrowRight className="h-4 w-4" />}>
                 Continue to QRIS payment
-                {amountIdr > 0 ? <span className="ml-1 font-mono text-[12px] opacity-70">{formatIdr(amountIdr)}</span> : null}
               </Button>
-              <p className="text-center text-[10px] leading-relaxed text-muted">
-                You do not need an account to donate. Your payment is confirmed through a signed webhook, not by closing this page.
+              <p className="text-center text-xs leading-relaxed text-muted">
+                {amountIdr > 0 ? (
+                  <>
+                    You will be charged <span className="font-semibold text-ink">{formatIdr(amountIdr)}</span> via QRIS.
+                  </>
+                ) : (
+                  'Enter an amount to see the QRIS total.'
+                )}{' '}
+                No account needed. Payment is confirmed through a signed webhook, not by closing this page.
               </p>
             </div>
           </form>
@@ -891,11 +900,10 @@ export function CreatorPage() {
         <div className="space-y-5">
           {activeGoal ? (
             <Reveal delay={0.05}>
-              <Card className="relative overflow-hidden">
-                <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,.08),transparent_65%)]" />
+              <Card>
                 <CardHeader>
                   <div>
-                    <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                       <Target className="h-3.5 w-3.5" />
                       Active goal
                     </p>
@@ -905,12 +913,12 @@ export function CreatorPage() {
                 </CardHeader>
                 <CardContent className="pt-4">
                   {activeGoal.description ? (
-                    <p className="mb-4 text-[12px] leading-relaxed text-muted">{activeGoal.description}</p>
+                    <p className="mb-4 text-[13px] leading-relaxed text-muted">{activeGoal.description}</p>
                   ) : null}
                   <Progress value={percent(activeGoal.currentAmount, activeGoal.targetAmount)} size="lg" />
                   <div className="mt-3 flex items-baseline justify-between gap-3">
                     <p className="font-display text-2xl font-bold tracking-tight text-ink">{formatIdr(activeGoal.currentAmount)}</p>
-                    <p className="text-[11px] text-muted">of {formatIdr(activeGoal.targetAmount)}</p>
+                    <p className="text-xs text-muted">of {formatIdr(activeGoal.targetAmount)}</p>
                   </div>
                   {activeGoal.milestones?.length ? (
                     <ul className="mt-5 space-y-2.5 border-t border-white/[0.06] pt-4">
@@ -927,8 +935,8 @@ export function CreatorPage() {
                             <Check className="h-2.5 w-2.5" strokeWidth={3} />
                           </span>
                           <div className="min-w-0">
-                            <p className={cn('text-[11px] font-medium', milestone.isReached ? 'text-ink' : 'text-muted')}>
-                              <span className="mr-1.5 font-mono text-[10px] text-muted">{milestone.percentage}%</span>
+                            <p className={cn('text-xs font-medium', milestone.isReached ? 'text-ink' : 'text-muted')}>
+                              <span className="mr-1.5 font-mono text-xs text-muted">{milestone.percentage}%</span>
                               {milestone.title}
                             </p>
                           </div>
@@ -945,22 +953,23 @@ export function CreatorPage() {
             <Reveal delay={0.08}>
               <Card>
                 <CardContent>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Community challenge</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Community challenge</p>
                   <h3 className="mt-2 font-display text-base font-bold tracking-tight text-ink">{challenge.title}</h3>
-                  {challenge.description ? <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{challenge.description}</p> : null}
+                  {challenge.description ? <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{challenge.description}</p> : null}
                   <Progress className="mt-4" value={percent(challenge.currentAmount, challenge.targetAmount)} />
-                  <div className="mt-2.5 flex items-center justify-between text-[11px]">
+                  <div className="mt-2.5 flex items-center justify-between text-xs">
                     <span className="font-mono text-ink">{formatIdr(challenge.currentAmount)}</span>
                     <span className="text-muted">of {formatIdr(challenge.targetAmount)}</span>
                   </div>
                   {challenge.rewardDescription ? (
-                    <p className="mt-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11px] text-muted">
+                    <p className="mt-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs text-muted">
                       Reward: {challenge.rewardDescription}
                     </p>
                   ) : null}
-                  <p className="mt-3 flex items-center gap-1.5 text-[10px] text-muted">
-                    <Heart className="h-3 w-3" />
-                    Ends {timeAgo(challenge.endsAt)} from now
+                  <p className="mt-3 text-xs text-muted">
+                    {new Date(challenge.endsAt).getTime() > Date.now()
+                      ? `Ends ${timeAgo(challenge.endsAt)}`
+                      : `Ended ${timeAgo(challenge.endsAt)}`}
                   </p>
                 </CardContent>
               </Card>
@@ -972,7 +981,7 @@ export function CreatorPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-sm">Recent supporters</CardTitle>
-                <span className="text-[10px] text-muted">{data.recentDonations.length} shown</span>
+                <span className="text-xs text-muted">{data.recentDonations.length} shown</span>
               </CardHeader>
               <CardContent className="pt-3">
                 {data.recentDonations.length ? (
@@ -985,23 +994,23 @@ export function CreatorPage() {
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-2.5">
                             <Avatar name={donation.donorName} size={26} />
-                            <p className="truncate text-[12px] font-semibold text-ink">
+                            <p className="truncate text-[13px] font-semibold text-ink">
                               {donation.donorName}
                               {donation.supporterLevel ? (
-                                <span className="ml-2 text-[10px] font-normal text-muted">{donation.supporterLevel}</span>
+                                <span className="ml-2 text-xs font-normal text-muted">{donation.supporterLevel}</span>
                               ) : null}
                             </p>
                           </div>
-                          <span className="shrink-0 font-mono text-[11px] font-medium text-ink/85">{formatIdr(donation.amountIdr)}</span>
+                          <span className="shrink-0 font-mono text-xs font-medium text-ink/85">{formatIdr(donation.amountIdr)}</span>
                         </div>
                         {donation.message ? (
-                          <p className="mt-2 pl-[36px] text-[11px] leading-relaxed text-muted">“{donation.message}”</p>
+                          <p className="mt-2 pl-[36px] text-[13px] leading-relaxed text-muted">“{donation.message}”</p>
                         ) : null}
-                        <div className="mt-1.5 flex flex-wrap items-center gap-2 pl-[36px] text-[9px] uppercase tracking-[0.12em] text-muted/80">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2 pl-[36px] text-xs uppercase tracking-[0.12em] text-muted/80">
                           <span>{timeAgo(donation.paidAt ?? donation.createdAt)}</span>
                           {donation.media ? (
                             <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] px-1.5 py-0.5">
-                              {donation.media.kind === 'IMAGE' ? <ImageIcon className="h-2.5 w-2.5" /> : donation.media.kind === 'VIDEO' ? <Play className="h-2.5 w-2.5" /> : <Link2 className="h-2.5 w-2.5" />}
+                              {donation.media.kind === 'IMAGE' ? <ImageIcon className="h-3 w-3" /> : donation.media.kind === 'VIDEO' ? <Play className="h-3 w-3" /> : <Link2 className="h-3 w-3" />}
                               {donation.media.status.toLowerCase()}
                             </span>
                           ) : null}
@@ -1026,12 +1035,12 @@ export function CreatorPage() {
                 <CardContent className="space-y-2.5 pt-3">
                   {data.topSupporters.slice(0, 5).map((supporter, index) => (
                     <div key={supporter.id ?? index} className="flex items-center gap-3">
-                      <span className="w-4 font-mono text-[10px] text-muted">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="w-4 font-mono text-xs text-muted">{String(index + 1).padStart(2, '0')}</span>
                       <Avatar name={supporter.displayName} size={28} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[12px] font-medium text-ink">{supporter.displayName}</p>
+                        <p className="truncate text-[13px] font-medium text-ink">{supporter.displayName}</p>
                       </div>
-                      <span className="font-mono text-[11px] text-muted">{formatIdr(supporter.totalAmount)}</span>
+                      <span className="font-mono text-xs text-muted">{formatIdr(supporter.totalAmount)}</span>
                     </div>
                   ))}
                 </CardContent>
@@ -1047,30 +1056,26 @@ export function CreatorPage() {
                   <CardTitle className="text-sm">Community achievements</CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-2.5 pt-3 sm:grid-cols-2">
-                  {achievementList.slice(0, 6).map((achievement) => (
-                    <div key={achievement.id} className="group relative overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 transition-colors hover:border-white/[0.12]">
-                      <div className="flex items-start gap-3">
-                        <span 
-                          className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.1] bg-white/[0.04] text-ink"
-                          style={{ 
-                            width: achievement.icon?.startsWith('size:') ? parseInt(achievement.icon.split(':')[1]) : 32,
-                            height: achievement.icon?.startsWith('size:') ? parseInt(achievement.icon.split(':')[1]) : 32,
-                            borderColor: `${achievement.color}44`
-                          }}
-                        >
-                          {achievement.imageUrl ? (
-                            <img src={achievement.imageUrl} alt={achievement.name} className="h-full w-full object-cover" />
-                          ) : (
-                            <Trophy className="h-3.5 w-3.5" style={{ color: achievement.color }} />
-                          )}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[11px] font-semibold text-ink">{achievement.name}</p>
-                          <p className="mt-0.5 line-clamp-2 text-[10px] leading-relaxed text-muted">{achievement.description}</p>
+                  {achievementList.slice(0, 6).map((achievement) => {
+                    const accentColor = /^#[0-9a-f]{3,8}$/i.test(achievement.color) ? achievement.color : undefined
+                    return (
+                      <div key={achievement.id} className="group relative overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 transition-colors hover:border-white/[0.12]">
+                        <div className="flex items-start gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.1] bg-white/[0.04] text-ink">
+                            {achievement.imageUrl ? (
+                              <img src={achievement.imageUrl} alt={achievement.name} className="h-full w-full object-cover" />
+                            ) : (
+                              <Trophy className="h-4 w-4" style={accentColor ? { color: accentColor } : undefined} />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-semibold text-ink">{achievement.name}</p>
+                            <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted">{achievement.description}</p>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </CardContent>
               </Card>
             </Reveal>

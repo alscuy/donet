@@ -85,6 +85,12 @@ const statusOptions: Array<{ value: Poll['status']; label: string }> = [
   { value: 'CLOSED', label: 'Closed' },
 ]
 
+const challengeStatusLabels: Record<Challenge['status'], string> = {
+  ACTIVE: 'Active',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+}
+
 function defaultDate(days: number) {
   const date = new Date(Date.now() + days * 86400000)
   const offset = date.getTimezoneOffset() * 60000
@@ -156,9 +162,9 @@ function MiniStat({ label, value, hint, icon }: { label: string; value: string; 
     <div className="surface flex items-center gap-3 p-4">
       <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.03]">{icon}</span>
       <div>
-        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">{label}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">{label}</p>
         <p className="text-lg font-extrabold leading-tight text-ink">{value}</p>
-        <p className="text-[9px] text-muted">{hint}</p>
+        <p className="text-xs text-muted">{hint}</p>
       </div>
     </div>
   )
@@ -242,7 +248,7 @@ function PollsSection({ polls, loading, error, onRefresh }: { polls: Poll[]; loa
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-[11px] text-muted">Supporters vote alongside a successfully paid donation.</p>
+        <p className="text-xs text-muted">Supporters vote alongside a successfully paid donation.</p>
         <Button size="sm" onClick={openCreate} leftIcon={<Plus className="h-3.5 w-3.5" />}>New poll</Button>
       </div>
 
@@ -263,9 +269,9 @@ function PollsSection({ polls, loading, error, onRefresh }: { polls: Poll[]; loa
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge tone={poll.status === 'ACTIVE' ? 'success' : poll.status === 'DRAFT' ? 'neutral' : 'danger'}>{poll.status}</Badge>
-                      <span className="text-[9px] text-muted">Min. {formatIdr(poll.minDonation)}</span>
-                      {poll.endsAt ? <span className="text-[9px] text-muted">· {formatDate(poll.endsAt)}</span> : null}
+                      <Badge tone={poll.status === 'ACTIVE' ? 'success' : poll.status === 'DRAFT' ? 'neutral' : 'danger'}>{statusOptions.find((option) => option.value === poll.status)?.label ?? poll.status}</Badge>
+                      <span className="text-xs text-muted">Min. {formatIdr(poll.minDonation)}</span>
+                      {poll.endsAt ? <span className="text-xs text-muted">· {formatDate(poll.endsAt)}</span> : null}
                     </div>
                     <h3 className="mt-1.5 text-sm font-bold text-ink">{poll.question}</h3>
                   </div>
@@ -273,7 +279,7 @@ function PollsSection({ polls, loading, error, onRefresh }: { polls: Poll[]; loa
                     <Select
                       value={poll.status}
                       onChange={(event) => void updateStatus(poll, event.target.value as Poll['status'])}
-                      className="h-8 w-[92px] text-[10px]"
+                      className="h-8 w-[92px] text-xs"
                       aria-label="Poll status"
                     >
                       {statusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -290,7 +296,7 @@ function PollsSection({ polls, loading, error, onRefresh }: { polls: Poll[]; loa
                     const isLeading = option.votes === leading && leading > 0
                     return (
                       <div key={option.id}>
-                        <div className="flex items-center justify-between gap-2 text-[10px]">
+                        <div className="flex items-center justify-between gap-2 text-xs">
                           <span className={cn('truncate', isLeading ? 'font-semibold text-ink' : 'text-muted')}>{option.label}</span>
                           <span className={cn('shrink-0 font-semibold', isLeading ? 'text-mint' : 'text-muted')}>{option.votes} · {Math.round(share)}%</span>
                         </div>
@@ -300,7 +306,7 @@ function PollsSection({ polls, loading, error, onRefresh }: { polls: Poll[]; loa
                   })}
                 </div>
 
-                <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-2.5 text-[9px] text-muted">
+                <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-2.5 text-xs text-muted">
                   <span>{poll.totalVotes} votes · created {timeAgo(poll.createdAt)}</span>
                   {poll.endsAt ? <span>Ends {formatDateTime(poll.endsAt)}</span> : <span>No end date</span>}
                 </div>
@@ -476,7 +482,7 @@ function ChallengesSection({ challenges, loading, error, onRefresh }: { challeng
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-[11px] text-muted">Challenges run for a set date range and show community donation progress.</p>
+        <p className="text-xs text-muted">Challenges run for a set date range and show community donation progress.</p>
         <Button size="sm" onClick={openCreate} leftIcon={<Plus className="h-3.5 w-3.5" />}>New challenge</Button>
       </div>
 
@@ -498,27 +504,27 @@ function ChallengesSection({ challenges, loading, error, onRefresh }: { challeng
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge tone={active ? 'success' : challenge.status === 'COMPLETED' ? 'neutral' : 'danger'}>{challenge.status}</Badge>
-                      <span className="inline-flex items-center gap-1 text-[9px] text-muted"><CalendarDays className="h-2.5 w-2.5" />{formatDate(challenge.startsAt)} – {formatDate(challenge.endsAt)}</span>
+                      <Badge tone={active ? 'success' : challenge.status === 'COMPLETED' ? 'neutral' : 'danger'}>{challengeStatusLabels[challenge.status]}</Badge>
+                      <span className="inline-flex items-center gap-1 text-xs text-muted"><CalendarDays className="h-2.5 w-2.5" />{formatDate(challenge.startsAt)} – {formatDate(challenge.endsAt)}</span>
                     </div>
                     <h3 className="mt-1.5 text-sm font-bold text-ink">{challenge.title}</h3>
-                    <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-muted">{challenge.description ?? 'No description.'}</p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">{challenge.description ?? 'No description.'}</p>
                   </div>
                 </div>
 
                 <div className="mt-3">
-                  <div className="flex items-end justify-between text-[10px]">
+                  <div className="flex items-end justify-between text-xs">
                     <span className="font-bold text-ink">{formatIdr(challenge.currentAmount)}</span>
                     <span className="text-muted">Target {formatIdr(challenge.targetAmount)}</span>
                   </div>
                   <Progress value={progress} className="mt-1.5" />
-                  <p className="mt-1 text-[9px] text-muted">{Math.round(progress)}% reached · {formatDate(challenge.endsAt)}</p>
+                  <p className="mt-1 text-xs text-muted">{Math.round(progress)}% reached · Ends {formatDate(challenge.endsAt)}</p>
                 </div>
 
                 {challenge.rewardDescription ? (
                   <div className="mt-3 flex items-start gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2">
                     <Trophy className="mt-0.5 h-3 w-3 shrink-0 text-amber-300" />
-                    <p className="text-[10px] leading-relaxed text-muted"><span className="font-semibold text-ink">Reward: </span>{challenge.rewardDescription}</p>
+                    <p className="text-xs leading-relaxed text-muted"><span className="font-semibold text-ink">Reward: </span>{challenge.rewardDescription}</p>
                   </div>
                 ) : null}
 
@@ -674,7 +680,7 @@ function ActionsSection({ actions, loading, error, onRefresh }: { actions: Inter
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-[11px] text-muted">Actions trigger a special effect when a donation meets the minimum amount.</p>
+        <p className="text-xs text-muted">Actions trigger a special effect when a donation meets the minimum amount.</p>
         <Button size="sm" onClick={openCreate} leftIcon={<Plus className="h-3.5 w-3.5" />}>New action</Button>
       </div>
 
@@ -695,10 +701,10 @@ function ActionsSection({ actions, loading, error, onRefresh }: { actions: Inter
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <p className="truncate text-[12px] font-semibold text-ink">{action.name}</p>
-                  <Badge tone="brand" className="text-[8px]">{actionTypeLabel[action.type]}</Badge>
+                  <p className="truncate text-[13px] font-semibold text-ink">{action.name}</p>
+                  <Badge tone="brand">{actionTypeLabel[action.type]}</Badge>
                 </div>
-                <p className="mt-0.5 text-[9px] text-muted">
+                <p className="mt-0.5 text-xs text-muted">
                   Min. {formatIdr(action.minAmount)} · max {action.maxUsesPerStream}x per stream · cooldown {action.cooldownSec}s
                 </p>
               </div>

@@ -91,7 +91,7 @@ export function SparkArea({
         ) : null}
       </svg>
       {showAxis && points.length ? (
-        <div className="mt-1 flex justify-between gap-2 px-1 text-[9px] font-medium text-muted/80">
+        <div className="mt-2 flex justify-between gap-2 px-1 text-[11px] font-medium text-muted/80">
           {labels.map((point, index) => (
             <span key={`${point.label}-${index}`} className="truncate">
               {point.label}

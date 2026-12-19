@@ -111,7 +111,7 @@ export function Marquee({
     <div className={cn('marquee-mask flex overflow-hidden', className)}>
       <div className={cn('flex w-max shrink-0 items-center', reverse ? 'animate-marquee-reverse' : 'animate-marquee')}>
         {row.map((item, index) => (
-          <span key={`${item}-${index}`} className="flex items-center whitespace-nowrap px-6 text-[11px] font-semibold uppercase tracking-[0.24em] text-muted">
+          <span key={`${item}-${index}`} className="flex items-center whitespace-nowrap px-6 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
             {item}
             <span className="ml-12 inline-block h-1 w-1 rounded-full bg-white/25" aria-hidden="true" />
           </span>

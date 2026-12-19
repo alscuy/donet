@@ -195,7 +195,7 @@ export function GoalsPage() {
         <div className="space-y-6">
           {active.length ? (
             <section>
-              <h2 className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted">Active goals · {active.length}</h2>
+              <h2 className="mb-2.5 text-xs font-bold uppercase tracking-[0.16em] text-muted">Active goals · {active.length}</h2>
               <div className="grid gap-3 md:grid-cols-2">
                 {active.map((goal) => (
                   <GoalCard key={goal.id} goal={goal} onEdit={() => openEdit(goal)} onComplete={() => void complete(goal)} onCancel={() => setCancelTarget(goal)} />
@@ -205,7 +205,7 @@ export function GoalsPage() {
           ) : null}
           {archived.length ? (
             <section>
-              <h2 className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted">Archive · {archived.length}</h2>
+              <h2 className="mb-2.5 text-xs font-bold uppercase tracking-[0.16em] text-muted">Archive · {archived.length}</h2>
               <div className="grid gap-3 md:grid-cols-2">
                 {archived.map((goal) => (
                   <GoalCard key={goal.id} goal={goal} onEdit={() => openEdit(goal)} onCancel={() => setCancelTarget(goal)} />
@@ -255,8 +255,8 @@ export function GoalsPage() {
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-semibold text-ink">Milestones</p>
-                <p className="text-[9px] text-muted">Unique percentages, up to 10. Milestones trigger an alert when reached.</p>
+                <p className="text-xs font-semibold text-ink">Milestones</p>
+                <p className="text-xs text-muted">Unique percentages, up to 10. Milestones trigger an alert when reached.</p>
               </div>
               <Button
                 variant="outline"
@@ -281,7 +281,7 @@ export function GoalsPage() {
                       milestones[index] = { ...milestone, percentage: event.target.value }
                       setForm({ ...form, milestones })
                     }}
-                    className="h-9 text-xs"
+                    className="h-9 text-sm"
                     placeholder="%"
                   />
                   <Input
@@ -291,7 +291,7 @@ export function GoalsPage() {
                       milestones[index] = { ...milestone, title: event.target.value }
                       setForm({ ...form, milestones })
                     }}
-                    className="h-9 text-xs"
+                    className="h-9 text-sm"
                     placeholder="Milestone title"
                   />
                   <Input
@@ -301,7 +301,7 @@ export function GoalsPage() {
                       milestones[index] = { ...milestone, description: event.target.value }
                       setForm({ ...form, milestones })
                     }}
-                    className="h-9 text-xs"
+                    className="h-9 text-sm"
                     placeholder="Description (optional)"
                   />
                   <Button
@@ -314,7 +314,7 @@ export function GoalsPage() {
                   </Button>
                 </div>
               ))}
-              {!form.milestones.length ? <p className="text-[10px] text-muted">Without milestones, the system defaults to 50% and 100% when creating a new goal.</p> : null}
+              {!form.milestones.length ? <p className="text-xs text-muted">Without milestones, the system defaults to 50% and 100% when creating a new goal.</p> : null}
             </div>
           </div>
         </div>
@@ -361,15 +361,15 @@ function GoalCard({
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-sm font-bold text-ink">{goal.title}</h3>
-          <span className="shrink-0 rounded-full border border-white/[0.12] bg-white/[0.06] px-2 py-0.5 text-[10px] font-bold text-ink">{Math.round(progress)}%</span>
+          <span className="shrink-0 rounded-full border border-white/[0.12] bg-white/[0.06] px-2 py-0.5 text-xs font-bold text-ink">{Math.round(progress)}%</span>
         </div>
-        <p className="mt-1 line-clamp-2 min-h-[28px] text-[10px] leading-relaxed text-muted">{goal.description ?? 'No description.'}</p>
-        <div className="mt-3 flex items-end justify-between text-[10px]">
+        <p className="mt-1 line-clamp-2 min-h-[28px] text-xs leading-relaxed text-muted">{goal.description ?? 'No description.'}</p>
+        <div className="mt-3 flex items-end justify-between text-xs">
           <span className="font-bold text-ink">{formatIdr(goal.currentAmount)}</span>
           <span className="text-muted">of {formatIdr(goal.targetAmount)}</span>
         </div>
         <Progress value={progress} className="mt-1.5" />
-        <div className="mt-1.5 flex justify-between text-[9px] text-muted">
+        <div className="mt-1.5 flex justify-between text-xs text-muted">
           <span>{goal.donationCount ?? 0} related donations</span>
           <span>{goal.endDate ? `Ends ${formatDate(goal.endDate)}` : 'No end date'}</span>
         </div>
@@ -377,7 +377,7 @@ function GoalCard({
         {goal.milestones.length ? (
           <div className="mt-3 space-y-1.5 border-t border-white/[0.06] pt-3">
             {goal.milestones.map((milestone) => (
-              <div key={milestone.id} className="flex items-center gap-2 text-[10px]">
+              <div key={milestone.id} className="flex items-center gap-2 text-xs">
                 <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${milestone.isReached ? 'bg-mint/20 text-mint' : 'bg-white/[0.06] text-muted'}`}>
                   {milestone.isReached ? <Check className="h-2.5 w-2.5" strokeWidth={3} /> : <Flag className="h-2.5 w-2.5" />}
                 </span>

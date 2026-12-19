@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, AtSign, Check, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck, User } from 'lucide-react'
 import { toast } from 'sonner'
-import { Logo, LogoMark } from '@/components/Logo'
+import { Logo } from '@/components/Logo'
 import { AmbientBackground } from '@/components/AmbientBackground'
 import { Alert, Button, Field, Input } from '@/components/ui'
 import { api, ApiClientError, errorMessage } from '@/lib/api'
@@ -40,11 +40,11 @@ function AuthShell({
           </div>
 
           <div className="relative max-w-md">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">Creator support, live</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">Creator support, live</p>
             <h2 className="mt-5 font-display text-[40px] font-bold leading-[1.06] tracking-[-0.04em] text-ink xl:text-[46px]">
               Support that lands with the moment.
             </h2>
-            <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-muted">
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
               One account gives you a creator page, QRIS checkout, media moderation, OBS overlays, goals, and a ledger-backed wallet.
             </p>
             <div className="mt-8 space-y-3">
@@ -53,7 +53,7 @@ function AuthShell({
                 'OBS overlays connect through private tokens.',
                 'Every balance change is written to an immutable ledger.',
               ].map((item) => (
-                <div key={item} className="flex items-center gap-3 text-[12px] text-muted">
+                <div key={item} className="flex items-center gap-3 text-[13px] text-muted">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] text-ink">
                     <Check className="h-3 w-3" strokeWidth={2.5} />
                   </span>
@@ -64,14 +64,13 @@ function AuthShell({
           </div>
 
           <div className="relative max-w-sm rounded-2xl border border-white/[0.08] bg-[#0E0E0E]/70 p-5 backdrop-blur-lg">
-            <p className="font-display text-[13px] leading-relaxed text-ink/90">
-              “Receive , Cashout”
-            </p>
-            <div className="mt-4 flex items-center gap-3">
-              <LogoMark size={30} />
+            <div className="flex items-start gap-3">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-mint" />
               <div>
-                <p className="text-[11px] font-semibold text-ink">Built for creators</p>
-                <p className="text-[10px] text-muted">Public page · Live queue · Overlays</p>
+                <p className="text-[13px] font-semibold text-ink">Private by default</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted">
+                  Public pages never expose supporter emails or payment details. Every balance change stays in your ledger.
+                </p>
               </div>
             </div>
           </div>
@@ -84,7 +83,7 @@ function AuthShell({
             </div>
             <Link
               to="/"
-              className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-muted transition-colors hover:text-ink"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-muted transition-colors hover:text-ink"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to home
@@ -99,12 +98,12 @@ function AuthShell({
             >
               <div className="mb-8">
                 <h1 className="font-display text-[28px] font-bold tracking-[-0.03em] text-ink">{title}</h1>
-                <p className="mt-2.5 text-[13px] leading-relaxed text-muted">{subtitle}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted">{subtitle}</p>
               </div>
               <div className="rounded-2xl border border-white/[0.08] bg-[#0E0E0E]/80 p-6 shadow-card backdrop-blur-xl sm:p-7">
                 {children}
               </div>
-              {footer ? <div className="mt-6 text-center text-xs text-muted">{footer}</div> : null}
+              {footer ? <div className="mt-6 text-center text-[13px] text-muted">{footer}</div> : null}
             </motion.div>
           </div>
         </main>
@@ -200,7 +199,7 @@ export function LoginPage() {
           </div>
         </Field>
         <div className="flex justify-end">
-          <Link to="/forgot-password" className="text-[11px] font-medium text-muted transition-colors hover:text-ink">
+          <Link to="/forgot-password" className="text-[13px] font-medium text-muted transition-colors hover:text-ink">
             Forgot your password?
           </Link>
         </div>
@@ -339,11 +338,11 @@ export function RegisterPage() {
                   />
                 ))}
               </div>
-              <span className="text-[10px] font-medium text-muted">{strengthLabel}</span>
+              <span className="text-xs font-medium text-muted">{strengthLabel}</span>
             </div>
           ) : null}
         </Field>
-        <label className="flex cursor-pointer items-start gap-2.5 text-[11px] leading-relaxed text-muted">
+        <label className="flex cursor-pointer items-start gap-2.5 text-[13px] leading-relaxed text-muted">
           <input
             type="checkbox"
             checked={accept}
@@ -433,7 +432,7 @@ export function VerifyEmailPage() {
         {devOtp ? (
           <Alert tone="warning" title="Development mode">
             OTP code: <span className="font-mono text-sm font-bold tracking-[0.25em]">{devOtp}</span>
-            <span className="mt-1 block text-[10px] opacity-80">Shown only because development OTP exposure is enabled.</span>
+            <span className="mt-1 block text-xs opacity-80">Shown only because development OTP exposure is enabled.</span>
           </Alert>
         ) : null}
         <Field label="Email">

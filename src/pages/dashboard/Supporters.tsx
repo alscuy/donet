@@ -48,7 +48,7 @@ export function SupportersPage() {
 
       <TableShell>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3">
-          <div className="flex items-center gap-2 text-[11px] text-muted">
+          <div className="flex items-center gap-2 text-xs text-muted">
             <Users className="h-3.5 w-3.5 text-ink" />
             Sorted by highest total support
           </div>
@@ -85,37 +85,37 @@ export function SupportersPage() {
               >
                 {data?.supporters.map((supporter, index) => (
                   <TableRow key={supporter.id}>
-                    <Td><span className="text-[10px] font-bold text-muted">{(page - 1) * 20 + index + 1}</span></Td>
+                    <Td><span className="text-xs font-bold text-muted">{(page - 1) * 20 + index + 1}</span></Td>
                     <Td>
                       <div className="flex items-center gap-2.5">
                         <Avatar name={supporter.isAnonymous ? 'Anonymous' : supporter.displayName} size={30} />
                         <div className="min-w-0">
-                          <p className="truncate text-[11px] font-semibold text-ink">{supporter.isAnonymous ? 'Anonymous' : supporter.displayName}</p>
-                          <p className="text-[9px] text-muted">{supporter.isAnonymous ? 'Private supporter' : 'Public leaderboard'}</p>
+                          <p className="truncate text-xs font-semibold text-ink">{supporter.isAnonymous ? 'Anonymous' : supporter.displayName}</p>
+                          <p className="text-xs text-muted">{supporter.isAnonymous ? 'Private supporter' : 'Public leaderboard'}</p>
                         </div>
                       </div>
                     </Td>
                     <Td>
                       {supporter.level ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2 py-0.5 text-[9px] font-semibold text-ink ring-1 ring-inset ring-white/[0.14]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2 py-0.5 text-xs font-semibold text-ink ring-1 ring-inset ring-white/[0.14]">
                           {supporter.level.name}
                         </span>
                       ) : (
-                        <span className="text-[10px] text-muted">-</span>
+                        <span className="text-xs text-muted">-</span>
                       )}
                     </Td>
                     <Td><span className="font-bold text-ink">{formatIdr(supporter.totalAmount)}</span></Td>
-                    <Td><span className="text-[10px] text-ink">{supporter.donationCount}</span></Td>
+                    <Td><span className="text-xs text-ink">{supporter.donationCount}</span></Td>
                     <Td>
                       <Badge tone={supporter.achievements ? 'brand' : 'neutral'}>{supporter.achievements}</Badge>
                     </Td>
-                    <Td><span className="text-[10px] text-muted">{timeAgo(supporter.lastSupportedAt)}</span></Td>
-                    <Td><span className="text-[10px] text-muted">{formatDate(supporter.firstSupportedAt)}</span></Td>
+                    <Td><span className="text-xs text-muted">{timeAgo(supporter.lastSupportedAt)}</span></Td>
+                    <Td><span className="text-xs text-muted">{formatDate(supporter.firstSupportedAt)}</span></Td>
                     <Td>
                       <Link
                         to={`/passport/${supporter.id}`}
                         target="_blank"
-                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:underline"
                       >
                         Passport <ExternalLink className="h-3 w-3" />
                       </Link>
@@ -138,7 +138,7 @@ export function SupportersPage() {
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div className="surface px-4 py-3">
-      <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{label}</p>
       <p className="mt-0.5 text-base font-extrabold text-ink">{value}</p>
     </div>
   )

@@ -135,8 +135,8 @@ export function AdminOverviewPage() {
               <Link key={alert.to} to={alert.to} className="surface flex items-center gap-3 px-3.5 py-3 transition-colors hover:bg-white/[0.03]">
                 <span className={`flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.05] ${alert.tone}`}><Icon className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[10px] text-muted">{alert.label}</p>
-                  <p className="truncate text-[11px] font-semibold text-ink">{alert.value}</p>
+                  <p className="truncate text-xs text-muted">{alert.label}</p>
+                  <p className="truncate text-xs font-semibold text-ink">{alert.value}</p>
                 </div>
                 <ArrowRight className="h-3.5 w-3.5 text-muted" />
               </Link>
@@ -166,8 +166,8 @@ export function AdminOverviewPage() {
           <SummaryRow label="Pending media" value={String(stats?.pendingMedia ?? 0)} hint="Needs moderation" tone="text-ink" />
           <SummaryRow label="Open reports" value={String(stats?.openReports ?? 0)} hint="Open or under review" tone="text-coral" />
           <div className="grid grid-cols-2 gap-2 pt-2">
-            <Link to="/admin/payments" className="rounded-xl border border-white/[0.08] px-3 py-2 text-center text-[10px] font-semibold text-ink hover:bg-white/[0.04]">Payments</Link>
-            <Link to="/admin/payouts" className="rounded-xl border border-white/[0.08] px-3 py-2 text-center text-[10px] font-semibold text-ink hover:bg-white/[0.04]">Payouts</Link>
+            <Link to="/admin/payments" className="rounded-xl border border-white/[0.08] px-3 py-2 text-center text-xs font-semibold text-ink hover:bg-white/[0.04]">Payments</Link>
+            <Link to="/admin/payouts" className="rounded-xl border border-white/[0.08] px-3 py-2 text-center text-xs font-semibold text-ink hover:bg-white/[0.04]">Payouts</Link>
           </div>
         </SectionCard>
       </div>
@@ -176,7 +176,7 @@ export function AdminOverviewPage() {
         <SectionCard
           title="Recent payments"
           description="Latest gateway transactions, including settlement status."
-          action={<Link to="/admin/payments" className="text-[10px] font-semibold text-ink hover:underline">View all</Link>}
+          action={<Link to="/admin/payments" className="text-xs font-semibold text-ink hover:underline">View all</Link>}
           contentClassName="p-0"
         >
           {isLoading ? (
@@ -201,17 +201,17 @@ export function AdminOverviewPage() {
                     {data.recentPayments.map((payment) => (
                       <TableRow key={payment.id}>
                         <Td>
-                          <p className="text-[11px] font-semibold text-ink">{payment.donor}</p>
-                          <p className="text-[9px] text-muted">{payment.donorEmail}</p>
+                          <p className="text-xs font-semibold text-ink">{payment.donor}</p>
+                          <p className="text-xs text-muted">{payment.donorEmail}</p>
                         </Td>
                         <Td>
-                          <Link to={`/@${payment.creator.username}`} target="_blank" className="text-[10px] text-ink hover:underline">@{payment.creator.username}</Link>
-                          <p className="font-mono text-[8px] text-muted">{payment.reference}</p>
+                          <Link to={`/@${payment.creator.username}`} target="_blank" className="text-xs text-ink hover:underline">@{payment.creator.username}</Link>
+                          <p className="font-mono text-xs text-muted">{payment.reference}</p>
                         </Td>
-                        <Td className="text-right font-mono text-[10px] font-semibold text-ink">{formatIdr(payment.grossAmount)}</Td>
+                        <Td className="text-right font-mono text-xs font-semibold text-ink">{formatIdr(payment.grossAmount)}</Td>
                         <Td><StatusBadge status={payment.status} /></Td>
-                        <Td><Badge tone={payment.settlementStatus === 'SETTLED' ? 'success' : 'warning'} className="text-[8px]">{payment.settlementStatus}</Badge></Td>
-                        <Td className="whitespace-nowrap text-[9px] text-muted">{timeAgo(payment.createdAt)}</Td>
+                        <Td><Badge tone={payment.settlementStatus === 'SETTLED' ? 'success' : 'warning'}>{payment.settlementStatus}</Badge></Td>
+                        <Td className="whitespace-nowrap text-xs text-muted">{timeAgo(payment.createdAt)}</Td>
                       </TableRow>
                     ))}
                   </tbody>
@@ -225,25 +225,25 @@ export function AdminOverviewPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-1.5"><Users className="h-4 w-4 text-muted" /> New users</CardTitle>
-              <Link to="/admin/users" className="text-[10px] font-semibold text-ink hover:underline">All</Link>
+              <Link to="/admin/users" className="text-xs font-semibold text-ink hover:underline">All</Link>
             </CardHeader>
             <CardContent className="pt-2">
               {isLoading ? (
                 <div className="space-y-2">{[0, 1, 2].map((item) => <Skeleton key={item} className="h-10 w-full" />)}</div>
               ) : !data?.recentUsers.length ? (
-                <p className="py-3 text-[10px] text-muted">No users yet.</p>
+                <p className="py-3 text-xs text-muted">No users yet.</p>
               ) : (
                 <div className="divide-y divide-white/[0.055]">
                   {data.recentUsers.map((user) => (
                     <div key={user.id} className="flex items-center gap-2.5 py-2.5">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.08] text-[9px] font-bold text-ink">{user.name.slice(0, 2).toUpperCase()}</span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.08] text-xs font-bold text-ink">{user.name.slice(0, 2).toUpperCase()}</span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-semibold text-ink">{user.name}</p>
-                        <p className="truncate text-[9px] text-muted">{user.email}</p>
+                        <p className="truncate text-xs font-semibold text-ink">{user.name}</p>
+                        <p className="truncate text-xs text-muted">{user.email}</p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <Badge tone={user.role === 'ADMIN' ? 'coral' : 'brand'} className="text-[8px]">{user.role}</Badge>
-                        <p className="mt-1 text-[8px] text-muted">{formatDate(user.createdAt, { month: 'short', day: '2-digit' })}</p>
+                        <Badge tone={user.role === 'ADMIN' ? 'coral' : 'brand'}>{user.role}</Badge>
+                        <p className="mt-1 text-xs text-muted">{formatDate(user.createdAt, { month: 'short', day: '2-digit' })}</p>
                       </div>
                     </div>
                   ))}
@@ -260,19 +260,19 @@ export function AdminOverviewPage() {
               {isLoading ? (
                 <div className="space-y-2">{[0, 1, 2].map((item) => <Skeleton key={item} className="h-10 w-full" />)}</div>
               ) : !data?.recentDonations.length ? (
-                <p className="py-3 text-[10px] text-muted">No donations yet.</p>
+                <p className="py-3 text-xs text-muted">No donations yet.</p>
               ) : (
                 <div className="divide-y divide-white/[0.055]">
                   {data.recentDonations.map((donation) => (
                     <div key={donation.id} className="flex items-center gap-2 py-2.5">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <p className="truncate text-[10px] font-semibold text-ink">{donation.donorName}</p>
-                          <StatusBadge status={donation.status} className="text-[7px]" />
+                          <p className="truncate text-xs font-semibold text-ink">{donation.donorName}</p>
+                          <StatusBadge status={donation.status}  />
                         </div>
-                        <p className="truncate text-[9px] text-muted">@{donation.creator.username} · {timeAgo(donation.createdAt)}</p>
+                        <p className="truncate text-xs text-muted">@{donation.creator.username} · {timeAgo(donation.createdAt)}</p>
                       </div>
-                      <span className="shrink-0 font-mono text-[10px] font-semibold text-mint">{formatIdr(donation.amountIdr)}</span>
+                      <span className="shrink-0 font-mono text-xs font-semibold text-mint">{formatIdr(donation.amountIdr)}</span>
                     </div>
                   ))}
                 </div>
@@ -289,10 +289,10 @@ function SummaryRow({ label, value, hint, tone = 'text-ink' }: { label: string; 
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2">
       <div className="min-w-0">
-        <p className="text-[10px] text-muted">{label}</p>
-        {hint ? <p className="text-[8px] text-muted/70">{hint}</p> : null}
+        <p className="text-xs text-muted">{label}</p>
+        {hint ? <p className="text-xs text-muted/70">{hint}</p> : null}
       </div>
-      <span className={`shrink-0 text-[11px] font-bold ${tone}`}>{value}</span>
+      <span className={`shrink-0 text-xs font-bold ${tone}`}>{value}</span>
     </div>
   )
 }

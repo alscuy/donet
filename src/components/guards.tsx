@@ -2,17 +2,12 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/stores/auth'
 import { Logo } from '@/components/Logo'
-import { AmbientBackground } from '@/components/AmbientBackground'
 
 export function FullPageLoader(_props: { label?: string }) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-charcoal">
-      <AmbientBackground fixed intensity={1.05} fadeBottom={false} />
-      <div className="relative flex flex-col items-center">
-        <span className="absolute -inset-10 -z-10 animate-pulse-soft rounded-full bg-white/10 blur-3xl" />
-        <div className="animate-pulse-soft">
-          <Logo />
-        </div>
+    <div className="flex min-h-screen items-center justify-center bg-charcoal">
+      <div className="animate-pulse-soft opacity-80">
+        <Logo />
       </div>
     </div>
   )

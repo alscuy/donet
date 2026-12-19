@@ -291,12 +291,12 @@ export function WebhooksPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className={cn('h-1.5 w-1.5 rounded-full', endpoint.isActive ? 'bg-mint' : 'bg-muted')} />
-                      <code className="break-all text-[11px] font-semibold text-ink">{endpoint.url}</code>
-                      <Badge tone={endpoint.isActive ? 'success' : 'neutral'} className="text-[8px]">{endpoint.isActive ? 'Active' : 'Inactive'}</Badge>
-                      {endpoint.failureCount > 0 ? <Badge tone="danger" className="text-[8px]">{endpoint.failureCount} failed</Badge> : null}
+                      <code className="break-all text-xs font-semibold text-ink">{endpoint.url}</code>
+                      <Badge tone={endpoint.isActive ? 'success' : 'neutral'}>{endpoint.isActive ? 'Active' : 'Inactive'}</Badge>
+                      {endpoint.failureCount > 0 ? <Badge tone="danger">{endpoint.failureCount} failed</Badge> : null}
                     </div>
-                    {endpoint.description ? <p className="mt-1 text-[10px] text-muted">{endpoint.description}</p> : null}
-                    <p className="mt-1 text-[9px] text-muted">
+                    {endpoint.description ? <p className="mt-1 text-xs text-muted">{endpoint.description}</p> : null}
+                    <p className="mt-1 text-xs text-muted">
                       {endpoint.events.length} events · created {formatDateTime(endpoint.createdAt)} · {endpoint.lastDeliveryAt ? `last delivery ${timeAgo(endpoint.lastDeliveryAt)}` : 'no deliveries yet'}
                     </p>
                   </div>
@@ -316,18 +316,18 @@ export function WebhooksPage() {
 
                 <div className="grid gap-3 p-4 lg:grid-cols-2">
                   <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                    <p className="mb-1.5 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-muted">
+                    <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-muted">
                       <KeyRound className="h-3 w-3" />
                       Signing secret
                     </p>
                     <div className="flex items-center gap-2">
-                      <code className="min-w-0 flex-1 truncate text-[10px] text-ink">
+                      <code className="min-w-0 flex-1 truncate text-xs text-ink">
                         {secretVisible ? endpoint.secret : `${endpoint.secret.slice(0, 12)}${'•'.repeat(16)}`}
                       </code>
                       <button
                         type="button"
                         onClick={() => setRevealed(secretVisible ? null : endpoint.secret)}
-                        className="rounded-md px-1.5 py-1 text-[9px] font-semibold text-muted hover:bg-white/[0.06] hover:text-ink"
+                        className="rounded-md px-1.5 py-1 text-xs font-semibold text-muted hover:bg-white/[0.06] hover:text-ink"
                       >
                         {secretVisible ? 'Hide' : 'Show'}
                       </button>
@@ -340,30 +340,30 @@ export function WebhooksPage() {
                         <Copy className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <p className="mt-1.5 text-[9px] leading-relaxed text-muted/80">Never put the secret in frontend code or a public repository.</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted/80">Never put the secret in frontend code or a public repository.</p>
                   </div>
 
                   <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                    <p className="mb-1.5 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-muted">
+                    <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-muted">
                       <Zap className="h-3 w-3" />
                       Subscribed events
                     </p>
                     <div className="flex flex-wrap gap-1">
-                      {endpoint.events.map((event) => <Badge key={event} tone="brand" className="text-[8px] normal-case tracking-normal">{event}</Badge>)}
-                      {!endpoint.events.length ? <span className="text-[10px] text-muted">No events.</span> : null}
+                      {endpoint.events.map((event) => <Badge key={event} tone="brand" className="normal-case tracking-normal">{event}</Badge>)}
+                      {!endpoint.events.length ? <span className="text-xs text-muted">No events.</span> : null}
                     </div>
                   </div>
                 </div>
 
                 {endpoint.recentEvents.length ? (
                   <div className="border-t border-white/[0.06] px-4 py-3">
-                    <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Recent deliveries</p>
+                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-muted">Recent deliveries</p>
                     <div className="space-y-1">
                       {endpoint.recentEvents.map((event) => (
-                        <div key={event.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.05] bg-white/[0.015] px-2.5 py-1.5 text-[9px]">
+                        <div key={event.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.05] bg-white/[0.015] px-2.5 py-1.5 text-xs">
                           {event.lastDelivery?.success ? <CheckCircle2 className="h-3 w-3 text-mint" /> : <XCircle className="h-3 w-3 text-coral" />}
                           <span className="font-mono text-ink">{event.type}</span>
-                          <Badge tone={event.status === 'DELIVERED' ? 'success' : event.status === 'FAILED' ? 'danger' : 'warning'} className="text-[8px]">{event.status}</Badge>
+                          <Badge tone={event.status === 'DELIVERED' ? 'success' : event.status === 'FAILED' ? 'danger' : 'warning'}>{event.status}</Badge>
                           <span className="text-muted">{event.attempts} {event.attempts === 1 ? 'attempt' : 'attempts'}</span>
                           {event.lastDelivery?.responseStatus ? <span className="text-muted">HTTP {event.lastDelivery.responseStatus}</span> : null}
                           {event.lastDelivery?.durationMs ? <span className="text-muted">{event.lastDelivery.durationMs} ms</span> : null}
@@ -411,7 +411,7 @@ export function WebhooksPage() {
                     type="button"
                     onClick={() => toggleEvent(event)}
                     className={cn(
-                      'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-[10px] transition-colors',
+                      'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors',
                       checked ? 'border-white/[0.24] bg-white/[0.08] text-ink' : 'border-white/[0.07] bg-white/[0.02] text-muted hover:border-white/[0.15]',
                     )}
                   >
@@ -443,7 +443,7 @@ export function WebhooksPage() {
           <div className="space-y-3">
             <Alert tone="warning">The secret is only shown once in this dialog after rotation.</Alert>
             <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-black/30 p-3">
-              <code className="min-w-0 flex-1 break-all text-[10px] text-ink">{revealed}</code>
+              <code className="min-w-0 flex-1 break-all text-xs text-ink">{revealed}</code>
               <Button size="xs" variant="outline" onClick={() => void copySecret(revealed)} leftIcon={<Copy className="h-3 w-3" />}>Copy</Button>
             </div>
           </div>
@@ -500,20 +500,20 @@ function DeliveryHistoryModal({ endpoint, onClose }: { endpoint: Endpoint | null
           {data.events.map((event) => (
             <div key={event.id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[10px] font-semibold text-ink">{event.type}</span>
-                <Badge tone={event.status === 'DELIVERED' ? 'success' : event.status === 'FAILED' ? 'danger' : 'warning'} className="text-[8px]">{event.status}</Badge>
-                <span className="text-[9px] text-muted">{event.attempts} {event.attempts === 1 ? 'attempt' : 'attempts'} · {formatDateTime(event.createdAt)}</span>
-                {event.deliveredAt ? <span className="text-[9px] text-mint">delivered {formatDateTime(event.deliveredAt)}</span> : null}
+                <span className="font-mono text-xs font-semibold text-ink">{event.type}</span>
+                <Badge tone={event.status === 'DELIVERED' ? 'success' : event.status === 'FAILED' ? 'danger' : 'warning'}>{event.status}</Badge>
+                <span className="text-xs text-muted">{event.attempts} {event.attempts === 1 ? 'attempt' : 'attempts'} · {formatDateTime(event.createdAt)}</span>
+                {event.deliveredAt ? <span className="text-xs text-mint">delivered {formatDateTime(event.deliveredAt)}</span> : null}
               </div>
               <div className="mt-2 space-y-1">
                 {event.deliveries.map((delivery) => (
-                  <div key={delivery.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-black/20 px-2.5 py-1.5 text-[9px]">
+                  <div key={delivery.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-black/20 px-2.5 py-1.5 text-xs">
                     {delivery.success ? <CheckCircle2 className="h-3 w-3 text-mint" /> : <XCircle className="h-3 w-3 text-coral" />}
                     <span className="text-muted">Attempt {delivery.attempt}</span>
                     <span className={cn('font-mono', delivery.success ? 'text-mint' : 'text-coral')}>{delivery.responseStatus ?? 'no response'}</span>
                     {delivery.durationMs ? <span className="text-muted">{delivery.durationMs} ms</span> : null}
                     <span className="ml-auto text-muted">{timeAgo(delivery.createdAt)}</span>
-                    {delivery.responseBody ? <p className="w-full truncate font-mono text-[8px] text-muted/80">{delivery.responseBody}</p> : null}
+                    {delivery.responseBody ? <p className="w-full truncate font-mono text-xs text-muted/80">{delivery.responseBody}</p> : null}
                   </div>
                 ))}
               </div>

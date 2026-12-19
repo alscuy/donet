@@ -2,21 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Check, Image as ImageIcon, ListMusic, Plus, QrCode, Radio, Target, Trophy } from 'lucide-react'
-import { Marquee, Reveal, StaggerGroup, StaggerItem } from '@/components/motion'
+import { Reveal, StaggerGroup, StaggerItem } from '@/components/motion'
 import { buttonClasses } from '@/components/ui'
 import { LogoMark } from '@/components/Logo'
 import { cn } from '@/lib/utils'
-
-const marqueeItems = [
-  'QRIS payments',
-  'Media sharing',
-  'OBS overlays',
-  'Smart queue',
-  'Goals & milestones',
-  'Supporter achievements',
-  'Community challenges',
-  'Stream recaps',
-]
 
 const steps = [
   {
@@ -127,7 +116,6 @@ export function LandingPage() {
     <div className="relative">
       {/* ------------------------------------------------------------- hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(255,255,255,.08),transparent_70%)]" />
         <div className="mx-auto grid max-w-[1240px] gap-14 px-5 pb-24 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:pb-32">
           <div>
             <motion.h1
@@ -163,19 +151,14 @@ export function LandingPage() {
               </Link>
             </motion.div>
 
-            <motion.div
+            <motion.p
               initial={reduce ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.4 }}
-              className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] text-muted"
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="mt-9 text-[13px] text-muted"
             >
-              {['Donate', 'Checkout', 'Cashout'].map((item) => (
-                <span key={item} className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-ink/70" />
-                  {item}
-                </span>
-              ))}
-            </motion.div>
+              QRIS checkout · Reviewed media · OBS-ready overlays
+            </motion.p>
           </div>
 
           {/* Product preview */}
@@ -185,26 +168,25 @@ export function LandingPage() {
             transition={{ duration: 1, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className="relative mx-auto w-full max-w-[520px]"
           >
-            <div className="pointer-events-none absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,.09),transparent_65%)] blur-2xl" />
             <div className="relative rounded-[22px] border border-white/[0.1] bg-[#101010]/90 p-2 shadow-card backdrop-blur-xl">
               <div className="rounded-[16px] border border-white/[0.06] bg-[#0C0C0C] p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <LogoMark size={26} />
                     <div>
-                      <p className="text-[11px] font-semibold text-ink">donet / @creator</p>
-                      <p className="text-[9px] uppercase tracking-[0.18em] text-muted">Creator page</p>
+                      <p className="text-xs font-semibold text-ink">donet / @creator</p>
+                      <p className="text-xs uppercase tracking-[0.18em] text-muted">Creator page</p>
                     </div>
                   </div>
-                  <span className="rounded-full border border-white/[0.09] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
+                  <span className="rounded-full border border-white/[0.09] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                     Preview
                   </span>
                 </div>
 
                 <div className="mt-6 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-[11px] font-medium text-muted">Studio equipment goal</p>
-                    <p className="font-mono text-[11px] text-ink/80">68%</p>
+                    <p className="text-xs font-medium text-muted">Studio equipment goal</p>
+                    <p className="font-mono text-xs text-ink/80">68%</p>
                   </div>
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
                     <motion.div
@@ -216,7 +198,7 @@ export function LandingPage() {
                   </div>
                   <div className="mt-3 flex items-baseline justify-between">
                     <p className="font-display text-2xl font-bold tracking-tight text-ink">Rp6.800.000</p>
-                    <p className="text-[10px] text-muted">of Rp10.000.000</p>
+                    <p className="text-xs text-muted">of Rp10.000.000</p>
                   </div>
                 </div>
 
@@ -230,27 +212,27 @@ export function LandingPage() {
                       className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-3"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-[9px] font-bold text-ink">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-xs font-bold text-ink">
                           {item.name.slice(0, 1)}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate text-[11px] font-semibold text-ink">
+                          <p className="truncate text-xs font-semibold text-ink">
                             {item.name}
                             <span className="ml-2 font-normal text-muted">{item.note}</span>
                           </p>
                         </div>
                       </div>
-                      <p className="shrink-0 font-mono text-[11px] text-ink/85">{item.amount}</p>
+                      <p className="shrink-0 font-mono text-xs text-ink/85">{item.amount}</p>
                     </motion.div>
                   ))}
                 </div>
 
                 <div className="mt-4 grid grid-cols-[1fr_auto] gap-2.5">
-                  <div className="flex h-10 items-center justify-between rounded-xl border border-white/[0.08] bg-[#0D0D0D] px-3.5 text-[11px] text-muted">
+                  <div className="flex h-10 items-center justify-between rounded-xl border border-white/[0.08] bg-[#0D0D0D] px-3.5 text-xs text-muted">
                     One-time support in IDR
                     <span className="font-medium text-ink">Rp50.000</span>
                   </div>
-                  <div className="flex h-10 items-center gap-1.5 rounded-xl bg-[#F4F4F2] px-4 text-[11px] font-semibold text-[#0B0B0B]">
+                  <div className="flex h-10 items-center gap-1.5 rounded-xl bg-[#F4F4F2] px-4 text-xs font-semibold text-[#0B0B0B]">
                     <QrCode className="h-3.5 w-3.5" />
                     QRIS
                   </div>
@@ -258,43 +240,29 @@ export function LandingPage() {
               </div>
             </div>
 
-            <motion.div
-              animate={reduce ? undefined : { y: [0, -7, 0] }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute -bottom-5 -left-3 hidden items-center gap-2.5 rounded-xl border border-white/[0.1] bg-[#111]/95 px-3.5 py-2.5 shadow-card backdrop-blur-xl sm:flex"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-mint" />
-              <span className="text-[10px] font-medium text-ink/85">Payment confirmed</span>
-              <span className="font-mono text-[10px] text-muted">Rp50.000</span>
-            </motion.div>
           </motion.div>
         </div>
       </section>
-
-      {/* ---------------------------------------------------------- marquee */}
-      <div className="border-y border-white/[0.06] bg-[#080808]/60 py-4 backdrop-blur">
-        <Marquee items={marqueeItems} />
-      </div>
 
       {/* ---------------------------------------------------------- product */}
       <section id="product" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
           <div className="grid gap-14 lg:grid-cols-[0.85fr_1.15fr]">
             <Reveal>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">The product</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">The product</p>
               <h2 className="mt-4 max-w-md font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[42px]">
                 One link your audience can actually use.
               </h2>
-              <p className="mt-5 max-w-md text-[14px] leading-relaxed text-muted">
-                DONET is built around a single idea: supporting a creator should be as simple as scanning a code and writing a message. Everything else = media, alerts, goals, supporter history = stays connected to that moment.
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-muted">
+                DONET is built around a single idea: supporting a creator should be as simple as scanning a code and writing a message. Everything else — media, alerts, goals, supporter history — stays connected to that moment.
               </p>
               <div className="mt-8 flex items-center gap-4">
-                <Link to="/register" className="group inline-flex items-center gap-2 text-[13px] font-semibold text-ink">
+                <Link to="/register" className="group inline-flex items-center gap-2 text-sm font-semibold text-ink">
                   Start your page
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </Link>
                 <span className="h-4 w-px bg-white/10" />
-                <Link to="/explore" className="text-[13px] text-muted transition-colors hover:text-ink">
+                <Link to="/explore" className="text-sm text-muted transition-colors hover:text-ink">
                   See creator pages
                 </Link>
               </div>
@@ -306,11 +274,11 @@ export function LandingPage() {
                   <Reveal key={step.number} delay={index * 0.06}>
                     <div className="group h-full bg-[#0E0E0E]/95 p-6 transition-colors duration-300 hover:bg-[#131313] sm:p-7">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-[11px] text-muted">{step.number}</span>
+                        <span className="font-mono text-xs text-muted">{step.number}</span>
                         <span className="h-1 w-1 rounded-full bg-white/20 transition-colors group-hover:bg-white/60" />
                       </div>
                       <h3 className="mt-8 font-display text-lg font-bold tracking-tight text-ink">{step.title}</h3>
-                      <p className="mt-2.5 text-[13px] leading-relaxed text-muted">{step.body}</p>
+                      <p className="mt-2.5 text-sm leading-relaxed text-muted">{step.body}</p>
                     </div>
                   </Reveal>
                 ))}
@@ -325,12 +293,12 @@ export function LandingPage() {
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
           <Reveal className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">Features</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">Features</p>
               <h2 className="mt-4 max-w-xl font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[42px]">
                 Built for the way live communities actually behave.
               </h2>
             </div>
-            <p className="max-w-sm text-[13px] leading-relaxed text-muted">
+            <p className="max-w-sm text-sm leading-relaxed text-muted">
               Fewer moving parts, more useful details. Each feature connects to the same ledger, queue, and realtime channel.
             </p>
           </Reveal>
@@ -345,11 +313,11 @@ export function LandingPage() {
                       <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] text-ink/80 transition-colors group-hover:border-white/20 group-hover:text-ink">
                         <Icon className="h-4 w-4" strokeWidth={1.6} />
                       </span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">{feature.tag}</span>
+                      <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted">{feature.tag}</span>
                     </div>
                     <h3 className="mt-9 font-display text-[19px] font-bold tracking-tight text-ink">{feature.title}</h3>
-                    <p className="mt-3 text-[13px] leading-relaxed text-muted">{feature.body}</p>
-                    <span className="mt-8 block font-mono text-[10px] text-muted/50">{feature.number}</span>
+                    <p className="mt-3 text-sm leading-relaxed text-muted">{feature.body}</p>
+                    <span className="mt-8 block font-mono text-xs text-muted/50">{feature.number}</span>
                   </div>
                 </StaggerItem>
               )
@@ -362,21 +330,21 @@ export function LandingPage() {
       <section className="py-24 sm:py-32">
         <div className="mx-auto grid max-w-[1240px] gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1fr] lg:items-center">
           <Reveal>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">Media sharing</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">Media sharing</p>
             <h2 className="mt-4 max-w-md font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[40px]">
               Let your audience send something worth playing.
             </h2>
-            <p className="mt-5 max-w-md text-[14px] leading-relaxed text-muted">
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-muted">
               Attach a photo, a short clip, or a media link directly to a donation. Files are validated on the server, stored securely, and held for your review before anything appears on stream.
             </p>
             <ul className="mt-8 space-y-3.5">
               {[
                 'Device uploads: JPG, PNG, WEBP, MP4, and WEBM with drag-and-drop previews.',
-                'Validated links from YouTube, YouTube Shorts, and TikTok = no arbitrary embeds.',
+                'Validated links from YouTube, YouTube Shorts, and TikTok, with no arbitrary embeds.',
                 'Creator controls for image, video, and link permissions, file size, and duration.',
                 'Approve, reject, preview, reorder, or remove media in the smart queue.',
               ].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-[13px] leading-relaxed text-ink/80">
+                <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-ink/80">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-ink/60" />
                   {item}
                 </li>
@@ -387,8 +355,8 @@ export function LandingPage() {
           <Reveal delay={0.1}>
             <div className="relative rounded-2xl border border-white/[0.08] bg-[#0D0D0D]/90 p-5 shadow-card sm:p-6">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Media review</p>
-                <span className="rounded-full border border-amber-400/25 bg-amber-400/[0.08] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-200">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Media review</p>
+                <span className="rounded-full border border-amber-400/25 bg-amber-400/[0.08] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-amber-200">
                   2 pending
                 </span>
               </div>
@@ -397,34 +365,34 @@ export function LandingPage() {
                   <div className="flex aspect-[4/3] items-center justify-center rounded-lg border border-white/[0.07] bg-[linear-gradient(135deg,#1d1d1d,#0f0f0f)]">
                     <ImageIcon className="h-7 w-7 text-white/30" strokeWidth={1.4} />
                   </div>
-                  <p className="mt-3 truncate text-[11px] font-semibold text-ink">studio-setup.jpg</p>
-                  <p className="mt-0.5 text-[10px] text-muted">From Alya · Rp50.000</p>
+                  <p className="mt-3 truncate text-xs font-semibold text-ink">studio-setup.jpg</p>
+                  <p className="mt-0.5 text-xs text-muted">From Alya · Rp50.000</p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <span className="rounded-lg bg-[#F4F4F2] py-1.5 text-center text-[10px] font-semibold text-[#0B0B0B]">Approve</span>
-                    <span className="rounded-lg border border-white/[0.1] py-1.5 text-center text-[10px] font-medium text-muted">Reject</span>
+                    <span className="rounded-lg bg-[#F4F4F2] py-1.5 text-center text-xs font-semibold text-[#0B0B0B]">Approve</span>
+                    <span className="rounded-lg border border-white/[0.1] py-1.5 text-center text-xs font-medium text-muted">Reject</span>
                   </div>
                 </div>
                 <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
                   <div className="flex aspect-[4/3] items-center justify-center rounded-lg border border-white/[0.07] bg-[linear-gradient(135deg,#171717,#0c0c0c)]">
                     <div className="text-center">
                       <Radio className="mx-auto h-6 w-6 text-white/30" strokeWidth={1.4} />
-                      <p className="mt-2 text-[9px] uppercase tracking-[0.16em] text-muted">youtube.com</p>
+                      <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted">youtube.com</p>
                     </div>
                   </div>
-                  <p className="mt-3 truncate text-[11px] font-semibold text-ink">Late night session = clip</p>
-                  <p className="mt-0.5 text-[10px] text-muted">From Rizky · Rp125.000</p>
+                  <p className="mt-3 truncate text-xs font-semibold text-ink">Late night session clip</p>
+                  <p className="mt-0.5 text-xs text-muted">From Rizky · Rp125.000</p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <span className="rounded-lg bg-[#F4F4F2] py-1.5 text-center text-[10px] font-semibold text-[#0B0B0B]">Approve</span>
-                    <span className="rounded-lg border border-white/[0.1] py-1.5 text-center text-[10px] font-medium text-muted">Reject</span>
+                    <span className="rounded-lg bg-[#F4F4F2] py-1.5 text-center text-xs font-semibold text-[#0B0B0B]">Approve</span>
+                    <span className="rounded-lg border border-white/[0.1] py-1.5 text-center text-xs font-medium text-muted">Reject</span>
                   </div>
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
                 <div>
-                  <p className="text-[11px] font-semibold text-ink">Now playing</p>
-                  <p className="mt-0.5 text-[10px] text-muted">Queue holds approved items in order</p>
+                  <p className="text-xs font-semibold text-ink">Now playing</p>
+                  <p className="mt-0.5 text-xs text-muted">Queue holds approved items in order</p>
                 </div>
-                <span className="flex items-center gap-1.5 text-[10px] font-medium text-muted">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-muted">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink/70" />
                   Live queue
                 </span>
@@ -442,10 +410,10 @@ export function LandingPage() {
               <div className="rounded-2xl border border-white/[0.08] bg-[#0D0D0D]/90 p-5 shadow-card sm:p-7">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Creator dashboard</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Creator dashboard</p>
                     <p className="mt-1 font-display text-lg font-bold text-ink">Good evening, creator.</p>
                   </div>
-                  <span className="rounded-full border border-white/[0.08] px-3 py-1 text-[10px] text-muted">Preview</span>
+                  <span className="rounded-full border border-white/[0.08] px-3 py-1 text-xs text-muted">Preview</span>
                 </div>
 
                 <div className="mt-6 grid gap-px overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.06] sm:grid-cols-3">
@@ -455,17 +423,17 @@ export function LandingPage() {
                     { label: 'Pending media', value: '3', hint: 'Awaiting review' },
                   ].map((stat) => (
                     <div key={stat.label} className="bg-[#0E0E0E] p-4">
-                      <p className="text-[10px] uppercase tracking-[0.14em] text-muted">{stat.label}</p>
+                      <p className="text-xs uppercase tracking-[0.14em] text-muted">{stat.label}</p>
                       <p className="mt-2 font-display text-lg font-bold tracking-tight text-ink">{stat.value}</p>
-                      <p className="mt-1 text-[10px] text-muted/80">{stat.hint}</p>
+                      <p className="mt-1 text-xs text-muted/80">{stat.hint}</p>
                     </div>
                   ))}
                 </div>
 
                 <div className="mt-6 rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-medium text-muted">Last 7 days</p>
-                    <p className="text-[10px] text-muted">Donation volume</p>
+                    <p className="text-xs font-medium text-muted">Last 7 days</p>
+                    <p className="text-xs text-muted">Donation volume</p>
                   </div>
                   <div className="mt-6 flex h-28 items-end gap-2.5">
                     {[34, 52, 41, 68, 58, 84, 72].map((height, index) => (
@@ -486,29 +454,29 @@ export function LandingPage() {
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
-                    <p className="text-[10px] uppercase tracking-[0.14em] text-muted">Live overlay</p>
-                    <p className="mt-2 text-[12px] font-semibold text-ink">Donation alert</p>
-                    <div className="mt-3 flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#0D0D0D] px-3 py-2 text-[10px] text-muted">
+                    <p className="text-xs uppercase tracking-[0.14em] text-muted">Live overlay</p>
+                    <p className="mt-2 text-[13px] font-semibold text-ink">Donation alert</p>
+                    <div className="mt-3 flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#0D0D0D] px-3 py-2 text-xs text-muted">
                       <span className="h-1.5 w-1.5 rounded-full bg-mint" />
                       Browser source ready
                     </div>
                   </div>
                   <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
-                    <p className="text-[10px] uppercase tracking-[0.14em] text-muted">Payout</p>
+                    <p className="text-xs uppercase tracking-[0.14em] text-muted">Payout</p>
                     <p className="mt-2 font-mono text-[16px] font-semibold text-ink">Rp4.120.000</p>
-                    <p className="mt-1 text-[10px] text-muted">Available after settlement</p>
+                    <p className="mt-1 text-xs text-muted">Available after settlement</p>
                   </div>
                 </div>
               </div>
             </Reveal>
 
             <Reveal delay={0.08}>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">For creators</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">For creators</p>
               <h2 className="mt-4 max-w-md font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[40px]">
                 A quieter backstage, so the stream stays the main event.
               </h2>
-              <p className="mt-5 max-w-md text-[14px] leading-relaxed text-muted">
-                Track donations, moderate media, run goals, manage overlays, and request payouts from one dashboard. Every number comes from your own database = nothing is decorative.
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-muted">
+                Track donations, moderate media, run goals, manage overlays, and request payouts from one dashboard. Every number comes straight from your database, so nothing is decorative.
               </p>
               <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.06] sm:grid-cols-2">
                 {[
@@ -518,8 +486,8 @@ export function LandingPage() {
                   ['Stream recaps', 'Post-stream summaries with totals, supporters, and unlocks.'],
                 ].map(([title, body]) => (
                   <div key={title} className="bg-[#0E0E0E] p-5">
-                    <p className="text-[12px] font-semibold text-ink">{title}</p>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-muted">{body}</p>
+                    <p className="text-[13px] font-semibold text-ink">{title}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted">{body}</p>
                   </div>
                 ))}
               </div>
@@ -536,11 +504,11 @@ export function LandingPage() {
       <section id="faq" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto grid max-w-[1240px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.75fr_1.25fr]">
           <Reveal>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">Questions</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">Questions</p>
             <h2 className="mt-4 font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[40px]">
               Straight answers before you start.
             </h2>
-            <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-muted">
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
               Everything you need to know about payments, media, and how the platform handles your audience's support.
             </p>
           </Reveal>
@@ -570,7 +538,7 @@ export function LandingPage() {
                         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden"
                       >
-                        <p className="max-w-2xl pb-6 pr-8 text-[13px] leading-relaxed text-muted">{faq.a}</p>
+                        <p className="max-w-2xl pb-6 pr-8 text-sm leading-relaxed text-muted">{faq.a}</p>
                       </motion.div>
                     ) : null}
                   </AnimatePresence>
@@ -586,14 +554,12 @@ export function LandingPage() {
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
           <Reveal>
             <div className="relative overflow-hidden rounded-[24px] border border-white/[0.09] bg-[#0D0D0D]/85 px-6 py-14 text-center shadow-card backdrop-blur-xl sm:px-14 sm:py-20">
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_90%_at_50%_0%,rgba(255,255,255,.08),transparent_70%)]" />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
               <div className="relative">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">Start today</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">Start today</p>
                 <h2 className="mx-auto mt-5 max-w-2xl font-display text-3xl font-bold leading-[1.06] tracking-[-0.04em] text-ink sm:text-[46px]">
                   Share your DONET page wherever your audience finds you.
                 </h2>
-                <p className="mx-auto mt-5 max-w-lg text-[14px] leading-relaxed text-muted">
+                <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-muted">
                   Create your account in a minute, finish your page, and start accepting support with QRIS.
                 </p>
                 <div className="mt-9 flex flex-wrap items-center justify-center gap-3">

@@ -192,7 +192,7 @@ export function LegalPage() {
   return (
     <div className="pb-20 pt-10">
       <PublicContainer>
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted">
+        <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
           <Link to="/" className="transition-colors hover:text-ink">
             Home
           </Link>
@@ -202,7 +202,7 @@ export function LegalPage() {
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[220px_1fr]">
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">Legal documents</p>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Legal documents</p>
             <nav className="mt-3 space-y-1">
               {nav.map((item) => {
                 const active = item.slug === doc.slug
@@ -211,7 +211,7 @@ export function LegalPage() {
                     key={item.slug}
                     to={`/legal/${item.slug}`}
                     className={cn(
-                      'flex items-center gap-2 rounded-xl px-3 py-2 text-[11px] font-semibold transition-colors',
+                      'flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-colors',
                       active ? 'bg-white/[0.07] text-ink ring-1 ring-inset ring-white/[0.12]' : 'text-muted hover:bg-white/[0.04] hover:text-ink',
                     )}
                   >
@@ -223,13 +223,13 @@ export function LegalPage() {
             </nav>
             <Card className="mt-4">
               <CardContent className="p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">Need help?</p>
-                <p className="mt-1.5 text-[10px] leading-relaxed text-muted">Support can help with payment and account questions.</p>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Need help?</p>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-muted">Support can help with payment and account questions.</p>
                 <a
                   href={`mailto:${SUPPORT_EMAIL}`}
-                  className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-semibold text-ink underline underline-offset-2"
+                  className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink underline underline-offset-2"
                 >
-                  <Mail className="h-3 w-3" />
+                  <Mail className="h-3.5 w-3.5" />
                   {SUPPORT_EMAIL}
                 </a>
               </CardContent>
@@ -239,16 +239,16 @@ export function LegalPage() {
           <article className="min-w-0">
             <Badge tone="brand">{doc.eyebrow}</Badge>
             <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.035em] text-ink sm:text-[38px]">{doc.title}</h1>
-            <p className="mt-2 text-[11px] text-muted">Last updated {doc.updated}</p>
-            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted">{doc.intro}</p>
+            <p className="mt-2 text-[13px] text-muted">Last updated {doc.updated}</p>
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted">{doc.intro}</p>
 
             <div className="mt-8 space-y-4">
               {doc.sections.map((section) => (
                 <section key={section.title} className="rounded-2xl border border-white/[0.07] bg-surface/90 p-5 sm:p-6">
-                  <h2 className="font-display text-sm font-bold text-ink">{section.title}</h2>
+                  <h2 className="font-display text-[15px] font-bold text-ink">{section.title}</h2>
                   <div className="mt-2.5 space-y-2.5">
                     {section.body.map((paragraph, index) => (
-                      <p key={index} className="text-[12px] leading-relaxed text-muted">
+                      <p key={index} className="text-sm leading-relaxed text-muted">
                         {paragraph}
                       </p>
                     ))}
@@ -258,9 +258,9 @@ export function LegalPage() {
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
-              <p className="text-[10px] leading-relaxed text-muted">By using DONET you agree to the current legal documents.</p>
-              <Link to="/" className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-ink hover:underline">
-                <ArrowLeft className="h-3 w-3" />
+              <p className="text-[13px] leading-relaxed text-muted">By using DONET you agree to the current legal documents.</p>
+              <Link to="/" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink hover:underline">
+                <ArrowLeft className="h-3.5 w-3.5" />
                 Back to home
               </Link>
             </div>

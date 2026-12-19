@@ -1,6 +1,6 @@
 import * as React from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { Check, ChevronLeft, ChevronRight, Copy, Loader2, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Loader2, X } from 'lucide-react'
 import { cn, copyToClipboard, formatIdr, initials, statusLabel, statusTone } from '@/lib/utils'
 
 /* ------------------------------------------------------------------ button */
@@ -10,8 +10,8 @@ type ButtonSize = 'sm' | 'md' | 'lg' | 'icon' | 'xs'
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#F4F4F2] text-[#0B0B0B] hover:bg-white active:scale-[0.985] shadow-[0_10px_34px_-16px_rgba(255,255,255,.55)]',
-  secondary: 'border border-white/[0.09] bg-white/[0.045] text-ink hover:border-white/[0.18] hover:bg-white/[0.08]',
+    'bg-[#F4F4F2] text-[#0B0B0B] hover:bg-white active:scale-[0.985] shadow-[0_10px_28px_-16px_rgba(255,255,255,.5)]',
+  secondary: 'border border-white/[0.1] bg-white/[0.045] text-ink hover:border-white/[0.2] hover:bg-white/[0.08]',
   ghost: 'text-muted hover:bg-white/[0.06] hover:text-ink',
   outline: 'border border-white/[0.14] text-ink hover:border-white/[0.26] hover:bg-white/[0.05]',
   danger: 'border border-coral/35 bg-coral/[0.08] text-[#EFB2AA] hover:bg-coral/[0.16]',
@@ -20,16 +20,16 @@ const buttonVariants: Record<ButtonVariant, string> = {
 }
 
 const buttonSizes: Record<ButtonSize, string> = {
-  xs: 'h-7 gap-1 rounded-lg px-2.5 text-[11px]',
-  sm: 'h-9 gap-1.5 rounded-lg px-3.5 text-xs',
+  xs: 'h-8 gap-1.5 rounded-lg px-3 text-xs',
+  sm: 'h-9 gap-1.5 rounded-lg px-3.5 text-[13px]',
   md: 'h-11 gap-2 rounded-xl px-5 text-sm',
-  lg: 'h-12 gap-2 rounded-xl px-6 text-sm',
+  lg: 'h-12 gap-2 rounded-xl px-6 text-sm sm:text-[15px]',
   icon: 'h-9 w-9 rounded-lg',
 }
 
 export function buttonClasses(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className?: string) {
   return cn(
-    'inline-flex select-none items-center justify-center whitespace-nowrap font-semibold transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal disabled:pointer-events-none disabled:opacity-45',
+    'inline-flex max-w-full select-none items-center justify-center whitespace-nowrap font-semibold transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/55 focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal disabled:pointer-events-none disabled:opacity-45',
     buttonVariants[variant],
     buttonSizes[size],
     className,
@@ -75,11 +75,11 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('font-display text-[15px] font-bold tracking-tight text-ink', className)} {...props} />
+  return <h3 className={cn('font-display text-base font-bold tracking-tight text-ink', className)} {...props} />
 }
 
 export function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('text-xs leading-relaxed text-muted', className)} {...props} />
+  return <p className={cn('text-[13px] leading-relaxed text-muted', className)} {...props} />
 }
 
 export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -110,7 +110,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] ring-1 ring-inset',
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase leading-4 tracking-[0.06em] ring-1 ring-inset',
         toneClasses[tone],
         className,
       )}
@@ -133,11 +133,11 @@ export function StatusBadge({ status, className }: { status?: string | null; cla
 /* ------------------------------------------------------------------ inputs */
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn('mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted', className)} {...props} />
+  return <label className={cn('mb-2 block text-xs font-semibold tracking-[0.02em] text-ink/80', className)} {...props} />
 }
 
 const fieldBase =
-  'w-full rounded-xl border border-white/[0.09] bg-[#0D0D0D] px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/55 transition-all duration-200 focus:border-white/[0.32] focus:bg-[#101010] focus:outline-none focus:ring-2 focus:ring-white/[0.08] disabled:opacity-55'
+  'w-full rounded-xl border border-white/[0.1] bg-[#0D0D0D] px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/55 transition-colors duration-200 focus:border-white/[0.34] focus:bg-[#101010] focus:outline-none focus:ring-2 focus:ring-white/[0.1] disabled:cursor-not-allowed disabled:opacity-55'
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(fieldBase, className)} {...props} />
@@ -147,9 +147,22 @@ export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<H
   return <textarea className={cn(fieldBase, 'min-h-[96px] resize-y leading-relaxed', className)} {...props} />
 }
 
-export function Select({ className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+const selectChevron =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238E8E8E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")"
+
+export function Select({ className, children, style, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(fieldBase, 'appearance-none bg-[#0D0D0D] pr-9', className)} {...props}>
+    <select
+      {...props}
+      style={{
+        backgroundImage: selectChevron,
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'right 0.75rem center',
+        backgroundSize: '16px 16px',
+        ...style,
+      }}
+      className={cn(fieldBase, 'cursor-pointer appearance-none bg-[#0D0D0D] pr-10', className)}
+    >
       {children}
     </select>
   )
@@ -179,8 +192,8 @@ export function Field({
         </Label>
       ) : null}
       {children}
-      {error ? <p className="mt-1.5 text-[11px] font-medium text-coral">{error}</p> : null}
-      {!error && hint ? <p className="mt-1.5 text-[11px] leading-relaxed text-muted">{hint}</p> : null}
+      {error ? <p className="mt-1.5 text-xs font-medium text-coral">{error}</p> : null}
+      {!error && hint ? <p className="mt-1.5 text-xs leading-relaxed text-muted">{hint}</p> : null}
     </div>
   )
 }
@@ -200,24 +213,24 @@ export function Checkbox({
 }) {
   return (
     <label className={cn('flex cursor-pointer items-start gap-3', disabled && 'cursor-not-allowed opacity-60')}>
-      <span
-        className={cn(
-          'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors',
-          checked ? 'border-[#F4F4F2] bg-[#F4F4F2] text-[#0B0B0B]' : 'border-white/20 bg-transparent',
-        )}
-      >
-        {checked ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
-      </span>
       <input
         type="checkbox"
-        className="sr-only"
+        className="peer sr-only"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
+      <span
+        className={cn(
+          'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-white/60 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-charcoal',
+          checked ? 'border-[#F4F4F2] bg-[#F4F4F2] text-[#0B0B0B]' : 'border-white/25 bg-transparent',
+        )}
+      >
+        {checked ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
+      </span>
       <span>
-        <span className="block text-xs font-medium text-ink">{label}</span>
-        {description ? <span className="mt-0.5 block text-[11px] leading-relaxed text-muted">{description}</span> : null}
+        <span className="block text-[13px] font-medium leading-5 text-ink">{label}</span>
+        {description ? <span className="mt-0.5 block text-xs leading-relaxed text-muted">{description}</span> : null}
       </span>
     </label>
   )
@@ -240,8 +253,8 @@ export function Switch({
     <div className="flex items-center justify-between gap-4">
       {label ? (
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-ink">{label}</p>
-          {description ? <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{description}</p> : null}
+          <p className="text-[13px] font-semibold text-ink">{label}</p>
+          {description ? <p className="mt-0.5 text-xs leading-relaxed text-muted">{description}</p> : null}
         </div>
       ) : null}
       <button
@@ -251,8 +264,8 @@ export function Switch({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border p-[3px] transition-colors duration-200 disabled:opacity-40',
-          checked ? 'border-white/[0.16] bg-white/[0.14]' : 'border-white/[0.08] bg-white/[0.05]',
+          'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border p-[3px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/55 focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal disabled:opacity-40',
+          checked ? 'border-white/[0.16] bg-white/[0.18]' : 'border-white/[0.1] bg-white/[0.05]',
         )}
       >
         <span
@@ -288,7 +301,7 @@ export function Avatar({
         ring && 'ring-2 ring-white/25 ring-offset-2 ring-offset-charcoal',
         className,
       )}
-      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.34) }}
+      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.34) }}
     >
       {src ? <img src={src} alt={name ?? 'avatar'} className="h-full w-full object-cover" loading="lazy" /> : initials(name)}
     </span>
@@ -335,23 +348,23 @@ export function Segmented<T extends string>({
   size?: 'sm' | 'md'
 }) {
   return (
-    <div className={cn('hide-scrollbar inline-flex max-w-full items-center gap-1 rounded-xl border border-white/[0.06] bg-white/[0.03] p-1', className)}>
+    <div className={cn('hide-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-white/[0.06] bg-white/[0.03] p-1', className)}>
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           onClick={() => onChange(option.value)}
           className={cn(
-            'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-semibold leading-none transition-all duration-200',
-            size === 'sm' ? 'h-8 px-3 text-[11px]' : 'h-9 px-3.5 text-xs',
-            value === option.value ? 'bg-[#F4F4F2] text-[#0B0B0B] shadow-sm' : 'text-muted hover:bg-white/[0.04] hover:text-ink',
+            'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-semibold leading-none transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/55',
+            size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-3.5 text-[13px]',
+            value === option.value ? 'bg-[#F4F4F2] text-[#0B0B0B] shadow-sm' : 'text-muted hover:bg-white/[0.05] hover:text-ink',
           )}
         >
           {option.label}
           {typeof option.count === 'number' ? (
             <span
               className={cn(
-                'rounded-full px-1.5 py-0.5 text-[9px] leading-none',
+                'rounded-full px-1.5 py-0.5 text-[11px] leading-none',
                 value === option.value ? 'bg-black/10 text-[#0B0B0B]' : 'bg-white/[0.07] text-muted',
               )}
             >
@@ -395,24 +408,24 @@ export function Modal({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           className={cn(
-            'fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-white/[0.1] bg-[#121212] p-6 shadow-card focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+            'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-white/[0.1] bg-[#121212] p-5 shadow-card focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:p-6',
             width,
           )}
         >
           <div className="mb-5 flex items-start justify-between gap-4">
-            <div>
-              <DialogPrimitive.Title className="font-display text-base font-bold text-ink">{title}</DialogPrimitive.Title>
+            <div className="min-w-0">
+              <DialogPrimitive.Title className="font-display text-lg font-bold text-ink">{title}</DialogPrimitive.Title>
               {description ? (
-                <DialogPrimitive.Description className="mt-1.5 text-xs leading-relaxed text-muted">
+                <DialogPrimitive.Description className="mt-1.5 text-[13px] leading-relaxed text-muted">
                   {description}
                 </DialogPrimitive.Description>
               ) : null}
             </div>
-            <DialogPrimitive.Close className="rounded-lg p-1.5 text-muted transition-colors hover:bg-white/[0.07] hover:text-ink">
+            <DialogPrimitive.Close aria-label="Close dialog" className="rounded-lg p-2 text-muted transition-colors hover:bg-white/[0.07] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/55">
               <X className="h-4 w-4" />
             </DialogPrimitive.Close>
           </div>
-          <div className="max-h-[60vh] overflow-y-auto pr-0.5">{children}</div>
+          <div className="max-h-[62vh] overflow-y-auto pr-1">{children}</div>
           {footer ? <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-white/[0.07] pt-4">{footer}</div> : null}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
@@ -478,12 +491,12 @@ export function EmptyState({
   return (
     <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
       {icon ? (
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-muted">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035] text-muted">
           {icon}
         </div>
       ) : null}
-      <p className="font-display text-sm font-semibold text-ink">{title}</p>
-      {description ? <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-muted">{description}</p> : null}
+      <p className="font-display text-[15px] font-semibold text-ink">{title}</p>
+      {description ? <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-muted">{description}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
   )
@@ -518,7 +531,7 @@ export function Alert({
     brand: 'border-white/[0.14] bg-white/[0.05] text-ink',
   }
   return (
-    <div className={cn('rounded-xl border p-3.5 text-xs leading-relaxed', tones[tone], className)}>
+    <div className={cn('rounded-xl border p-4 text-[13px] leading-relaxed', tones[tone], className)}>
       <div className="flex gap-2.5">
         {icon ? <span className="mt-0.5 shrink-0">{icon}</span> : null}
         <div>
@@ -546,11 +559,11 @@ export function PageHeader({
   className?: string
 }) {
   return (
-    <div className={cn('mb-7 flex flex-wrap items-end justify-between gap-4', className)}>
+    <div className={cn('mb-8 flex flex-wrap items-end justify-between gap-4', className)}>
       <div className="min-w-0">
-        {eyebrow ? <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">{eyebrow}</p> : null}
-        <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-[28px]">{title}</h1>
-        {description ? <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">{description}</p> : null}
+        {eyebrow ? <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{eyebrow}</p> : null}
+        <h1 className="font-display text-[26px] font-bold tracking-tight text-ink sm:text-[32px]">{title}</h1>
+        {description ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -574,31 +587,32 @@ export function StatCard({
   className?: string
 }) {
   return (
-    <div className={cn('surface hover-lift relative overflow-hidden p-5', className)}>
-      <div className="pointer-events-none absolute -right-10 -top-14 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,.07),transparent_70%)]" />
-      <div className="relative flex items-start justify-between gap-3">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{label}</p>
-        {icon ? <span className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-1.5 text-muted">{icon}</span> : null}
+    <div className={cn('surface hover-lift p-5', className)}>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[11px] font-semibold uppercase leading-4 tracking-[0.12em] text-muted">{label}</p>
+        {icon ? <span className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-2 text-muted">{icon}</span> : null}
       </div>
-      <p className="relative mt-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-[26px]">{value}</p>
-      <div className="relative mt-1.5 flex items-center gap-2 text-[11px] text-muted">
-        {typeof trend === 'number' ? (
-          <span className={cn('font-semibold', trend >= 0 ? 'text-mint' : 'text-coral')}>
-            {trend >= 0 ? '+' : ''}
-            {trend.toFixed(1)}%
-          </span>
-        ) : null}
-        {hint ? <span>{hint}</span> : null}
-      </div>
+      <p className="mt-3 font-display text-[28px] font-bold leading-none tracking-tight text-ink sm:text-[30px]">{value}</p>
+      {typeof trend === 'number' || hint ? (
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          {typeof trend === 'number' ? (
+            <span className={cn('font-semibold', trend >= 0 ? 'text-mint' : 'text-coral')}>
+              {trend >= 0 ? '+' : ''}
+              {trend.toFixed(1)}%
+            </span>
+          ) : null}
+          {hint ? <span>{hint}</span> : null}
+        </div>
+      ) : null}
     </div>
   )
 }
 
 export function InfoRow({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-white/[0.055] py-2.5 last:border-0">
-      <span className="text-[11px] text-muted">{label}</span>
-      <span className="text-right text-xs font-medium text-ink">{value}</span>
+    <div className="flex items-start justify-between gap-4 border-b border-white/[0.055] py-3 last:border-0">
+      <span className="shrink-0 text-xs text-muted">{label}</span>
+      <span className="min-w-0 text-right text-[13px] font-medium text-ink">{value}</span>
     </div>
   )
 }
@@ -608,7 +622,7 @@ export function CopyButton({ value, label = 'Copy', className }: { value: string
   return (
     <button
       type="button"
-      className={cn('inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted transition-colors hover:text-ink', className)}
+      className={cn('inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-muted transition-colors hover:bg-white/[0.06] hover:text-ink', className)}
       onClick={async () => {
         try {
           await copyToClipboard(value)
@@ -637,11 +651,11 @@ export function Pagination({
   total?: number
 }) {
   if (!pages || pages <= 1) {
-    return total ? <p className="text-[11px] text-muted">{total.toLocaleString('en-US')} records</p> : null
+    return total ? <p className="text-xs text-muted">{total.toLocaleString('en-US')} records</p> : null
   }
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-[11px] text-muted">
+      <p className="text-xs text-muted">
         Page {page} of {pages}
         {typeof total === 'number' ? ` · ${total.toLocaleString('en-US')} records` : ''}
       </p>

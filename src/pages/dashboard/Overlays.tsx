@@ -288,7 +288,7 @@ export function OverlaysPage() {
       <PageHeader
         eyebrow="Live studio"
         title="Overlay studio"
-        description="Overlay URLs are private = the token inside grants live access. Do not share them with viewers."
+        description="Overlay URLs are private — the token inside grants live access. Do not share them with viewers."
         actions={
           <Button variant="outline" size="sm" onClick={() => void refetch()}>
             <RefreshCw className="h-3.5 w-3.5" />
@@ -302,21 +302,21 @@ export function OverlaysPage() {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-ink"><Layers className="h-4 w-4" /></span>
           <div>
             <p className="text-lg font-extrabold leading-none text-ink">{overlays.filter((overlay) => overlay.token).length}</p>
-            <p className="mt-0.5 text-[9px] text-muted">active overlays out of {overlays.length} types</p>
+            <p className="mt-0.5 text-xs text-muted">active overlays out of {overlays.length} types</p>
           </div>
         </div>
         <div className="surface flex items-center gap-3 px-4 py-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-mint/20 bg-mint/10 text-mint"><MonitorPlay className="h-4 w-4" /></span>
           <div>
             <p className="text-lg font-extrabold leading-none text-ink">{connected}</p>
-            <p className="mt-0.5 text-[9px] text-muted">connected in the last 2 minutes</p>
+            <p className="mt-0.5 text-xs text-muted">connected in the last 2 minutes</p>
           </div>
         </div>
         <div className="surface flex items-center gap-3 px-4 py-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-ink"><Sparkles className="h-4 w-4" /></span>
           <div>
             <p className="text-lg font-extrabold leading-none text-ink">Socket.IO</p>
-            <p className="mt-0.5 text-[9px] text-muted">realtime push, no OBS refresh needed</p>
+            <p className="mt-0.5 text-xs text-muted">realtime push, no OBS refresh needed</p>
           </div>
         </div>
       </div>
@@ -355,27 +355,27 @@ export function OverlaysPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <h3 className="text-[12px] font-bold text-ink">{meta.label}</h3>
-                      {online ? <Badge tone="success" className="text-[8px]">Live</Badge> : null}
-                      {overlay && !overlay.isEnabled ? <Badge tone="danger" className="text-[8px]">Disabled</Badge> : null}
+                      <h3 className="text-[13px] font-bold text-ink">{meta.label}</h3>
+                      {online ? <Badge tone="success">Live</Badge> : null}
+                      {overlay && !overlay.isEnabled ? <Badge tone="danger">Disabled</Badge> : null}
                     </div>
-                    <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-muted">{meta.description}</p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">{meta.description}</p>
                   </div>
                 </div>
 
                 <div className="mt-3 rounded-xl border border-white/[0.06] bg-black/25 p-2.5">
-                  <p className="text-[8px] font-bold uppercase tracking-[0.12em] text-muted">Browser source URL</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Browser source URL</p>
                   {overlay?.url ? (
                     <div className="mt-1 flex items-center gap-1.5">
-                      <code className="min-w-0 flex-1 truncate font-mono text-[9px] text-ink/80" title={overlay.url}>{overlay.url}</code>
+                      <code className="min-w-0 flex-1 truncate font-mono text-xs text-ink/80" title={overlay.url}>{overlay.url}</code>
                       <button type="button" onClick={() => void copy(overlay.url!)} className="rounded-md p-1 text-muted hover:bg-white/[0.08] hover:text-ink" aria-label="Copy URL">
                         <Copy className="h-3 w-3" />
                       </button>
                     </div>
                   ) : (
-                    <p className="mt-1 text-[9px] text-muted">No token yet. Regenerate to create a URL.</p>
+                    <p className="mt-1 text-xs text-muted">No token yet. Regenerate to create a URL.</p>
                   )}
-                  <p className="mt-1 text-[8px] text-muted/70">
+                  <p className="mt-1 text-xs text-muted/70">
                     {overlay?.lastUsedAt ? `Last opened ${timeAgo(overlay.lastUsedAt)}` : 'Never opened'}
                   </p>
                 </div>
@@ -470,7 +470,7 @@ export function OverlaysPage() {
                     aria-label={`Accent color ${color}`}
                   />
                 ))}
-                <Input className="h-8 w-28 font-mono text-[10px]" value={form.accent} onChange={(event) => setForm({ ...form, accent: event.target.value })} />
+                <Input className="h-8 w-28 font-mono text-xs" value={form.accent} onChange={(event) => setForm({ ...form, accent: event.target.value })} />
               </div>
             </Field>
             <Field label="Text color">
@@ -493,7 +493,7 @@ export function OverlaysPage() {
             ) : null}
             {editing?.type === 'LIVE_CHAT' ? (
               <div className="space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink">Double-stream chat links</p>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink">Double-stream chat links</p>
                 <Field label="YouTube Live URL" hint="Paste your live stream link (youtube.com/watch?v=... or youtube.com/live/...).">
                   <Input
                     value={form.youtubeLiveUrl}
@@ -551,7 +551,7 @@ export function OverlaysPage() {
           <div className="space-y-3">
             <Alert tone="warning">Save this URL now. The token is not shown again in history once you close this dialog.</Alert>
             <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-black/30 p-3">
-              <code className="min-w-0 flex-1 break-all font-mono text-[10px] text-ink/80">{newUrl.url}</code>
+              <code className="min-w-0 flex-1 break-all font-mono text-xs text-ink/80">{newUrl.url}</code>
               <Button size="xs" variant="outline" onClick={() => void copy(newUrl.url)} leftIcon={<Copy className="h-3 w-3" />}>Copy</Button>
             </div>
           </div>

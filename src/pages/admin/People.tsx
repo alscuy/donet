@@ -126,8 +126,8 @@ export function AdminUsersPage() {
                       <div className="flex items-center gap-2.5">
                         <Avatar src={user.avatarUrl} name={user.name} size={32} />
                         <div className="min-w-0">
-                          <p className="truncate text-[11px] font-semibold text-ink">{user.name}</p>
-                          <p className="truncate text-[9px] text-muted">{user.email}</p>
+                          <p className="truncate text-xs font-semibold text-ink">{user.name}</p>
+                          <p className="truncate text-xs text-muted">{user.email}</p>
                         </div>
                       </div>
                     </Td>
@@ -137,39 +137,39 @@ export function AdminUsersPage() {
                     <Td>
                       {user.creatorProfile ? (
                         <div>
-                          <a href={`/@${user.creatorProfile.username}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink hover:underline">
+                          <a href={`/@${user.creatorProfile.username}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:underline">
                             @{user.creatorProfile.username}
                             <ExternalLink className="h-2.5 w-2.5" />
                           </a>
-                          <p className="text-[9px] text-muted">{user.creatorProfile.isVerified ? 'Verified' : 'Unverified'}</p>
+                          <p className="text-xs text-muted">{user.creatorProfile.isVerified ? 'Verified' : 'Unverified'}</p>
                         </div>
                       ) : (
-                        <span className="text-[10px] text-muted">-</span>
+                        <span className="text-xs text-muted">-</span>
                       )}
                     </Td>
                     <Td className="text-right">
                       {user.creatorProfile ? (
                         <>
-                          <p className="text-[10px] font-semibold text-ink">{formatNumber(user.creatorProfile.donationCount)}</p>
-                          <p className="text-[9px] text-muted">{formatNumber(user.creatorProfile.supporterCount)} supporter</p>
+                          <p className="text-xs font-semibold text-ink">{formatNumber(user.creatorProfile.donationCount)}</p>
+                          <p className="text-xs text-muted">{formatNumber(user.creatorProfile.supporterCount)} supporter</p>
                         </>
-                      ) : <span className="text-[10px] text-muted">-</span>}
+                      ) : <span className="text-xs text-muted">-</span>}
                     </Td>
                     <Td className="text-right">
                       {user.creatorProfile?.wallet ? (
                         <>
-                          <p className="font-mono text-[10px] font-semibold text-mint">{formatIdr(user.creatorProfile.wallet.availableBalance)}</p>
-                          <p className="font-mono text-[9px] text-muted">pending {formatIdr(user.creatorProfile.wallet.pendingBalance)}</p>
+                          <p className="font-mono text-xs font-semibold text-mint">{formatIdr(user.creatorProfile.wallet.availableBalance)}</p>
+                          <p className="font-mono text-xs text-muted">pending {formatIdr(user.creatorProfile.wallet.pendingBalance)}</p>
                         </>
-                      ) : <span className="text-[10px] text-muted">-</span>}
+                      ) : <span className="text-xs text-muted">-</span>}
                     </Td>
                     <Td>
                       <div className="flex flex-col gap-1">
-                        <Badge tone={user.isSuspended ? 'danger' : 'success'} className="w-fit text-[8px]">{user.isSuspended ? 'Suspended' : 'Active'}</Badge>
-                        <span className={`text-[8px] ${user.emailVerifiedAt ? 'text-mint' : 'text-amber-300'}`}>{user.emailVerifiedAt ? 'Email verified' : 'Email not verified'}</span>
+                        <Badge tone={user.isSuspended ? 'danger' : 'success'} className="w-fit">{user.isSuspended ? 'Suspended' : 'Active'}</Badge>
+                        <span className={`text-xs ${user.emailVerifiedAt ? 'text-mint' : 'text-amber-300'}`}>{user.emailVerifiedAt ? 'Email verified' : 'Email not verified'}</span>
                       </div>
                     </Td>
-                    <Td className="whitespace-nowrap text-[9px] text-muted">
+                    <Td className="whitespace-nowrap text-xs text-muted">
                       <p>{formatDate(user.createdAt)}</p>
                       <p>{user.lastLoginAt ? `signed in ${timeAgo(user.lastLoginAt)}` : 'never signed in'}</p>
                     </Td>
@@ -279,38 +279,38 @@ export function AdminCreatorsPage() {
                   <TableRow key={creator.id}>
                     <Td>
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-[10px] font-bold text-ink">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-xs font-bold text-ink">
                           {creator.displayName.slice(0, 2).toUpperCase()}
                         </span>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1">
-                            <a href={`/@${creator.username}`} target="_blank" rel="noreferrer" className="truncate text-[11px] font-semibold text-ink hover:underline">
+                            <a href={`/@${creator.username}`} target="_blank" rel="noreferrer" className="truncate text-xs font-semibold text-ink hover:underline">
                               @{creator.username}
                             </a>
                             {creator.isVerified ? <BadgeCheck className="h-3 w-3 shrink-0 text-ink" /> : null}
-                            {creator.isFeatured ? <Badge tone="brand" className="text-[7px]">Featured</Badge> : null}
+                            {creator.isFeatured ? <Badge tone="brand">Featured</Badge> : null}
                           </div>
-                          <p className="truncate text-[9px] text-muted">{creator.displayName} · {creator.email}</p>
+                          <p className="truncate text-xs text-muted">{creator.displayName} · {creator.email}</p>
                         </div>
                       </div>
                     </Td>
-                    <Td><span className="text-[10px] text-muted">{creator.category ?? '-'}</span></Td>
+                    <Td><span className="text-xs text-muted">{creator.category ?? '-'}</span></Td>
                     <Td className="text-right">
-                      <p className="font-mono text-[10px] font-semibold text-ink">{formatIdr(creator.totalDonations)}</p>
-                      <p className="text-[9px] text-muted">{formatNumber(creator.donationCount)} transactions</p>
+                      <p className="font-mono text-xs font-semibold text-ink">{formatIdr(creator.totalDonations)}</p>
+                      <p className="text-xs text-muted">{formatNumber(creator.donationCount)} transactions</p>
                     </Td>
-                    <Td className="text-right text-[10px] text-ink">{formatNumber(creator.supporterCount)}</Td>
+                    <Td className="text-right text-xs text-ink">{formatNumber(creator.supporterCount)}</Td>
                     <Td className="text-right">
-                      <p className="font-mono text-[10px] font-semibold text-mint">{formatIdr(creator.wallet?.availableBalance ?? 0)}</p>
-                      <p className="font-mono text-[9px] text-muted">pending {formatIdr(creator.wallet?.pendingBalance ?? 0)}</p>
+                      <p className="font-mono text-xs font-semibold text-mint">{formatIdr(creator.wallet?.availableBalance ?? 0)}</p>
+                      <p className="font-mono text-xs text-muted">pending {formatIdr(creator.wallet?.pendingBalance ?? 0)}</p>
                     </Td>
                     <Td>
                       <div className="flex flex-wrap gap-1">
-                        <Badge tone={creator.isSuspended ? 'danger' : 'success'} className="text-[8px]">{creator.isSuspended ? 'Suspended' : 'Active'}</Badge>
-                        <Badge tone={creator.donationPageEnabled ? 'info' : 'neutral'} className="text-[8px]">{creator.donationPageEnabled ? 'Donation page on' : 'Donation page off'}</Badge>
+                        <Badge tone={creator.isSuspended ? 'danger' : 'success'}>{creator.isSuspended ? 'Suspended' : 'Active'}</Badge>
+                        <Badge tone={creator.donationPageEnabled ? 'info' : 'neutral'}>{creator.donationPageEnabled ? 'Donation page on' : 'Donation page off'}</Badge>
                       </div>
                     </Td>
-                    <Td className="whitespace-nowrap text-[9px] text-muted">{formatDate(creator.createdAt)}</Td>
+                    <Td className="whitespace-nowrap text-xs text-muted">{formatDate(creator.createdAt)}</Td>
                   </TableRow>
                 ))}
               </QueryState>
@@ -407,20 +407,20 @@ export function AdminAccountsPage() {
                 {accounts.map((account) => (
                   <TableRow key={account.id}>
                     <Td>
-                      <a href={`/@${account.creator.username}`} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-ink hover:underline">@{account.creator.username}</a>
-                      <p className="text-[9px] text-muted">{account.creator.displayName}</p>
+                      <a href={`/@${account.creator.username}`} target="_blank" rel="noreferrer" className="text-xs font-semibold text-ink hover:underline">@{account.creator.username}</a>
+                      <p className="text-xs text-muted">{account.creator.displayName}</p>
                     </Td>
-                    <Td><Badge tone={account.type === 'BANK' ? 'info' : 'brand'} className="text-[8px]">{account.type}</Badge></Td>
-                    <Td className="text-[10px] font-semibold text-ink">{account.provider}</Td>
-                    <Td className="font-mono text-[10px] text-ink">{account.accountNumber}</Td>
-                    <Td className="text-[10px] text-ink">{account.accountName}</Td>
+                    <Td><Badge tone={account.type === 'BANK' ? 'info' : 'brand'}>{account.type}</Badge></Td>
+                    <Td className="text-xs font-semibold text-ink">{account.provider}</Td>
+                    <Td className="font-mono text-xs text-ink">{account.accountNumber}</Td>
+                    <Td className="text-xs text-ink">{account.accountName}</Td>
                     <Td>
                       <div className="flex flex-wrap gap-1">
-                        <Badge tone={account.isVerified ? 'success' : 'warning'} className="text-[8px]">{account.isVerified ? 'Verified' : 'Pending'}</Badge>
-                        {account.isDefault ? <Badge tone="brand" className="text-[8px]">Primary</Badge> : null}
+                        <Badge tone={account.isVerified ? 'success' : 'warning'}>{account.isVerified ? 'Verified' : 'Pending'}</Badge>
+                        {account.isDefault ? <Badge tone="brand">Primary</Badge> : null}
                       </div>
                     </Td>
-                    <Td className="whitespace-nowrap text-[9px] text-muted">{formatDate(account.createdAt)}</Td>
+                    <Td className="whitespace-nowrap text-xs text-muted">{formatDate(account.createdAt)}</Td>
                     <Td>
                       <Button
                         variant={account.isVerified ? 'ghost' : 'success'}

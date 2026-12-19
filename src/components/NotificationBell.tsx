@@ -54,31 +54,32 @@ export function NotificationBell() {
         type="button"
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          'relative flex h-9 w-9 items-center justify-center rounded-xl border text-muted transition-colors',
+          'relative flex h-10 w-10 items-center justify-center rounded-xl border text-muted transition-colors',
           open ? 'border-white/[0.18] bg-white/[0.08] text-ink' : 'border-white/[0.08] bg-white/[0.04] hover:text-ink',
         )}
-        aria-label="Notifications"
+        aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+        aria-expanded={open}
       >
         <Bell className="h-4 w-4" />
         {unread > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F4F4F2] px-1 text-[9px] font-bold text-[#0B0B0B]">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F4F4F2] px-1 text-[11px] font-bold leading-none text-[#0B0B0B]">
             {unread > 9 ? '9+' : unread}
           </span>
         ) : null}
       </button>
 
       {open ? (
-        <div className="absolute right-0 top-11 z-50 w-[min(92vw,360px)] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#111111] shadow-card">
-          <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
+        <div className="absolute right-0 top-12 z-50 w-[min(92vw,360px)] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#111111] shadow-card">
+          <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
             <div>
-              <p className="text-xs font-bold text-ink">Notifications</p>
-              <p className="text-[10px] text-muted">{unread ? `${unread} unread` : 'All caught up'}</p>
+              <p className="text-sm font-semibold text-ink">Notifications</p>
+              <p className="mt-0.5 text-xs text-muted">{unread ? `${unread} unread` : 'All caught up'}</p>
             </div>
             <button
               type="button"
               onClick={markAll}
               disabled={!unread}
-              className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted hover:text-ink disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-white/[0.05] hover:text-ink disabled:opacity-40"
             >
               <CheckCheck className="h-3.5 w-3.5" />
               Mark all read
@@ -106,9 +107,9 @@ export function NotificationBell() {
                 >
                   <span className={cn('mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full', notification.readAt ? 'bg-white/15' : 'bg-[#F4F4F2]')} />
                   <span className="min-w-0">
-                    <span className="block truncate text-[11px] font-semibold text-ink">{notification.title}</span>
-                    <span className="mt-0.5 line-clamp-2 block text-[10px] leading-relaxed text-muted">{notification.body}</span>
-                    <span className="mt-1 block text-[9px] text-muted/70">{timeAgo(notification.createdAt)}</span>
+                    <span className="block truncate text-[13px] font-semibold text-ink">{notification.title}</span>
+                    <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted">{notification.body}</span>
+                    <span className="mt-1.5 block text-[11px] text-muted/75">{timeAgo(notification.createdAt)}</span>
                   </span>
                 </button>
               ))
@@ -117,7 +118,7 @@ export function NotificationBell() {
           <Link
             to={listPath}
             onClick={() => setOpen(false)}
-            className="block border-t border-white/[0.07] py-2.5 text-center text-[10px] font-semibold text-ink hover:bg-white/[0.03]"
+            className="block border-t border-white/[0.07] py-3 text-center text-xs font-semibold text-ink transition-colors hover:bg-white/[0.03]"
           >
             View all notifications
           </Link>

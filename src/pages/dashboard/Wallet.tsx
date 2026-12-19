@@ -224,7 +224,7 @@ export function WalletPage() {
           <FilterRow>
             <div>
               <p className="text-sm font-bold text-ink">Ledger history</p>
-              <p className="text-[10px] text-muted">Last 50 transactions. Each row links to a donation or payout.</p>
+              <p className="text-xs text-muted">Last 50 transactions. Each row links to a donation or payout.</p>
             </div>
             <Badge tone="neutral">{data?.transactions.length ?? 0} transactions</Badge>
           </FilterRow>
@@ -253,19 +253,19 @@ export function WalletPage() {
                 >
                   {data?.transactions.map((transaction) => (
                     <TableRow key={transaction.id}>
-                      <Td className="whitespace-nowrap text-[10px] text-muted">{formatDateTime(transaction.createdAt)}</Td>
+                      <Td className="whitespace-nowrap text-xs text-muted">{formatDateTime(transaction.createdAt)}</Td>
                       <Td>
-                        <p className="text-[11px] font-semibold text-ink">{transactionLabels[transaction.type] ?? transaction.type}</p>
-                        <p className="text-[9px] text-muted">{transaction.description}</p>
+                        <p className="text-xs font-semibold text-ink">{transactionLabels[transaction.type] ?? transaction.type}</p>
+                        <p className="text-xs text-muted">{transaction.description}</p>
                       </Td>
                       <Td>
-                        <p className="font-mono text-[9px] text-muted">{transaction.reference}</p>
-                        {transaction.donation ? <p className="text-[9px] text-muted">{transaction.donation.donorName}</p> : null}
+                        <p className="font-mono text-xs text-muted">{transaction.reference}</p>
+                        {transaction.donation ? <p className="text-xs text-muted">{transaction.donation.donorName}</p> : null}
                       </Td>
-                      <Td className={cn('text-right font-mono text-[10px] font-semibold', transaction.amount >= 0 ? 'text-mint' : 'text-coral')}>
+                      <Td className={cn('text-right font-mono text-xs font-semibold', transaction.amount >= 0 ? 'text-mint' : 'text-coral')}>
                         {transaction.amount >= 0 ? '+' : ''}{formatIdr(transaction.amount)}
                       </Td>
-                      <Td className="text-right font-mono text-[10px] text-muted">{formatIdr(transaction.balanceAfter)}</Td>
+                      <Td className="text-right font-mono text-xs text-muted">{formatIdr(transaction.balanceAfter)}</Td>
                       <Td><StatusBadge status={transaction.status} /></Td>
                     </TableRow>
                   ))}
@@ -288,26 +288,26 @@ export function WalletPage() {
               {isLoading ? (
                 <Skeleton className="h-20 w-full rounded-xl" />
               ) : !accounts.length ? (
-                <p className="py-3 text-center text-[10px] text-muted">No accounts yet. Add a bank account or e-wallet.</p>
+                <p className="py-3 text-center text-xs text-muted">No accounts yet. Add a bank account or e-wallet.</p>
               ) : (
                 accounts.map((account) => (
                   <div key={account.id} className={cn('rounded-xl border p-3', account.isDefault ? 'border-white/[0.16] bg-white/[0.05]' : 'border-white/[0.06] bg-white/[0.02]')}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="truncate text-[11px] font-semibold text-ink">{account.provider}</p>
-                          <Badge tone={account.type === 'BANK' ? 'info' : 'brand'} className="text-[8px]">{account.type}</Badge>
-                          {account.isDefault ? <Badge tone="success" className="text-[8px]">Primary</Badge> : null}
+                          <p className="truncate text-xs font-semibold text-ink">{account.provider}</p>
+                          <Badge tone={account.type === 'BANK' ? 'info' : 'brand'}>{account.type}</Badge>
+                          {account.isDefault ? <Badge tone="success">Primary</Badge> : null}
                         </div>
-                        <p className="mt-0.5 font-mono text-[10px] text-muted">{account.maskedNumber}</p>
-                        <p className="text-[9px] text-muted">Account holder: {account.accountName}</p>
+                        <p className="mt-0.5 font-mono text-xs text-muted">{account.maskedNumber}</p>
+                        <p className="text-xs text-muted">Account holder: {account.accountName}</p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
-                        {account.isVerified ? <Check className="h-3.5 w-3.5 text-mint" /> : <Badge tone="warning" className="text-[8px]">Unverified</Badge>}
+                        {account.isVerified ? <Check className="h-3.5 w-3.5 text-mint" /> : <Badge tone="warning">Unverified</Badge>}
                       </div>
                     </div>
                     <div className="mt-2 flex items-center justify-between border-t border-white/[0.05] pt-2">
-                      <p className="text-[8px] text-muted">{account.isVerified ? 'Ready to receive payouts' : 'Admin is verifying'}</p>
+                      <p className="text-xs text-muted">{account.isVerified ? 'Ready to receive payouts' : 'Admin is verifying'}</p>
                       <div className="flex items-center gap-1">
                         {!account.isDefault ? (
                           <Button size="xs" variant="ghost" loading={busyAccount === account.id} onClick={() => void makeDefault(account.id)}>Set as primary</Button>
@@ -331,13 +331,13 @@ export function WalletPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-3">
-              <div className="space-y-1.5 text-[10px] text-muted">
+              <div className="space-y-1.5 text-xs text-muted">
                 <p className="flex justify-between gap-3"><span>Minimum payout</span><span className="font-semibold text-ink">{formatIdr(minimum)}</span></p>
                 <p className="flex justify-between gap-3"><span>Platform fee</span><span className="font-semibold text-ink">As configured</span></p>
                 <p className="flex justify-between gap-3"><span>Verified accounts</span><span className="font-semibold text-ink">{verifiedAccounts.length}</span></p>
                 <p className="flex justify-between gap-3"><span>Awaiting review</span><span className="font-semibold text-ink">{payouts.filter((payout) => payout.status === 'PENDING').length}</span></p>
               </div>
-              <p className="mt-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[9px] leading-relaxed text-muted">
+              <p className="mt-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs leading-relaxed text-muted">
                 {data?.disclaimer ?? 'Payouts are processed manually by an admin to a verified account.'}
               </p>
             </CardContent>
@@ -349,7 +349,7 @@ export function WalletPage() {
         <div className="mb-3 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold text-ink">Payout history</h2>
-            <p className="text-[10px] text-muted">Status changes after an admin reviews and processes the request.</p>
+            <p className="text-xs text-muted">Status changes after an admin reviews and processes the request.</p>
           </div>
           <Badge tone="neutral">{payouts.length} requests</Badge>
         </div>
@@ -378,22 +378,22 @@ export function WalletPage() {
                 ) : (
                   payouts.map((payout) => (
                     <TableRow key={payout.id}>
-                      <Td className="whitespace-nowrap text-[10px] text-muted">
+                      <Td className="whitespace-nowrap text-xs text-muted">
                         <p>{formatDateTime(payout.requestedAt)}</p>
-                        {payout.completedAt ? <p className="text-[9px] text-mint">Completed {timeAgo(payout.completedAt)}</p> : null}
+                        {payout.completedAt ? <p className="text-xs text-mint">Completed {timeAgo(payout.completedAt)}</p> : null}
                       </Td>
                       <Td>
-                        <p className="text-[11px] font-semibold text-ink">{payout.account.provider}</p>
-                        <p className="font-mono text-[9px] text-muted">{payout.account.maskedNumber} · {payout.account.accountName}</p>
+                        <p className="text-xs font-semibold text-ink">{payout.account.provider}</p>
+                        <p className="font-mono text-xs text-muted">{payout.account.maskedNumber} · {payout.account.accountName}</p>
                       </Td>
-                      <Td className="text-right font-mono text-[10px] font-semibold text-ink">{formatIdr(payout.amount)}</Td>
-                      <Td className="text-right font-mono text-[10px] text-mint">{formatIdr(payout.netAmount)}</Td>
+                      <Td className="text-right font-mono text-xs font-semibold text-ink">{formatIdr(payout.amount)}</Td>
+                      <Td className="text-right font-mono text-xs text-mint">{formatIdr(payout.netAmount)}</Td>
                       <Td><StatusBadge status={payout.status} /></Td>
                       <Td className="max-w-[220px]">
-                        {payout.rejectionReason ? <p className="text-[9px] text-coral">{payout.rejectionReason}</p> : null}
-                        {payout.note ? <p className="text-[9px] text-muted">{payout.note}</p> : null}
-                        {!payout.rejectionReason && !payout.note ? <span className="text-[9px] text-muted">-</span> : null}
-                        {payout.providerRef ? <p className="font-mono text-[8px] text-muted">Ref: {payout.providerRef}</p> : null}
+                        {payout.rejectionReason ? <p className="text-xs text-coral">{payout.rejectionReason}</p> : null}
+                        {payout.note ? <p className="text-xs text-muted">{payout.note}</p> : null}
+                        {!payout.rejectionReason && !payout.note ? <span className="text-xs text-muted">-</span> : null}
+                        {payout.providerRef ? <p className="font-mono text-xs text-muted">Ref: {payout.providerRef}</p> : null}
                       </Td>
                     </TableRow>
                   ))
@@ -466,7 +466,7 @@ export function WalletPage() {
         <div className="space-y-4">
           {payoutError ? <Alert tone="danger">{payoutError}</Alert> : null}
           <div className="rounded-xl border border-mint/20 bg-mint/[0.05] p-3">
-            <p className="text-[10px] text-muted">Available balance</p>
+            <p className="text-xs text-muted">Available balance</p>
             <p className="text-lg font-extrabold text-mint">{formatIdr(wallet?.availableBalance ?? 0)}</p>
           </div>
           <Field label="Destination account" required>

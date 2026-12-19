@@ -118,7 +118,7 @@ export function OverviewPage() {
         <SectionCard
           title="Support trend"
           description={data ? `${data.period.label} · ${formatDate(data.period.from)} – ${formatDate(data.period.to)}` : 'Loading data…'}
-          action={<span className="rounded-full border border-white/[0.1] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-muted">IDR</span>}
+          action={<span className="rounded-full border border-white/[0.1] px-2.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-muted">IDR</span>}
           contentClassName="pt-4"
         >
           {isLoading ? <Skeleton className="h-[200px] w-full" /> : <SparkArea points={chartPoints} height={190} />}
@@ -134,16 +134,16 @@ export function OverviewPage() {
           title="Wallet"
           description="Balances follow the append-only ledger."
           action={
-            <Link to="/dashboard/wallet" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/80 hover:underline">
+            <Link to="/dashboard/wallet" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/80 hover:underline">
               Manage <ArrowRight className="h-3 w-3" />
             </Link>
           }
           contentClassName="pt-2"
         >
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-            <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Available balance</p>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Available balance</p>
             <p className="mt-1 text-2xl font-extrabold tracking-tight text-ink">{formatIdr(data?.wallet?.availableBalance ?? 0)}</p>
-            <div className="mt-2 flex items-center justify-between text-[10px] text-muted">
+            <div className="mt-2 flex items-center justify-between text-xs text-muted">
               <span>Pending {formatIdr(data?.wallet?.pendingBalance ?? 0)}</span>
               <span>Reserved {formatIdr(data?.wallet?.reservedBalance ?? 0)}</span>
             </div>
@@ -153,11 +153,11 @@ export function OverviewPage() {
             <Row label="Total withdrawn" value={formatIdr(data?.wallet?.totalWithdrawn ?? 0)} />
             <Row label="Pending payouts" value={`${data?.payout.pendingRequests ?? 0} requests`} />
           </div>
-          <div className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] p-2.5 text-[9px] leading-relaxed text-muted">
+          <div className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] p-2.5 text-xs leading-relaxed text-muted">
             Pending funds settle to your available balance after the gateway confirms payment. Withdrawals start at Rp50,000 to a verified bank account.
           </div>
           {data?.payout.latest ? (
-            <div className="mt-2 flex items-center justify-between rounded-lg border border-white/[0.07] px-2.5 py-2 text-[10px]">
+            <div className="mt-2 flex items-center justify-between rounded-lg border border-white/[0.07] px-2.5 py-2 text-xs">
               <span className="text-muted">Latest payout</span>
               <span className="flex items-center gap-1.5 font-semibold text-ink">
                 {formatIdr(data.payout.latest.amount)}
@@ -173,7 +173,7 @@ export function OverviewPage() {
           title="Recent donations"
           description="Confirmed transactions only."
           action={
-            <Link to="/dashboard/donations" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/80 hover:underline">
+            <Link to="/dashboard/donations" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/80 hover:underline">
               All donations <ArrowRight className="h-3 w-3" />
             </Link>
           }
@@ -186,16 +186,16 @@ export function OverviewPage() {
                   <Avatar name={donation.isAnonymous ? 'Anonymous' : donation.donorName} size={34} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <p className="text-[11px] font-semibold text-ink">{donation.isAnonymous ? 'Anonymous' : donation.donorName}</p>
-                      {donation.supporterLevel ? <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-[8px] font-semibold text-muted">{donation.supporterLevel}</span> : null}
-                      {donation.media ? <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-[8px] font-semibold text-muted">Media</span> : null}
-                      <span className="text-[9px] text-muted">{timeAgo(donation.paidAt ?? donation.createdAt)}</span>
+                      <p className="text-xs font-semibold text-ink">{donation.isAnonymous ? 'Anonymous' : donation.donorName}</p>
+                      {donation.supporterLevel ? <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-xs font-semibold text-muted">{donation.supporterLevel}</span> : null}
+                      {donation.media ? <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-xs font-semibold text-muted">Media</span> : null}
+                      <span className="text-xs text-muted">{timeAgo(donation.paidAt ?? donation.createdAt)}</span>
                     </div>
-                    {donation.message ? <p className="mt-0.5 line-clamp-1 text-[10px] italic text-muted">“{donation.message}”</p> : null}
+                    {donation.message ? <p className="mt-0.5 line-clamp-1 text-xs italic text-muted">“{donation.message}”</p> : null}
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-[11px] font-bold text-ink">{formatIdr(donation.amountIdr)}</p>
-                    {donation.originalCurrency !== 'IDR' ? <p className="text-[8px] text-muted">{donation.originalCurrency}</p> : null}
+                    <p className="text-xs font-bold text-ink">{formatIdr(donation.amountIdr)}</p>
+                    {donation.originalCurrency !== 'IDR' ? <p className="text-xs text-muted">{donation.originalCurrency}</p> : null}
                   </div>
                 </div>
               ))}
@@ -215,11 +215,11 @@ export function OverviewPage() {
                   <Radio className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-semibold text-ink">{data?.overlay.online ? 'Overlay connected' : 'Overlay offline'}</p>
-                  <p className="text-[9px] text-muted">{data?.overlay.tokenCount ?? 0} active tokens</p>
+                  <p className="text-xs font-semibold text-ink">{data?.overlay.online ? 'Overlay connected' : 'Overlay offline'}</p>
+                  <p className="text-xs text-muted">{data?.overlay.tokenCount ?? 0} active tokens</p>
                 </div>
               </div>
-              <Link to="/dashboard/overlays" className="text-[10px] font-semibold text-ink/80 hover:underline">Studio</Link>
+              <Link to="/dashboard/overlays" className="text-xs font-semibold text-ink/80 hover:underline">Studio</Link>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <MediaCount label="Pending" value={data?.media.pending ?? 0} tone="text-amber-300" />
@@ -231,12 +231,12 @@ export function OverviewPage() {
               {data?.media.queue.slice(0, 2).map((item) => (
                 <div key={item.id} className="flex items-center gap-2 rounded-lg border border-white/[0.06] px-2 py-1.5">
                   <ListMusic className="h-3 w-3 shrink-0 text-muted" />
-                  <span className="min-w-0 flex-1 truncate text-[10px] text-ink">{item.media.title ?? 'Media request'}</span>
+                  <span className="min-w-0 flex-1 truncate text-xs text-ink">{item.media.title ?? 'Media request'}</span>
                   <StatusBadge status={item.status} />
                 </div>
               ))}
             </div>
-            <Link to="/dashboard/media" className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-ink/80 hover:underline">
+            <Link to="/dashboard/media" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-ink/80 hover:underline">
               Manage media <ArrowRight className="h-3 w-3" />
             </Link>
           </SectionCard>
@@ -244,20 +244,20 @@ export function OverviewPage() {
           <SectionCard
             title="Top supporters"
             description="Based on total support."
-            action={<Link to="/dashboard/supporters" className="text-[10px] font-semibold text-ink/80 hover:underline">All</Link>}
+            action={<Link to="/dashboard/supporters" className="text-xs font-semibold text-ink/80 hover:underline">All</Link>}
             contentClassName="pt-2"
           >
             {data?.topSupporters.length ? (
               <div className="space-y-2.5">
                 {data.topSupporters.map((supporter, index) => (
                   <div key={supporter.id} className="flex items-center gap-2.5">
-                    <span className={`w-4 text-center text-[10px] font-bold ${index === 0 ? 'text-ink' : 'text-muted'}`}>{index + 1}</span>
+                    <span className={`w-4 text-center text-xs font-bold ${index === 0 ? 'text-ink' : 'text-muted'}`}>{index + 1}</span>
                     <Avatar name={supporter.displayName} size={28} />
                     <div className="min-w-0 flex-1">
-                      <Link to={`/passport/${supporter.id}`} className="block truncate text-[11px] font-semibold text-ink hover:underline">{supporter.displayName}</Link>
-                      <p className="text-[9px] text-muted">{supporter.level?.name ?? 'Supporter'} · {supporter.donationCount} donations</p>
+                      <Link to={`/passport/${supporter.id}`} className="block truncate text-xs font-semibold text-ink hover:underline">{supporter.displayName}</Link>
+                      <p className="text-xs text-muted">{supporter.level?.name ?? 'Supporter'} · {supporter.donationCount} donations</p>
                     </div>
-                    <span className="shrink-0 text-[10px] font-bold text-ink">{formatIdr(supporter.totalAmount, true)}</span>
+                    <span className="shrink-0 text-xs font-bold text-ink">{formatIdr(supporter.totalAmount, true)}</span>
                   </div>
                 ))}
               </div>
@@ -272,7 +272,7 @@ export function OverviewPage() {
         <SectionCard
           title="Active goals"
           description="Progress is calculated automatically from confirmed donations."
-          action={<Link to="/dashboard/goals" className="text-[10px] font-semibold text-ink/80 hover:underline">Manage</Link>}
+          action={<Link to="/dashboard/goals" className="text-xs font-semibold text-ink/80 hover:underline">Manage</Link>}
           contentClassName="pt-3"
         >
           {data?.goals.length ? (
@@ -282,11 +282,11 @@ export function OverviewPage() {
                 return (
                   <div key={goal.id} className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-[11px] font-semibold text-ink">{goal.title}</p>
-                      <span className="text-[10px] font-bold text-ink">{Math.round(progress)}%</span>
+                      <p className="truncate text-xs font-semibold text-ink">{goal.title}</p>
+                      <span className="text-xs font-bold text-ink">{Math.round(progress)}%</span>
                     </div>
                     <Progress value={progress} className="mt-1.5" size="sm" />
-                    <div className="mt-1 flex justify-between text-[9px] text-muted">
+                    <div className="mt-1 flex justify-between text-xs text-muted">
                       <span>{formatIdr(goal.currentAmount)}</span>
                       <span>of {formatIdr(goal.targetAmount)}</span>
                     </div>
@@ -302,7 +302,7 @@ export function OverviewPage() {
         <SectionCard
           title="Community achievements"
           description={`${data?.achievements.totalUnlocked ?? 0} achievements unlocked by supporters.`}
-          action={<Link to="/dashboard/achievements" className="text-[10px] font-semibold text-ink/80 hover:underline">Manage</Link>}
+          action={<Link to="/dashboard/achievements" className="text-xs font-semibold text-ink/80 hover:underline">Manage</Link>}
           contentClassName="pt-3"
         >
           {data?.achievements.showcase.length ? (
@@ -313,8 +313,8 @@ export function OverviewPage() {
                     <Trophy className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[10px] font-semibold text-ink">{achievement.name}</p>
-                    <p className="mt-0.5 text-[9px] text-muted">{achievement.unlockCount} supporters unlocked</p>
+                    <p className="truncate text-xs font-semibold text-ink">{achievement.name}</p>
+                    <p className="mt-0.5 text-xs text-muted">{achievement.unlockCount} supporters unlocked</p>
                   </div>
                 </div>
               ))}
@@ -337,15 +337,15 @@ export function OverviewPage() {
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-muted">{label}</p>
-      <p className="mt-0.5 truncate text-[11px] font-bold text-ink">{value}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{label}</p>
+      <p className="mt-0.5 truncate text-xs font-bold text-ink">{value}</p>
     </div>
   )
 }
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between border-b border-white/[0.055] py-2 text-[10px] last:border-0">
+    <div className="flex items-center justify-between border-b border-white/[0.055] py-2 text-xs last:border-0">
       <span className="text-muted">{label}</span>
       <span className="font-semibold text-ink">{value}</span>
     </div>
@@ -356,7 +356,7 @@ function MediaCount({ label, value, tone }: { label: string; value: number; tone
   return (
     <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-2">
       <p className={`text-sm font-bold ${tone}`}>{value}</p>
-      <p className="text-[9px] text-muted">{label}</p>
+      <p className="text-xs text-muted">{label}</p>
     </div>
   )
 }
@@ -366,8 +366,8 @@ function QuickLink({ to, icon, title, description }: { to: string; icon: React.R
     <Link to={to} className="group flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-surface p-4 transition-colors hover:border-white/[0.2]">
       <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.04] text-ink">{icon}</span>
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold text-ink">{title}</p>
-        <p className="text-[9px] text-muted">{description}</p>
+        <p className="text-xs font-semibold text-ink">{title}</p>
+        <p className="text-xs text-muted">{description}</p>
       </div>
       <ArrowUpRight className="ml-auto h-3.5 w-3.5 shrink-0 text-muted transition-colors group-hover:text-ink" />
     </Link>

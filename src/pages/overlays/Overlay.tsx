@@ -51,7 +51,8 @@ function getSpotifyEmbed(rawUrl: unknown): string | null {
 }
 
 function SpotifyPlayer({ url, title }: { url: string; title: string }) {
-  const [ready, setReady] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const [started, setStarted] = useState(false)
   const iframeRef = useRef<HTMLIFrameElement | null>(null)
 
   return (
@@ -63,16 +64,26 @@ function SpotifyPlayer({ url, title }: { url: string; title: string }) {
         className="h-full w-full"
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         loading="lazy"
+        onLoad={() => setLoaded(true)}
       />
-      {!ready && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl bg-[#0B0B0B]/90 backdrop-blur-sm" onClick={() => void iframeRef.current?.contentWindow?.postMessage('play', '*')}>
-          <Play className="h-8 w-8 text-white fill-white" />
-          <p className="text-[11px] font-semibold text-white">Klik untuk mainkan musik</p>
+      {!started && loaded ? (
+        <button
+          type="button"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl bg-[#0B0B0B]/90 backdrop-blur-sm"
+          onClick={() => {
+            setStarted(true)
+            void iframeRef.current?.contentWindow?.postMessage('play', '*')
+          }}
+        >
+          <Play className="h-8 w-8 fill-white text-white" />
+          <span className="text-sm font-semibold text-white">Click to play music</span>
+        </button>
+      ) : null}
+      {!loaded ? (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/10 border-t-white" />
         </div>
-      )}
-      <div className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center">
-        <div className="h-6 w-6 border-2 border-white/10 border-t-white rounded-full animate-spin" />
-      </div>
+      ) : null}
     </div>
   )
 }
@@ -141,7 +152,7 @@ function mediaFrame(item: QueueItem) {
     <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
       <ImageIcon className="h-8 w-8 opacity-40" />
       <p className="px-4 text-sm font-semibold">{media.title ?? 'Untitled media'}</p>
-      <p className="text-[10px] opacity-55">Open the original link to view this media.</p>
+      <p className="text-xs opacity-55">Open the original link to view this media.</p>
     </div>
   )
 }
@@ -152,11 +163,11 @@ function NowPlayingCard({ nowPlaying }: { nowPlaying: NonNullable<OverlayData['n
   if (!track?.title) return null
   return (
     <div className="mt-3 flex items-center gap-3 rounded-[16px] border border-white/10 bg-black/35 px-3 py-2 backdrop-blur">
-      {track.albumArt ? <img src={track.albumArt} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-[9px] font-bold text-white">SP</div>}
+      {track.albumArt ? <img src={track.albumArt} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-xs font-bold text-white">SP</div>}
       <div className="min-w-0 flex-1">
-        <p className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/55">{nowPlaying.isPlaying ? 'Now playing' : 'Last played'} <span className="inline-flex items-center gap-1 normal-case tracking-normal"><ProviderIcon provider="SPOTIFY" className="h-3 w-3" />Spotify</span></p>
-        <p className="truncate text-[12px] font-semibold text-white">{track.title}</p>
-        {track.artist ? <p className="truncate text-[10px] text-white/65">{track.artist}</p> : null}
+        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/55">{nowPlaying.isPlaying ? 'Now playing' : 'Last played'} <span className="inline-flex items-center gap-1 normal-case tracking-normal"><ProviderIcon provider="SPOTIFY" className="h-3 w-3" />Spotify</span></p>
+        <p className="truncate text-[13px] font-semibold text-white">{track.title}</p>
+        {track.artist ? <p className="truncate text-xs text-white/65">{track.artist}</p> : null}
       </div>
     </div>
   )
@@ -369,22 +380,22 @@ export function OverlayPage() {
         <div className={cn('rounded-3xl border px-7 py-6 shadow-2xl backdrop-blur-md', animationClass(config?.animation ?? 'slide-up'))} style={frameStyle}>
           {donation ? (
             <div className="text-center">
-              <div className="flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em]" style={{ color: accent }}>
+              <div className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.24em]" style={{ color: accent }}>
                 <Heart className="h-3.5 w-3.5" />
                 New donation
               </div>
               <div className="mt-2 flex items-center gap-2">
               <p className="text-3xl font-extrabold leading-tight">{donation.donorName}</p>
-              {Number(donation.amountIdr) >= 10000 && donation.donorSocials?.youtube ? <span className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-[9px] font-bold text-white/80">YT</span> : null}
-              {Number(donation.amountIdr) >= 10000 && donation.donorSocials?.tiktok ? <span className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-[9px] font-bold text-white/80">TT</span> : null}
+              {Number(donation.amountIdr) >= 10000 && donation.donorSocials?.youtube ? <span className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs font-bold text-white/80">YT</span> : null}
+              {Number(donation.amountIdr) >= 10000 && donation.donorSocials?.tiktok ? <span className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs font-bold text-white/80">TT</span> : null}
             </div>
               <p className="mt-1 text-2xl font-extrabold" style={{ color: accent }}>{formatIdr(donation.amountIdr)}</p>
-              {donation.level ? <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: accent }}>{donation.level}</p> : null}
+              {donation.level ? <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em]" style={{ color: accent }}>{donation.level}</p> : null}
               {donation.message ? <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed opacity-90">“{donation.message}”</p> : null}
               {donation.actions?.length ? (
                 <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                   {donation.actions.map((action, index) => (
-                    <span key={`${action.name}-${index}`} className="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]" style={{ background: `${accent}22`, color: accent }}>
+                    <span key={`${action.name}-${index}`} className="rounded-full px-2.5 py-1 text-xs font-bold uppercase tracking-[0.08em]" style={{ background: `${accent}22`, color: accent }}>
                       {action.name}
                     </span>
                   ))}
@@ -410,12 +421,12 @@ export function OverlayPage() {
                     <Target className="h-4 w-4" style={{ color: accent }} />
                     <p className="text-sm font-bold">{goal.title}</p>
                   </div>
-                  <span className="text-[11px] font-bold" style={{ color: accent }}>{Math.round(progress)}%</span>
+                  <span className="text-xs font-bold" style={{ color: accent }}>{Math.round(progress)}%</span>
                 </div>
                 <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/10">
                   <div className="h-full rounded-full transition-all duration-700" style={{ width: `${progress}%`, background: accent }} />
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[11px] opacity-75">
+                <div className="mt-2 flex items-center justify-between text-xs opacity-75">
                   <span>{formatIdr(goal.currentAmount)}</span>
                   <span>{formatIdr(goal.targetAmount)}</span>
                 </div>
@@ -434,11 +445,11 @@ export function OverlayPage() {
           <div className="flex items-center justify-between gap-2 px-4 py-2.5" style={{ borderBottom: `1px solid ${accent}22` }}>
             <div className="flex items-center gap-2">
               <Play className="h-3.5 w-3.5" style={{ color: accent }} />
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: accent }}>
+              <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: accent }}>
                 {playing.status === 'PAUSED' ? 'Paused' : 'Supporter media'}
               </p>
             </div>
-            <span className="text-[10px] opacity-60">{playing.media.provider}</span>
+            <span className="text-xs opacity-60">{playing.media.provider}</span>
           </div>
           <div className={cn('w-full bg-black', (playing.media.provider as string) === 'SPOTIFY' ? 'h-[160px]' : 'aspect-video')} style={{ color: textColor }}>
             {mediaFrame(playing)}
@@ -446,10 +457,10 @@ export function OverlayPage() {
           <div className="flex items-center justify-between gap-2 px-4 py-3">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold">{playing.media.title ?? 'Untitled media'}</p>
-              {playing.media.message ? <p className="mt-0.5 line-clamp-2 text-[11px] italic opacity-70">“{playing.media.message}”</p> : null}
+              {playing.media.message ? <p className="mt-0.5 line-clamp-2 text-xs italic opacity-70">“{playing.media.message}”</p> : null}
             </div>
             {data.rules ? (
-              <span className="shrink-0 rounded-md border border-white/15 px-2 py-0.5 text-[9px] opacity-65">
+              <span className="shrink-0 rounded-md border border-white/15 px-2 py-0.5 text-xs opacity-65">
                 {activeMediaDurationSec}s{' · '}{playing.media.provider}
               </span>
             ) : null}
@@ -467,11 +478,11 @@ export function OverlayPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ListMusic className="h-4 w-4" style={{ color: accent }} />
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>
+              <p className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>
                 {spotifyPlaylistEmbed ? 'Spotify Playlist & Queue' : 'Up next'}
               </p>
             </div>
-            <span className="text-[10px] opacity-60">{data.playlist?.shuffle ? 'Shuffle' : 'In order'}</span>
+            <span className="text-xs opacity-60">{data.playlist?.shuffle ? 'Shuffle' : 'In order'}</span>
           </div>
           {spotifyPlaylistEmbed ? (
             <div className="overflow-hidden rounded-xl border border-white/10 bg-black/50">
@@ -488,10 +499,10 @@ export function OverlayPage() {
             <div className="space-y-1.5">
               {items.slice(0, data.rules?.mediaMaxItems ?? 6).map((item, index) => (
                 <div key={item.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5" style={{ background: `${accent}0d` }}>
-                  <span className="w-4 text-center text-[10px] font-bold opacity-50">{index + 1}</span>
+                  <span className="w-4 text-center text-xs font-bold opacity-50">{index + 1}</span>
                   {item.media?.thumbnailUrl ? <img src={item.media.thumbnailUrl} alt="" className="h-8 w-12 rounded object-cover" /> : null}
-                  <p className="min-w-0 flex-1 truncate text-[11px] font-semibold">{item.media?.title ?? 'Untitled media'}</p>
-                  <span className="text-[9px] opacity-50">{item.media?.provider}</span>
+                  <p className="min-w-0 flex-1 truncate text-xs font-semibold">{item.media?.title ?? 'Untitled media'}</p>
+                  <span className="text-xs opacity-50">{item.media?.provider}</span>
                 </div>
               ))}
             </div>
@@ -509,14 +520,14 @@ export function OverlayPage() {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
             <div className="flex items-center gap-2">
               <MessageSquareText className="h-4 w-4" style={{ color: accent }} />
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Double-Stream Chat</p>
+              <p className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Double-Stream Chat</p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {sources.map((src) => (
                 <span
                   key={src.platform}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold',
+                    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold',
                     src.platform === 'YOUTUBE' ? 'bg-red-500/20 text-red-200' : 'bg-cyan-500/20 text-cyan-200',
                   )}
                 >
@@ -531,14 +542,14 @@ export function OverlayPage() {
               <div className="flex h-full flex-col items-center justify-center text-center opacity-60">
                 <MessageSquareText className="h-6 w-6" />
                 <p className="mt-2 text-xs font-semibold">Waiting for live chat</p>
-                <p className="mt-0.5 text-[10px]">Add your YouTube & TikTok live links in Overlay Studio.</p>
+                <p className="mt-0.5 text-xs">Add your YouTube & TikTok live links in Overlay Studio.</p>
               </div>
             ) : (
               messages.map((msg) => (
                 <div key={msg.id} className="flex items-start gap-2 rounded-xl px-2.5 py-2" style={{ background: `${accent}0f` }}>
                   <span
                     className={cn(
-                      'mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wider',
+                      'mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-xs font-extrabold uppercase tracking-wider',
                       msg.platform === 'YOUTUBE'
                         ? 'bg-red-500/25 text-red-200'
                         : msg.platform === 'TIKTOK'
@@ -548,12 +559,12 @@ export function OverlayPage() {
                   >
                     {msg.platform === 'YOUTUBE' ? 'YT' : msg.platform === 'TIKTOK' ? 'TT' : 'DONET'}
                   </span>
-                  <div className="min-w-0 flex-1 text-[11px] leading-snug">
+                  <div className="min-w-0 flex-1 text-xs leading-snug">
                     <span className="font-bold" style={{ color: msg.platform === 'DONET' ? accent : textColor }}>
                       {msg.author}
                     </span>
                     {msg.badge ? (
-                      <span className="ml-1.5 rounded bg-white/10 px-1 py-0.5 text-[9px] font-bold" style={{ color: accent }}>
+                      <span className="ml-1.5 rounded bg-white/10 px-1 py-0.5 text-xs font-bold" style={{ color: accent }}>
                         {msg.badge}
                       </span>
                     ) : null}
@@ -574,7 +585,7 @@ export function OverlayPage() {
         <div className="rounded-2xl border px-5 py-4 shadow-xl backdrop-blur-md" style={frameStyle}>
           <div className="mb-3 flex items-center gap-2">
             <Crown className="h-4 w-4" style={{ color: accent }} />
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>
+            <p className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>
               {type === 'LEADERBOARD' ? 'Supporter leaderboard' : 'Top supporters'}
             </p>
           </div>
@@ -586,18 +597,18 @@ export function OverlayPage() {
                 style={{ background: supporter.rank <= 3 ? `${accent}14` : 'transparent' }}
               >
                 <span
-                  className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-extrabold"
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold"
                   style={supporter.rank === 1 ? { background: '#FFD166', color: '#1a1300' } : { background: `${accent}22`, color: accent }}
                 >
                   {supporter.rank}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-bold">{supporter.displayName}</p>
-                  <p className="text-[9px] opacity-55">
+                  <p className="truncate text-xs font-bold">{supporter.displayName}</p>
+                  <p className="text-xs opacity-55">
                     {supporter.donationCount} donations{supporter.level ? ` · ${supporter.level.name}` : ''}
                   </p>
                 </div>
-                <span className="text-[11px] font-bold" style={{ color: accent }}>{formatIdr(supporter.totalAmount)}</span>
+                <span className="text-xs font-bold" style={{ color: accent }}>{formatIdr(supporter.totalAmount)}</span>
               </div>
             ))}
           </div>
@@ -612,7 +623,7 @@ export function OverlayPage() {
         <div className="rounded-2xl border px-5 py-4 shadow-xl backdrop-blur-md" style={frameStyle}>
           <div className="mb-3 flex items-center gap-2">
             <Heart className="h-4 w-4" style={{ color: accent }} />
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Recent donations</p>
+            <p className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Recent donations</p>
           </div>
           <div className="space-y-2">
             {donations.map((donation) => (
@@ -620,10 +631,10 @@ export function OverlayPage() {
                 <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accent }} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-1.5"><p className="truncate text-[11px] font-bold">{donation.donorName}</p>{Number(donation.amountIdr) >= 10000 && donation.donorSocials?.youtube ? <span className="rounded border border-white/15 px-1 text-[8px] text-white/70">YT</span> : null}{Number(donation.amountIdr) >= 10000 && donation.donorSocials?.tiktok ? <span className="rounded border border-white/15 px-1 text-[8px] text-white/70">TT</span> : null}</div>
-                    <span className="shrink-0 text-[11px] font-bold" style={{ color: accent }}>{formatIdr(donation.amountIdr)}</span>
+                    <div className="flex min-w-0 items-center gap-1.5"><p className="truncate text-xs font-bold">{donation.donorName}</p>{Number(donation.amountIdr) >= 10000 && donation.donorSocials?.youtube ? <span className="rounded border border-white/15 px-1 text-xs text-white/70">YT</span> : null}{Number(donation.amountIdr) >= 10000 && donation.donorSocials?.tiktok ? <span className="rounded border border-white/15 px-1 text-xs text-white/70">TT</span> : null}</div>
+                    <span className="shrink-0 text-xs font-bold" style={{ color: accent }}>{formatIdr(donation.amountIdr)}</span>
                   </div>
-                  {donation.message ? <p className="line-clamp-1 text-[10px] italic opacity-60">“{donation.message}”</p> : null}
+                  {donation.message ? <p className="line-clamp-1 text-xs italic opacity-60">“{donation.message}”</p> : null}
                 </div>
               </div>
             ))}
@@ -644,10 +655,10 @@ export function OverlayPage() {
             >
               <Trophy className="h-7 w-7" />
             </span>
-            <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: accent }}>Achievement unlocked</p>
+            <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em]" style={{ color: accent }}>Achievement unlocked</p>
             <p className="mt-1 text-xl font-extrabold">{achievement.name}</p>
-            <p className="mt-1 text-[11px] opacity-75">{achievement.description}</p>
-            <p className="mt-2 text-[11px] font-semibold" style={{ color: accent }}>{achievement.supporter}</p>
+            <p className="mt-1 text-xs opacity-75">{achievement.description}</p>
+            <p className="mt-2 text-xs font-semibold" style={{ color: accent }}>{achievement.supporter}</p>
           </div>
         </div>
       )
@@ -662,24 +673,24 @@ export function OverlayPage() {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4" style={{ color: accent }} />
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Community challenge</p>
+                <p className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>Community challenge</p>
               </div>
-              <span className="text-[10px] opacity-60">{formatDate(challenge.endsAt)}</span>
+              <span className="text-xs opacity-60">{formatDate(challenge.endsAt)}</span>
             </div>
             <p className="mt-2 text-lg font-extrabold">{challenge.title}</p>
-            {challenge.description ? <p className="mt-1 line-clamp-2 text-[11px] opacity-70">{challenge.description}</p> : null}
+            {challenge.description ? <p className="mt-1 line-clamp-2 text-xs opacity-70">{challenge.description}</p> : null}
             <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10">
               <div
                 className="h-full rounded-full transition-all duration-700"
                 style={{ width: `${percent(challenge.currentAmount, challenge.targetAmount)}%`, background: accent }}
               />
             </div>
-            <div className="mt-2 flex items-center justify-between text-[11px]">
+            <div className="mt-2 flex items-center justify-between text-xs">
               <span className="font-bold" style={{ color: accent }}>{formatIdr(challenge.currentAmount)}</span>
               <span className="opacity-60">of {formatIdr(challenge.targetAmount)}</span>
             </div>
             {challenge.rewardDescription ? (
-              <p className="mt-2 rounded-lg px-2.5 py-1.5 text-[10px] font-semibold" style={{ background: `${accent}14`, color: accent }}>
+              <p className="mt-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold" style={{ background: `${accent}14`, color: accent }}>
                 Reward: {challenge.rewardDescription}
               </p>
             ) : null}
@@ -721,7 +732,7 @@ function EmptyOverlay({ text }: { text: string }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-[#111]/90 px-5 py-5 text-center text-[#F5F5F3] shadow-xl">
       <p className="text-sm font-bold">{text}</p>
-      <p className="mt-1 text-[11px] text-[#8E8E8E]">Content appears here automatically once it is available.</p>
+      <p className="mt-1 text-xs text-[#8E8E8E]">Content appears here automatically once it is available.</p>
     </div>
   )
 }

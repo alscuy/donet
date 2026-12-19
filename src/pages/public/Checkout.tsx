@@ -140,7 +140,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
         <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
             to={`/@${data.creator.username}`}
-            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted transition-colors hover:text-ink"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to @{data.creator.username}
@@ -148,7 +148,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
           <div className="flex items-center gap-2">
             <span
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] ring-1 ring-inset',
+                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.1em] ring-1 ring-inset',
                 isPaid
                   ? 'bg-mint/[0.1] text-[#9ADBBF] ring-mint/[0.24]'
                   : isDead
@@ -167,7 +167,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
             <div className="relative border-b border-white/[0.06] px-5 py-6 sm:px-7">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted">
                     {receipt || isPaid ? 'Receipt' : 'QRIS checkout'} · {data.reference}
                   </p>
                   <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-[28px]">
@@ -177,12 +177,12 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                         ? 'This payment window has closed.'
                         : 'Scan to complete your support.'}
                   </h1>
-                  <p className="mt-2 max-w-md text-[12px] leading-relaxed text-muted">
+                  <p className="mt-2 max-w-md text-[13px] leading-relaxed text-muted">
                     {isPaid
                       ? 'Your payment is confirmed. The amount has been added to the creator’s ledger.'
                       : isDead
                         ? 'This transaction can no longer be paid. Start a new donation from the creator page.'
-                        : 'Scan the QRIS code with ShopeePay, then tap Already Pay below to confirm your support.'}
+                        : 'Scan the QRIS code with ShopeePay or any QRIS app, then tap the confirmation button once you have paid.'}
                   </p>
                 </div>
                 <span
@@ -226,7 +226,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                       <CheckCircle2 className="h-7 w-7" />
                     </motion.span>
                     <p className="mt-3 text-xs font-semibold text-ink">Paid</p>
-                    <p className="mt-1 text-[10px] text-muted">{data.paidAt ? formatDateTime(data.paidAt) : 'Confirmed'}</p>
+                    <p className="mt-1 text-xs text-muted">{data.paidAt ? formatDateTime(data.paidAt) : 'Confirmed'}</p>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center rounded-2xl border border-coral/20 bg-coral/[0.05] px-4 py-9 text-center">
@@ -234,7 +234,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                       <XCircle className="h-7 w-7" />
                     </span>
                     <p className="mt-3 text-xs font-semibold text-ink">{data.status === 'EXPIRED' ? 'QR expired' : 'Payment failed'}</p>
-                    <Link to={`/@${data.creator.username}`} className="mt-3 text-[10px] font-semibold text-ink underline underline-offset-2">
+                    <Link to={`/@${data.creator.username}`} className="mt-3 text-xs font-semibold text-ink underline underline-offset-2">
                       Start a new donation
                     </Link>
                   </div>
@@ -242,7 +242,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
 
                 {isPending ? (
                   <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 text-center">
-                    <p className="flex items-center justify-center gap-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
+                    <p className="flex items-center justify-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                       <Clock3 className="h-3 w-3" />
                       Expires in
                     </p>
@@ -260,15 +260,15 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                 {isPending ? (
                   <div className="no-print mt-3 rounded-xl border border-[#EE4D2D]/30 bg-[#EE4D2D]/[0.07] p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#FF886B]">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF886B]">
                         <Smartphone className="h-3.5 w-3.5" />
                         ShopeePay · QRIS
                       </span>
-                      <span className="rounded-full bg-[#EE4D2D]/20 px-2 py-0.5 text-[9px] font-semibold text-[#FFB29F]">
+                      <span className="rounded-full bg-[#EE4D2D]/20 px-2 py-0.5 text-xs font-semibold text-[#FFB29F]">
                         Instant
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[10px] leading-relaxed text-ink/75">
+                    <p className="mt-1.5 text-xs leading-relaxed text-ink/75">
                       Pay via ShopeePay or any QRIS app, then tap the button below to confirm.
                     </p>
                     <Button
@@ -279,7 +279,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                       onClick={confirmPayment}
                       leftIcon={<CheckCircle2 className="h-4 w-4" />}
                     >
-                      Already Pay
+                      I've paid — confirm
                     </Button>
                   </div>
                 ) : null}
@@ -287,15 +287,15 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
 
               <div className="min-w-0">
                 <div className="rounded-xl border border-white/[0.07] bg-[#0E0E0E] p-4">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-muted">Total due</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Total due</p>
                   <p className="mt-1 font-display text-[28px] font-extrabold tracking-tight text-ink">{formatIdr(data.amountIdr)}</p>
                   {data.originalCurrency !== 'IDR' ? (
-                    <p className="mt-1 text-[10px] text-muted">
+                    <p className="mt-1 text-xs text-muted">
                       {formatMoney(data.originalAmount, data.originalCurrency)} · 1 {data.originalCurrency} ={' '}
                       {formatIdr(data.exchangeRate)}
                     </p>
                   ) : null}
-                  <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-3 text-[10px]">
+                  <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
                     <span className="text-muted">Method</span>
                     <span className="font-semibold text-ink">QRIS · ShopeePay</span>
                   </div>
@@ -304,12 +304,12 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                 <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
                   <Avatar src={data.creator.avatarUrl} name={data.creator.displayName} size={34} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11px] font-semibold text-ink">{data.creator.displayName}</p>
-                    <p className="text-[9px] text-muted">@{data.creator.username}</p>
+                    <p className="truncate text-xs font-semibold text-ink">{data.creator.displayName}</p>
+                    <p className="text-xs text-muted">@{data.creator.username}</p>
                   </div>
                   <Link
                     to={`/@${data.creator.username}`}
-                    className="no-print inline-flex items-center gap-1 rounded-lg border border-white/[0.08] px-2 py-1.5 text-[9px] font-semibold text-muted hover:text-ink"
+                    className="no-print inline-flex items-center gap-1 rounded-lg border border-white/[0.08] px-2 py-1.5 text-xs font-semibold text-muted hover:text-ink"
                   >
                     <ExternalLink className="h-3 w-3" />
                     Page
@@ -353,7 +353,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
 
             {isPending ? (
               <div className="border-t border-white/[0.06] px-5 py-3.5 sm:px-7">
-                <div className="flex items-center gap-2.5 text-[10px] text-muted">
+                <div className="flex items-center gap-2.5 text-xs text-muted">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/60 opacity-60" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-ink" />
@@ -391,10 +391,10 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                       'This page updates by itself once the payment is verified.',
                     ].map((step, index) => (
                       <li key={step} className="flex gap-3">
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] font-mono text-[9px] font-bold text-ink">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] font-mono text-xs font-bold text-ink">
                           {index + 1}
                         </span>
-                        <span className="text-[11px] leading-relaxed text-muted">{step}</span>
+                        <span className="text-xs leading-relaxed text-muted">{step}</span>
                       </li>
                     ))}
                   </ol>
@@ -407,7 +407,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
 
             <Card>
               <CardContent>
-                <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-muted">
                   <ShieldCheck className="h-3.5 w-3.5 text-mint" />
                   Why this is safe
                 </p>
@@ -418,7 +418,7 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
                     'Every transaction is written to the creator’s ledger.',
                     'Supporter email addresses are never published.',
                   ].map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-[11px] leading-relaxed text-muted">
+                    <li key={item} className="flex items-start gap-2.5 text-xs leading-relaxed text-muted">
                       <Lock className="mt-0.5 h-3 w-3 shrink-0 text-mint" />
                       {item}
                     </li>
@@ -432,13 +432,13 @@ export function CheckoutPage({ receipt = false }: { receipt?: boolean }) {
               webhook.
             </Alert>
 
-            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 text-[10px] leading-relaxed text-muted print-only">
+            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 text-xs leading-relaxed text-muted print-only">
               DONET receipt · {data.reference} · {formatDateTime(data.createdAt)}
             </div>
           </aside>
         </div>
 
-        <p className="mt-6 text-center text-[10px] text-muted/70">
+        <p className="mt-6 text-center text-xs text-muted/70">
           DONET never asks for an OTP or password on a payment page. Currency estimates are stored per transaction; final
           settlement is in IDR.
         </p>

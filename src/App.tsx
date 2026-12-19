@@ -175,7 +175,7 @@ export function App() {
           <Route path="*" element={<Page><NotFoundPage /></Page>} />
         </Routes>
       )}
-      <Toaster theme="dark" position="top-right" richColors closeButton toastOptions={{ style: { background: '#171b24', border: '1px solid rgba(255,255,255,.1)', color: '#F5F6FA' } }} />
+      <Toaster theme="dark" position="top-right" richColors closeButton toastOptions={{ style: { background: '#141414', border: '1px solid rgba(255,255,255,.1)', color: '#F4F4F2' } }} />
     </>
   )
 }

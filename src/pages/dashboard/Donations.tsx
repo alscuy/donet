@@ -120,34 +120,34 @@ export function DonationsPage() {
                         <Avatar name={donation.isAnonymous ? 'Anonymous' : donation.donorName} size={30} />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <p className="truncate text-[11px] font-semibold text-ink">{donation.isAnonymous ? 'Anonymous' : donation.donorName}</p>
+                            <p className="truncate text-xs font-semibold text-ink">{donation.isAnonymous ? 'Anonymous' : donation.donorName}</p>
                             {donation.supporterLevel ? (
-                              <span className="rounded-full border border-white/[0.12] bg-white/[0.06] px-1.5 py-0.5 text-[8px] font-bold text-ink">
+                              <span className="rounded-full border border-white/[0.12] bg-white/[0.06] px-1.5 py-0.5 text-xs font-bold text-ink">
                                 {donation.supporterLevel}
                               </span>
                             ) : null}
                           </div>
-                          <p className="truncate text-[9px] text-muted">{donation.message ? `“${donation.message}”` : 'No message'}</p>
+                          <p className="truncate text-xs text-muted">{donation.message ? `“${donation.message}”` : 'No message'}</p>
                         </div>
                       </div>
                     </Td>
-                    <Td><span className="font-mono text-[10px] text-muted">{donation.reference}</span></Td>
+                    <Td><span className="font-mono text-xs text-muted">{donation.reference}</span></Td>
                     <Td>
                       <p className="font-bold text-ink">{formatIdr(donation.amountIdr)}</p>
                       {donation.originalCurrency !== 'IDR' ? (
-                        <p className="text-[9px] text-muted">
+                        <p className="text-xs text-muted">
                           {formatMoney(donation.originalAmount, donation.originalCurrency as CurrencyCode)} · {donation.originalCurrency}
                         </p>
                       ) : null}
                     </Td>
                     <Td><StatusBadge status={donation.status} /></Td>
                     <Td>
-                      <p className="text-[10px] text-ink">{donation.paymentProvider ?? '-'}</p>
-                      <p className="text-[9px] text-muted">{donation.settlementStatus ?? '-'}</p>
+                      <p className="text-xs text-ink">{donation.paymentProvider ?? '-'}</p>
+                      <p className="text-xs text-muted">{donation.settlementStatus ?? '-'}</p>
                     </Td>
                     <Td>
-                      <p className="text-[10px] text-ink">{formatDateTime(donation.paidAt ?? donation.createdAt)}</p>
-                      <p className="text-[9px] text-muted">{timeAgo(donation.paidAt ?? donation.createdAt)}</p>
+                      <p className="text-xs text-ink">{formatDateTime(donation.paidAt ?? donation.createdAt)}</p>
+                      <p className="text-xs text-muted">{timeAgo(donation.paidAt ?? donation.createdAt)}</p>
                     </Td>
                     <Td>
                       <Button variant="ghost" size="xs" onClick={() => setSelected(donation)}>
@@ -180,7 +180,7 @@ export function DonationsPage() {
                 <Avatar name={selected.isAnonymous ? 'Anonymous' : selected.donorName} size={40} />
                 <div>
                   <p className="text-sm font-bold text-ink">{selected.isAnonymous ? 'Anonymous' : selected.donorName}</p>
-                  <p className="text-[10px] text-muted">{selected.donorEmail ?? 'No email provided'}</p>
+                  <p className="text-xs text-muted">{selected.donorEmail ?? 'No email provided'}</p>
                 </div>
               </div>
               <div className="text-right">
@@ -200,14 +200,14 @@ export function DonationsPage() {
             </div>
             {selected.message ? (
               <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Support message</p>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Support message</p>
                 <p className="mt-1.5 text-xs leading-relaxed text-ink">“{selected.message}”</p>
               </div>
             ) : null}
             {selected.media ? (
               <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
                 <Badge tone="neutral">Media</Badge>
-                <p className="min-w-0 flex-1 truncate text-[10px] text-ink">{selected.media.title ?? 'Media request'}</p>
+                <p className="min-w-0 flex-1 truncate text-xs text-ink">{selected.media.title ?? 'Media request'}</p>
                 <StatusBadge status={selected.media.status} />
               </div>
             ) : null}
@@ -221,7 +221,7 @@ export function DonationsPage() {
 function Summary({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
     <div className="surface px-4 py-3">
-      <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{label}</p>
       <p className={cn('mt-0.5 text-base font-extrabold', tone)}>{value}</p>
     </div>
   )

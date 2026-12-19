@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Crown, Pencil, Plus, Sparkles, Trash2, Trophy, Users } from 'lucide-react'
+import { Crown, Pencil, Plus, Sparkles, Trash2, Trophy } from 'lucide-react'
 import {
   Alert,
   Badge,
@@ -259,28 +259,28 @@ export function AchievementsPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <h3 className="truncate text-sm font-bold text-ink">{achievement.name}</h3>
-                      {achievement.isSystem ? <Badge tone="neutral" className="text-[8px]">System</Badge> : null}
-                      {!achievement.isActive ? <Badge tone="danger" className="text-[8px]">Inactive</Badge> : null}
+                      {achievement.isSystem ? <Badge tone="neutral">System</Badge> : null}
+                      {!achievement.isActive ? <Badge tone="danger">Inactive</Badge> : null}
                     </div>
-                    <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-muted">{achievement.description}</p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">{achievement.description}</p>
                   </div>
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-2">
-                    <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-muted">Requirement</p>
-                    <p className="mt-0.5 text-[10px] font-semibold text-ink">{thresholdLabel(achievement)}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Requirement</p>
+                    <p className="mt-0.5 text-xs font-semibold text-ink">{thresholdLabel(achievement)}</p>
                   </div>
                   <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-2">
-                    <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-muted">Unlocked</p>
-                    <p className="mt-0.5 text-[10px] font-semibold text-ink">{formatNumber(achievement.unlockCount)} supporters</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Unlocked</p>
+                    <p className="mt-0.5 text-xs font-semibold text-ink">{formatNumber(achievement.unlockCount)} supporters</p>
                   </div>
                 </div>
 
                 {achievement.recentUnlockers.length ? (
                   <div className="mt-2.5 flex flex-wrap gap-1">
                     {achievement.recentUnlockers.slice(0, 3).map((unlock, index) => (
-                      <span key={`${unlock.name}-${index}`} className="rounded-full border border-white/[0.06] bg-white/[0.025] px-2 py-0.5 text-[8px] text-muted">
+                      <span key={`${unlock.name}-${index}`} className="rounded-full border border-white/[0.06] bg-white/[0.025] px-2 py-0.5 text-xs text-muted">
                         {unlock.name}
                         {unlock.unlockedAt ? ` · ${formatDate(unlock.unlockedAt, { month: 'short', day: '2-digit' })}` : ''}
                       </span>
@@ -312,12 +312,9 @@ export function AchievementsPage() {
       </div>
 
       <section className="mt-6">
-        <div className="mb-2.5 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold text-ink">Supporter levels</h2>
-            <p className="text-[10px] text-muted">The highest level a supporter qualifies for based on cumulative support.</p>
-          </div>
-          <Users className="h-4 w-4 text-ink" />
+        <div className="mb-2.5">
+          <h2 className="text-sm font-bold text-ink">Supporter levels</h2>
+          <p className="text-xs text-muted">The highest level a supporter qualifies for based on cumulative support.</p>
         </div>
         {levelsQuery.isLoading ? (
           <Skeleton className="h-24 w-full rounded-2xl" />
@@ -329,15 +326,15 @@ export function AchievementsPage() {
                   <Crown className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[11px] font-semibold text-ink">{level.name}</p>
-                  <p className="text-[9px] text-muted">Min. {formatIdr(level.minAmount)}</p>
+                  <p className="truncate text-xs font-semibold text-ink">{level.name}</p>
+                  <p className="text-xs text-muted">Min. {formatIdr(level.minAmount)}</p>
                 </div>
-                <span className="ml-auto shrink-0 text-[10px] font-bold text-ink">{formatNumber(level.supporters)}</span>
+                <span className="ml-auto shrink-0 text-xs font-bold text-ink">{formatNumber(level.supporters)}</span>
               </div>
             ))}
           </div>
         ) : (
-          <div className="surface p-4 text-[10px] text-muted">No supporter levels yet. Levels are created automatically when a creator profile is set up.</div>
+          <div className="surface p-4 text-xs text-muted">No supporter levels yet. Levels are created automatically when a creator profile is set up.</div>
         )}
       </section>
 
@@ -450,7 +447,7 @@ export function AchievementsPage() {
             </span>
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-ink">{form.name || 'Achievement name'}</p>
-              <p className="line-clamp-1 text-[10px] text-muted">{form.description || 'Achievement description'}</p>
+              <p className="line-clamp-1 text-xs text-muted">{form.description || 'Achievement description'}</p>
             </div>
           </div>
         </div>

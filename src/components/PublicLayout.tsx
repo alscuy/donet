@@ -16,7 +16,7 @@ const navItems = [
 ]
 
 function isSectionActive(location: ReturnType<typeof useLocation>, to: string) {
-  if (to.startsWith('/#')) return false
+  if (to.startsWith('/#')) return location.pathname === '/' && location.hash === to.slice(1)
   return location.pathname === to || location.pathname.startsWith(`${to}/`)
 }
 
@@ -60,7 +60,7 @@ export function PublicLayout() {
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    'relative rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors duration-200',
+                    'relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-200',
                     isSectionActive(location, item.to) ? 'text-ink' : 'text-muted hover:text-ink',
                   )}
                 >
@@ -89,12 +89,12 @@ export function PublicLayout() {
                   className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] py-1 pl-1 pr-3 transition-colors hover:border-white/[0.16] hover:bg-white/[0.06]"
                 >
                   <Avatar src={user.avatarUrl} name={user.name} size={28} />
-                  <span className="max-w-[120px] truncate text-[11px] font-semibold text-ink">{user.name}</span>
+                  <span className="max-w-[140px] truncate text-xs font-semibold text-ink">{user.name}</span>
                 </Link>
               </>
             ) : (
               <>
-                <Link to="/login" className="px-3.5 py-2 text-[13px] font-medium text-muted transition-colors hover:text-ink">
+                <Link to="/login" className="px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:text-ink">
                   Sign in
                 </Link>
                 <Link to="/register" className={buttonClasses('primary', 'sm')}>
@@ -108,7 +108,7 @@ export function PublicLayout() {
           <button
             type="button"
             onClick={() => setMenuOpen((value) => !value)}
-            className="rounded-xl border border-white/[0.1] bg-white/[0.03] p-2 text-ink transition-colors hover:bg-white/[0.07] sm:hidden"
+            className="rounded-xl border border-white/[0.1] bg-white/[0.03] p-2 text-ink transition-colors hover:bg-white/[0.07] lg:hidden"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
           >
@@ -123,16 +123,19 @@ export function PublicLayout() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden border-t border-white/[0.07] bg-[#0A0A0A]/95 backdrop-blur-2xl sm:hidden"
+              className="overflow-hidden border-t border-white/[0.07] bg-[#0A0A0A]/95 backdrop-blur-2xl lg:hidden"
             >
-              <div className="px-5 py-4">
-                <nav className="flex flex-col">
+              <div className="mx-auto max-w-[1240px] px-5 py-4 sm:px-8">
+                <nav className="flex flex-col" aria-label="Mobile">
                   {navItems.map((item) => (
                     <Link
                       key={item.to}
                       to={item.to}
                       onClick={() => setMenuOpen(false)}
-                      className="border-b border-white/[0.05] py-3 text-sm font-medium text-ink/85 transition-colors hover:text-ink"
+                      className={cn(
+                        'border-b border-white/[0.05] py-3 text-sm font-medium transition-colors hover:text-ink',
+                        isSectionActive(location, item.to) ? 'text-ink' : 'text-ink/75',
+                      )}
                     >
                       {item.label}
                     </Link>
@@ -140,15 +143,31 @@ export function PublicLayout() {
                 </nav>
                 <div className="mt-5 flex flex-col gap-2">
                   {user ? (
-                    <Link to={dashboardPath} className={buttonClasses('primary', 'md')}>
-                      Open dashboard
-                    </Link>
+                    <>
+                      <div className="mb-1 flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
+                        <Avatar src={user.avatarUrl} name={user.name} size={34} />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+                          <p className="truncate text-xs text-muted">{user.email}</p>
+                        </div>
+                      </div>
+                      <Link to={dashboardPath} className={buttonClasses('primary', 'md')} onClick={() => setMenuOpen(false)}>
+                        Open dashboard
+                      </Link>
+                      <Link
+                        to={user.role === 'ADMIN' ? '/admin/settings' : '/dashboard/settings'}
+                        className={buttonClasses('outline', 'md')}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Account settings
+                      </Link>
+                    </>
                   ) : (
                     <>
-                      <Link to="/login" className={buttonClasses('outline', 'md')}>
+                      <Link to="/login" className={buttonClasses('outline', 'md')} onClick={() => setMenuOpen(false)}>
                         Sign in
                       </Link>
-                      <Link to="/register" className={buttonClasses('primary', 'md')}>
+                      <Link to="/register" className={buttonClasses('primary', 'md')} onClick={() => setMenuOpen(false)}>
                         Get started
                       </Link>
                     </>
@@ -165,15 +184,15 @@ export function PublicLayout() {
       </main>
 
       <footer className="relative mt-8 border-t border-white/[0.07] bg-[#080808]/70 backdrop-blur-xl">
-        <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8">
-          <div className="grid gap-10 md:grid-cols-[1.7fr_1fr_1fr_1fr]">
+        <div className="mx-auto max-w-[1240px] px-5 py-12 sm:px-8 sm:py-14">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
             <div>
               <Logo />
-              <p className="mt-5 max-w-xs text-[13px] leading-relaxed text-muted">
+              <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">
                 A live support platform for creators. Every contribution is recorded, every payment is verified, and every payout is traceable.
               </p>
-              <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-                <ShieldCheck className="h-3.5 w-3.5 text-mint" />
+              <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-muted">
+                <ShieldCheck className="h-4 w-4 text-mint" />
                 QRIS · Ledger-backed · Signed webhooks
               </div>
             </div>
@@ -206,8 +225,8 @@ export function PublicLayout() {
             />
           </div>
           <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-6">
-            <p className="text-[11px] text-muted">© {new Date().getFullYear()} DONET. Built for creators and their communities.</p>
-            <p className="text-[11px] text-muted/70">QRIS payments settle in Indonesian Rupiah.</p>
+            <p className="text-xs text-muted">© {new Date().getFullYear()} DONET. Built for creators and their communities.</p>
+            <p className="text-xs text-muted/70">QRIS payments settle in Indonesian Rupiah.</p>
           </div>
         </div>
       </footer>
@@ -218,11 +237,11 @@ export function PublicLayout() {
 function FooterColumn({ title, links }: { title: string; links: Array<{ label: string; to: string }> }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/70">{title}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/70">{title}</p>
       <ul className="mt-4 space-y-2.5">
         {links.map((link) => (
           <li key={link.label}>
-            <Link to={link.to} className="text-[13px] text-muted transition-colors hover:text-ink">
+            <Link to={link.to} className="text-sm text-muted transition-colors hover:text-ink">
               {link.label}
             </Link>
           </li>

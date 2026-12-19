@@ -68,19 +68,25 @@ export function formatDateTime(value?: string | Date | null) {
 export function timeAgo(value?: string | Date | null) {
   if (!value) return '-'
   const date = typeof value === 'string' ? new Date(value) : value
-  const diff = Date.now() - date.getTime()
-  const future = diff < 0
+  if (Number.isNaN(date.getTime())) return '-'
+  const diff = date.getTime() - Date.now()
+  const future = diff > 0
   const seconds = Math.abs(diff) / 1000
-  if (seconds < 45) return future ? 'sebentar lagi' : 'baru saja'
+  const format = (amount: number, unit: string) => {
+    const rounded = Math.max(1, Math.round(amount))
+    const label = `${rounded} ${unit}${rounded === 1 ? '' : 's'}`
+    return future ? `in ${label}` : `${label} ago`
+  }
+  if (seconds < 45) return future ? 'in a moment' : 'just now'
   const minutes = seconds / 60
-  if (minutes < 60) return `${Math.round(minutes)} menit ${future ? 'lagi' : 'lalu'}`
+  if (minutes < 60) return format(Math.min(59, minutes), 'min')
   const hours = minutes / 60
-  if (hours < 24) return `${Math.round(hours)} jam ${future ? 'lagi' : 'lalu'}`
+  if (hours < 24) return format(Math.min(23, hours), 'hour')
   const days = hours / 24
-  if (days < 30) return `${Math.round(days)} hari ${future ? 'lagi' : 'lalu'}`
+  if (days < 30) return format(Math.min(29, days), 'day')
   const months = days / 30
-  if (months < 12) return `${Math.round(months)} bulan ${future ? 'lagi' : 'lalu'}`
-  return `${Math.round(months / 12)} tahun ${future ? 'lagi' : 'lalu'}`
+  if (months < 12) return format(Math.min(11, months), 'month')
+  return format(months / 12, 'year')
 }
 
 export function initials(name?: string | null) {

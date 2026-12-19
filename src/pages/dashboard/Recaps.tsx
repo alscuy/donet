@@ -160,13 +160,13 @@ export function RecapsPage() {
                   <div className="border-b border-white/[0.06] bg-gradient-to-r from-white/[0.06] to-transparent px-5 py-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted">Stream recap</p>
+                        <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Stream recap</p>
                         <h2 className="mt-1 truncate text-sm font-bold text-ink">{recap.title}</h2>
-                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] text-muted">
+                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                           <span className="inline-flex items-center gap-1"><CalendarDays className="h-2.5 w-2.5" />{formatDateTime(recap.startedAt)}</span>
                           <span>→</span>
                           <span>{formatDateTime(recap.endedAt)}</span>
-                          <Badge tone="neutral" className="text-[8px]"><Clock3 className="h-2.5 w-2.5" />{durationLabel(recap.startedAt, recap.endedAt)}</Badge>
+                          <Badge tone="neutral"><Clock3 className="h-2.5 w-2.5" />{durationLabel(recap.startedAt, recap.endedAt)}</Badge>
                         </p>
                       </div>
                     </div>
@@ -182,22 +182,22 @@ export function RecapsPage() {
                   <div className="space-y-2 px-4 pb-4">
                     {stats.topDonation ? (
                       <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.05] px-3 py-2">
-                        <span className="flex items-center gap-1.5 text-[10px] text-amber-200"><Trophy className="h-3 w-3" />Top donation</span>
-                        <span className="text-[10px] font-semibold text-ink">{stats.topDonation.donorName} · {formatIdr(stats.topDonation.amount)}</span>
+                        <span className="flex items-center gap-1.5 text-xs text-amber-200"><Trophy className="h-3 w-3" />Top donation</span>
+                        <span className="text-xs font-semibold text-ink">{stats.topDonation.donorName} · {formatIdr(stats.topDonation.amount)}</span>
                       </div>
                     ) : null}
                     <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2">
-                      <span className="flex items-center gap-1.5 text-[10px] text-muted"><Trophy className="h-3 w-3" />Achievements unlocked</span>
-                      <span className="text-[10px] font-bold text-ink">{stats.achievementsUnlocked}</span>
+                      <span className="flex items-center gap-1.5 text-xs text-muted"><Trophy className="h-3 w-3" />Achievements unlocked</span>
+                      <span className="text-xs font-bold text-ink">{stats.achievementsUnlocked}</span>
                     </div>
 
                     {stats.goals.length ? (
                       <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Goal progress</p>
+                        <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Goal progress</p>
                         <div className="mt-2 space-y-1.5">
                           {stats.goals.slice(0, 3).map((goal) => (
                             <div key={goal.title}>
-                              <div className="flex items-center justify-between gap-2 text-[9px]">
+                              <div className="flex items-center justify-between gap-2 text-xs">
                                 <span className="truncate text-muted">{goal.title}</span>
                                 <span className="shrink-0 font-semibold text-ink">{Math.round(percent(goal.currentAmount, goal.targetAmount))}%</span>
                               </div>
@@ -230,7 +230,7 @@ export function RecapsPage() {
         <div className="space-y-4">
           {formError ? <Alert tone="danger">{formError}</Alert> : null}
           <Field label="Session title" required>
-            <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={180} placeholder="Late night gaming = December 12" />
+            <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={180} placeholder="Late night gaming · December 12" />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Start" required>
@@ -250,8 +250,8 @@ export function RecapsPage() {
 function RecapStat({ label, value, tone = 'text-ink' }: { label: string; value: string; tone?: string }) {
   return (
     <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-2.5 py-2">
-      <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-muted">{label}</p>
-      <p className={`mt-0.5 truncate text-[11px] font-extrabold ${tone}`}>{value}</p>
+      <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">{label}</p>
+      <p className={`mt-0.5 truncate text-xs font-extrabold ${tone}`}>{value}</p>
     </div>
   )
 }

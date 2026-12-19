@@ -108,7 +108,7 @@ export function AdminMediaPage() {
         <div className="surface py-10 text-center">
           <Film className="mx-auto h-6 w-6 text-muted" />
           <p className="mt-2 text-sm font-semibold text-ink">No media</p>
-          <p className="mt-1 text-[10px] text-muted">No media requests with this status yet.</p>
+          <p className="mt-1 text-xs text-muted">No media requests with this status yet.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -123,12 +123,12 @@ export function AdminMediaPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <p className="truncate text-[12px] font-semibold text-ink">{media.title ?? 'Untitled media'}</p>
-                  <Badge tone="neutral" className="text-[8px]">{media.provider}</Badge>
-                  {media.kind ? <Badge tone="neutral" className="text-[8px]">{media.kind}</Badge> : null}
+                  <p className="truncate text-[13px] font-semibold text-ink">{media.title ?? 'Untitled media'}</p>
+                  <Badge tone="neutral">{media.provider}</Badge>
+                  {media.kind ? <Badge tone="neutral">{media.kind}</Badge> : null}
                   <StatusBadge status={media.status} />
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] text-muted">
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                   <a href={`/@${media.creator.username}`} target="_blank" rel="noreferrer" className="font-semibold text-ink hover:underline">@{media.creator.username}</a>
                   <span>·</span>
                   <span className="inline-flex items-center gap-1"><Avatar name={media.supporter?.name} size={14} />{media.supporter?.name ?? 'Anonymous'}</span>
@@ -136,8 +136,8 @@ export function AdminMediaPage() {
                   <span>· {timeAgo(media.createdAt)}</span>
                   <a href={media.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-ink hover:underline"><ExternalLink className="h-2.5 w-2.5" />source</a>
                 </div>
-                {media.message ? <p className="mt-1 line-clamp-2 text-[10px] italic text-muted">“{media.message}”</p> : null}
-                {media.rejectionReason ? <p className="mt-1 text-[9px] text-coral">Rejected: {media.rejectionReason}</p> : null}
+                {media.message ? <p className="mt-1 line-clamp-2 text-xs italic text-muted">“{media.message}”</p> : null}
+                {media.rejectionReason ? <p className="mt-1 text-xs text-coral">Rejected: {media.rejectionReason}</p> : null}
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                 {media.status === 'PENDING' ? (
@@ -146,7 +146,7 @@ export function AdminMediaPage() {
                     <Button size="xs" variant="outline" onClick={() => { setRejectTarget(media); setReason('') }} leftIcon={<X className="h-3 w-3" />}>Reject</Button>
                   </>
                 ) : (
-                  <span className="text-[9px] text-muted">{media.status.toLowerCase()}</span>
+                  <span className="text-xs text-muted">{media.status.toLowerCase()}</span>
                 )}
               </div>
             </article>
@@ -296,33 +296,33 @@ export function AdminReportsPage() {
                 {data?.reports.map((report) => (
                   <TableRow key={report.id}>
                     <Td>
-                      <p className="text-[11px] font-semibold text-ink">{report.reason}</p>
-                      {report.details ? <p className="mt-0.5 line-clamp-2 max-w-[280px] text-[9px] text-muted">{report.details}</p> : null}
-                      <p className="mt-0.5 font-mono text-[8px] text-muted">{report.id}</p>
+                      <p className="text-xs font-semibold text-ink">{report.reason}</p>
+                      {report.details ? <p className="mt-0.5 line-clamp-2 max-w-[280px] text-xs text-muted">{report.details}</p> : null}
+                      <p className="mt-0.5 font-mono text-xs text-muted">{report.id}</p>
                     </Td>
                     <Td>
-                      <Badge tone="neutral" className="text-[8px]">{report.targetType}</Badge>
+                      <Badge tone="neutral">{report.targetType}</Badge>
                       {report.creator ? (
-                        <p className="mt-1 text-[9px] text-muted">@{report.creator.username}</p>
+                        <p className="mt-1 text-xs text-muted">@{report.creator.username}</p>
                       ) : null}
-                      <p className="font-mono text-[8px] text-muted">{report.targetId}</p>
+                      <p className="font-mono text-xs text-muted">{report.targetId}</p>
                     </Td>
                     <Td>
                       {report.reporter ? (
                         <>
-                          <p className="text-[10px] font-semibold text-ink">{report.reporter.name}</p>
-                          <p className="text-[8px] text-muted">{report.reporter.email}</p>
+                          <p className="text-xs font-semibold text-ink">{report.reporter.name}</p>
+                          <p className="text-xs text-muted">{report.reporter.email}</p>
                         </>
-                      ) : <span className="text-[9px] text-muted">Anonymous</span>}
+                      ) : <span className="text-xs text-muted">Anonymous</span>}
                     </Td>
                     <Td><StatusBadge status={report.status} /></Td>
-                    <Td className="whitespace-nowrap text-[9px] text-muted">
+                    <Td className="whitespace-nowrap text-xs text-muted">
                       <p>{formatDateTime(report.createdAt)}</p>
                       {report.resolvedAt ? <p>resolved {timeAgo(report.resolvedAt)}</p> : null}
                     </Td>
                     <Td className="max-w-[200px]">
-                      {report.resolution ? <p className="line-clamp-2 text-[9px] text-muted">{report.resolution}</p> : <span className="text-[9px] text-muted">-</span>}
-                      {report.resolvedBy ? <p className="text-[8px] text-muted">by {report.resolvedBy.name}</p> : null}
+                      {report.resolution ? <p className="line-clamp-2 text-xs text-muted">{report.resolution}</p> : <span className="text-xs text-muted">-</span>}
+                      {report.resolvedBy ? <p className="text-xs text-muted">by {report.resolvedBy.name}</p> : null}
                     </Td>
                     <Td>
                       <Button size="xs" variant="outline" onClick={() => open(report)} leftIcon={<MessageSquareWarning className="h-3 w-3" />}>
@@ -357,9 +357,9 @@ export function AdminReportsPage() {
         {target ? (
           <div className="space-y-4">
             <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-              <p className="text-[10px] font-bold text-ink">{target.reason}</p>
-              {target.details ? <p className="mt-1 text-[10px] leading-relaxed text-muted">{target.details}</p> : null}
-              <p className="mt-2 text-[9px] text-muted">Reported {formatDateTime(target.createdAt)}</p>
+              <p className="text-xs font-bold text-ink">{target.reason}</p>
+              {target.details ? <p className="mt-1 text-xs leading-relaxed text-muted">{target.details}</p> : null}
+              <p className="mt-2 text-xs text-muted">Reported {formatDateTime(target.createdAt)}</p>
             </div>
             <Field label="New status" required>
               <div className="grid gap-2 sm:grid-cols-4">
@@ -368,7 +368,7 @@ export function AdminReportsPage() {
                     key={option}
                     type="button"
                     onClick={() => setNextStatus(option)}
-                    className={`rounded-xl border px-2 py-2 text-[10px] font-semibold transition-colors ${nextStatus === option ? 'border-white/[0.28] bg-white/[0.08] text-ink' : 'border-white/[0.07] bg-white/[0.02] text-muted hover:border-white/[0.15]'}`}
+                    className={`rounded-xl border px-2 py-2 text-xs font-semibold transition-colors ${nextStatus === option ? 'border-white/[0.28] bg-white/[0.08] text-ink' : 'border-white/[0.07] bg-white/[0.02] text-muted hover:border-white/[0.15]'}`}
                   >
                     {option === 'OPEN' ? 'Open' : option === 'REVIEWING' ? 'Under review' : option === 'RESOLVED' ? 'Resolved' : 'Dismissed'}
                   </button>
@@ -379,7 +379,7 @@ export function AdminReportsPage() {
               <Textarea value={resolution} onChange={(event) => setResolution(event.target.value)} maxLength={1000} placeholder="Actions taken, evidence, and decision notes…" />
             </Field>
             {target.creator ? (
-              <p className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[9px] text-muted">
+              <p className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs text-muted">
                 Related creator: <a href={`/@${target.creator.username}`} target="_blank" rel="noreferrer" className="font-semibold text-ink hover:underline">@{target.creator.username}</a> · {target.creator.displayName}
               </p>
             ) : null}

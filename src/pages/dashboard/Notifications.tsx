@@ -123,8 +123,8 @@ export function NotificationsPage() {
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Badge tone={unread ? 'brand' : 'neutral'}>{unread} unread</Badge>
-        <span className="text-[10px] text-muted">{data?.pagination.total ?? 0} total notifications</span>
-        {isAdmin ? <span className="text-[10px] text-muted">· Admins can only mark all as read</span> : null}
+        <span className="text-xs text-muted">{data?.pagination.total ?? 0} total notifications</span>
+        {isAdmin ? <span className="text-xs text-muted">Admins can only mark all as read</span> : null}
       </div>
 
       {isLoading ? (
@@ -162,12 +162,12 @@ export function NotificationsPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="text-[12px] font-semibold text-ink">{notification.title}</p>
+                    <p className="text-[13px] font-semibold text-ink">{notification.title}</p>
                     {!notification.readAt ? <span className="h-1.5 w-1.5 rounded-full bg-ink" /> : null}
-                    <Badge tone="neutral" className="text-[8px]">{notification.type}</Badge>
+                    <Badge tone="neutral">{notification.type}</Badge>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-muted">{notification.body}</p>
-                  <p className="mt-1 text-[9px] text-muted/70" title={formatDateTime(notification.createdAt)}>{timeAgo(notification.createdAt)}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">{notification.body}</p>
+                  <p className="mt-1 text-xs text-muted/70" title={formatDateTime(notification.createdAt)}>{timeAgo(notification.createdAt)}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   {!notification.readAt ? (

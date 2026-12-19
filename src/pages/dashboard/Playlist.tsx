@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ArrowDown, ArrowUp, ExternalLink, ListMusic, Play, RefreshCw, Shuffle, Trash2, Wand2 } from 'lucide-react'
 import {
@@ -145,7 +146,7 @@ export function PlaylistPage() {
                 <ListMusic className="h-4 w-4 text-ink" />
                 {data?.playlist.name ?? 'Live Queue'}
               </CardTitle>
-              <p className="mt-1 text-[10px] text-muted">
+              <p className="mt-1 text-xs text-muted">
                 {items.length} items · approx. {Math.round(totalDuration / 60)} min
               </p>
             </div>
@@ -181,7 +182,7 @@ export function PlaylistPage() {
                       item.status === 'PLAYING' ? 'border-white/[0.18] bg-white/[0.06]' : 'border-white/[0.06] bg-white/[0.02]',
                     )}
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-[10px] font-bold text-muted">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-xs font-bold text-muted">
                       {index + 1}
                     </span>
                     <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-black/40">
@@ -193,11 +194,11 @@ export function PlaylistPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="truncate text-[11px] font-semibold text-ink">{item.media?.title ?? 'Untitled media'}</p>
-                        {item.isPriority ? <Badge tone="brand" className="text-[8px]">Priority</Badge> : null}
-                        {item.status === 'PLAYING' ? <Badge tone="success" className="text-[8px]">Now playing</Badge> : null}
+                        <p className="truncate text-xs font-semibold text-ink">{item.media?.title ?? 'Untitled media'}</p>
+                        {item.isPriority ? <Badge tone="brand">Priority</Badge> : null}
+                        {item.status === 'PLAYING' ? <Badge tone="success">Now playing</Badge> : null}
                       </div>
-                      <p className="mt-0.5 text-[9px] text-muted">
+                      <p className="mt-0.5 text-xs text-muted">
                         {item.media?.provider ?? '-'}
                         {item.media?.durationSec ? ` · ${Math.round(item.media.durationSec / 60)} min` : ''}
                       </p>
@@ -255,11 +256,11 @@ export function PlaylistPage() {
                 description="Move to the next item when the current media finishes playing."
               />
               <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                <p className="flex items-center gap-1.5 text-[10px] font-semibold text-ink">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <Shuffle className="h-3 w-3 text-muted" />
                   How it works
                 </p>
-                <p className="mt-1 text-[9px] leading-relaxed text-muted">
+                <p className="mt-1 text-xs leading-relaxed text-muted">
                   The supporter queue always comes first. The playlist only plays once the queue is empty, so viewer requests are never missed.
                 </p>
               </div>
@@ -285,20 +286,20 @@ export function PlaylistPage() {
                       <span className="flex h-full items-center justify-center text-muted"><Play className="h-5 w-5" /></span>
                     )}
                   </div>
-                  <p className="mt-2 truncate text-[11px] font-semibold text-ink">{data.playing.media.title ?? 'Untitled media'}</p>
-                  <p className="mt-0.5 text-[9px] text-muted">{data.playing.media.provider} · position #{data.playing.position}</p>
-                  <a
-                    href="/dashboard/media"
-                    className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-ink hover:text-muted"
+                  <p className="mt-2 truncate text-xs font-semibold text-ink">{data.playing.media.title ?? 'Untitled media'}</p>
+                  <p className="mt-0.5 text-xs text-muted">{data.playing.media.provider} · position #{data.playing.position}</p>
+                  <Link
+                    to="/dashboard/media"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-muted"
                   >
                     Open queue controls
                     <ExternalLink className="h-3 w-3" />
-                  </a>
+                  </Link>
                 </div>
               ) : (
                 <div className="py-4 text-center">
-                  <p className="text-[10px] font-semibold text-ink">Nothing is playing</p>
-                  <p className="mt-1 text-[9px] text-muted">Add media to the queue from the Media Share page.</p>
+                  <p className="text-xs font-semibold text-ink">Nothing is playing</p>
+                  <p className="mt-1 text-xs text-muted">Add media to the queue from the Media Share page.</p>
                 </div>
               )}
             </CardContent>

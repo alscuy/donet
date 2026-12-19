@@ -12,14 +12,15 @@ export function TableScroll({ children, className }: { children: ReactNode; clas
 }
 
 export function DataTable({ children, className }: { children: ReactNode; className?: string }) {
-  return <table className={cn('w-full min-w-[680px] border-collapse text-left', className)}>{children}</table>
+  return <table className={cn('w-full min-w-[640px] border-collapse text-left', className)}>{children}</table>
 }
 
 export function Th({ children, className }: { children?: ReactNode; className?: string }) {
   return (
     <th
+      scope="col"
       className={cn(
-        'whitespace-nowrap border-b border-white/[0.07] px-4 py-3 text-[9px] font-bold uppercase tracking-[0.12em] text-muted',
+        'whitespace-nowrap border-b border-white/[0.07] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted',
         className,
       )}
     >
@@ -29,7 +30,7 @@ export function Th({ children, className }: { children?: ReactNode; className?: 
 }
 
 export function Td({ children, className }: { children?: ReactNode; className?: string }) {
-  return <td className={cn('border-b border-white/[0.045] px-4 py-3 align-middle text-xs text-ink last:border-0', className)}>{children}</td>
+  return <td className={cn('border-b border-white/[0.045] px-4 py-3.5 align-middle text-[13px] text-ink last:border-0', className)}>{children}</td>
 }
 
 export function TableRow({ children, className }: { children: ReactNode; className?: string }) {
@@ -140,8 +141,8 @@ export function SectionCard({
     <section className={cn('surface overflow-hidden', className)}>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.06] px-5 py-4">
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-ink">{title}</h2>
-          {description ? <p className="mt-1 text-[11px] leading-relaxed text-muted">{description}</p> : null}
+          <h2 className="font-display text-[15px] font-bold text-ink">{title}</h2>
+          {description ? <p className="mt-1 text-[13px] leading-relaxed text-muted">{description}</p> : null}
         </div>
         {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
       </div>

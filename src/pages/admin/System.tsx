@@ -85,15 +85,15 @@ export function AdminWebhooksPage() {
       <div className="mb-4 grid gap-2.5 sm:grid-cols-3">
         <div className="surface flex items-center gap-3 px-4 py-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.07] text-ink"><Webhook className="h-4 w-4" /></span>
-          <div><p className="text-lg font-extrabold leading-none text-ink">{endpoints.length}</p><p className="mt-0.5 text-[9px] text-muted">creator endpoints</p></div>
+          <div><p className="text-lg font-extrabold leading-none text-ink">{endpoints.length}</p><p className="mt-0.5 text-xs text-muted">creator endpoints</p></div>
         </div>
         <div className="surface flex items-center gap-3 px-4 py-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-mint/12 text-[#8cebcc]"><CheckCircle2 className="h-4 w-4" /></span>
-          <div><p className="text-lg font-extrabold leading-none text-ink">{endpoints.filter((endpoint) => endpoint.isActive).length}</p><p className="mt-0.5 text-[9px] text-muted">active endpoints</p></div>
+          <div><p className="text-lg font-extrabold leading-none text-ink">{endpoints.filter((endpoint) => endpoint.isActive).length}</p><p className="mt-0.5 text-xs text-muted">active endpoints</p></div>
         </div>
         <div className="surface flex items-center gap-3 px-4 py-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-coral/12 text-[#ffb4a8]"><AlertTriangle className="h-4 w-4" /></span>
-          <div><p className="text-lg font-extrabold leading-none text-ink">{failures}</p><p className="mt-0.5 text-[9px] text-muted">cumulative failures</p></div>
+          <div><p className="text-lg font-extrabold leading-none text-ink">{failures}</p><p className="mt-0.5 text-xs text-muted">cumulative failures</p></div>
         </div>
       </div>
 
@@ -125,37 +125,37 @@ export function AdminWebhooksPage() {
                     {endpoints.map((endpoint) => (
                       <TableRow key={endpoint.id}>
                         <Td>
-                          <code className="break-all text-[10px] font-semibold text-ink">{endpoint.url}</code>
-                          <p className="mt-0.5 font-mono text-[8px] text-muted">{endpoint.id}</p>
+                          <code className="break-all text-xs font-semibold text-ink">{endpoint.url}</code>
+                          <p className="mt-0.5 font-mono text-xs text-muted">{endpoint.id}</p>
                         </Td>
                         <Td>
-                          <a href={`/@${endpoint.creator.username}`} target="_blank" rel="noreferrer" className="text-[10px] font-semibold text-ink hover:underline">@{endpoint.creator.username}</a>
-                          <p className="text-[9px] text-muted">{endpoint.creator.displayName}</p>
+                          <a href={`/@${endpoint.creator.username}`} target="_blank" rel="noreferrer" className="text-xs font-semibold text-ink hover:underline">@{endpoint.creator.username}</a>
+                          <p className="text-xs text-muted">{endpoint.creator.displayName}</p>
                         </Td>
                         <Td>
                           <div className="flex max-w-[220px] flex-wrap gap-1">
-                            {endpoint.events.slice(0, 3).map((event) => <Badge key={event} tone="brand" className="text-[7px] normal-case tracking-normal">{event}</Badge>)}
-                            {endpoint.events.length > 3 ? <Badge tone="neutral" className="text-[7px]">+{endpoint.events.length - 3}</Badge> : null}
+                            {endpoint.events.slice(0, 3).map((event) => <Badge key={event} tone="brand" className="normal-case tracking-normal">{event}</Badge>)}
+                            {endpoint.events.length > 3 ? <Badge tone="neutral">+{endpoint.events.length - 3}</Badge> : null}
                           </div>
                         </Td>
                         <Td>
-                          <Badge tone={endpoint.isActive ? 'success' : 'neutral'} className="text-[8px]">{endpoint.isActive ? 'Active' : 'Inactive'}</Badge>
-                          {endpoint.failureCount ? <p className="mt-1 text-[8px] text-coral">{endpoint.failureCount} failed</p> : null}
+                          <Badge tone={endpoint.isActive ? 'success' : 'neutral'}>{endpoint.isActive ? 'Active' : 'Inactive'}</Badge>
+                          {endpoint.failureCount ? <p className="mt-1 text-xs text-coral">{endpoint.failureCount} failed</p> : null}
                         </Td>
-                        <Td className="text-[10px] text-ink">{endpoint.eventCount}</Td>
+                        <Td className="text-xs text-ink">{endpoint.eventCount}</Td>
                         <Td className="max-w-[240px]">
                           {endpoint.recentEvents.length ? (
                             <div className="space-y-0.5">
                               {endpoint.recentEvents.slice(0, 2).map((event) => (
-                                <div key={event.id} className="flex items-center gap-1.5 text-[8px]">
+                                <div key={event.id} className="flex items-center gap-1.5 text-xs">
                                   {event.status === 'DELIVERED' ? <CheckCircle2 className="h-2.5 w-2.5 text-mint" /> : <XCircle className="h-2.5 w-2.5 text-coral" />}
                                   <span className="font-mono text-muted">{event.type}</span>
                                   <span className="text-muted/70">{timeAgo(event.createdAt)}</span>
                                 </div>
                               ))}
                             </div>
-                          ) : <span className="text-[9px] text-muted">-</span>}
-                          {endpoint.lastDeliveryAt ? <p className="mt-1 text-[8px] text-muted">last {timeAgo(endpoint.lastDeliveryAt)}</p> : null}
+                          ) : <span className="text-xs text-muted">-</span>}
+                          {endpoint.lastDeliveryAt ? <p className="mt-1 text-xs text-muted">last {timeAgo(endpoint.lastDeliveryAt)}</p> : null}
                         </Td>
                       </TableRow>
                     ))}
@@ -176,12 +176,12 @@ export function AdminWebhooksPage() {
               {data.paymentWebhookErrors.map((webhook) => (
                 <div key={webhook.id} className="rounded-xl border border-coral/20 bg-coral/[0.04] p-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone="danger" className="text-[8px]">{webhook.provider}</Badge>
-                    <span className="font-mono text-[9px] text-ink">{webhook.eventId}</span>
-                    <Badge tone={webhook.verified ? 'success' : 'warning'} className="text-[8px]">{webhook.verified ? 'Verified' : 'Unverified'}</Badge>
-                    <span className="ml-auto text-[8px] text-muted">{formatDateTime(webhook.createdAt)}</span>
+                    <Badge tone="danger">{webhook.provider}</Badge>
+                    <span className="font-mono text-xs text-ink">{webhook.eventId}</span>
+                    <Badge tone={webhook.verified ? 'success' : 'warning'}>{webhook.verified ? 'Verified' : 'Unverified'}</Badge>
+                    <span className="ml-auto text-xs text-muted">{formatDateTime(webhook.createdAt)}</span>
                   </div>
-                  <p className="mt-1.5 break-all font-mono text-[9px] text-[#ffc0b7]">{webhook.error}</p>
+                  <p className="mt-1.5 break-all font-mono text-xs text-[#ffc0b7]">{webhook.error}</p>
                 </div>
               ))}
             </div>
@@ -197,7 +197,7 @@ function Section({ title, description, children }: { title: string; description:
     <section>
       <div className="mb-2">
         <h2 className="text-sm font-bold text-ink">{title}</h2>
-        <p className="text-[10px] text-muted">{description}</p>
+        <p className="text-xs text-muted">{description}</p>
       </div>
       {children}
     </section>
@@ -309,26 +309,26 @@ export function AdminSettingsPage() {
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <code className="text-[11px] font-semibold text-ink">{setting.key}</code>
-                      <Badge tone="neutral" className="text-[8px]">{typeof setting.value}</Badge>
-                      {changed ? <Badge tone="brand" className="text-[8px]">Changed</Badge> : null}
+                      <code className="text-xs font-semibold text-ink">{setting.key}</code>
+                      <Badge tone="neutral">{typeof setting.value}</Badge>
+                      {changed ? <Badge tone="brand">Changed</Badge> : null}
                     </div>
-                    {setting.description ? <p className="mt-0.5 text-[9px] text-muted">{setting.description}</p> : null}
+                    {setting.description ? <p className="mt-0.5 text-xs text-muted">{setting.description}</p> : null}
                   </div>
-                  <span className="text-[8px] text-muted">JSON value</span>
+                  <span className="text-xs text-muted">JSON value</span>
                 </div>
                 {isLong ? (
                   <Textarea
                     value={raw}
                     onChange={(event) => setDrafts({ ...drafts, [setting.key]: event.target.value })}
-                    className="font-mono text-[10px]"
+                    className="font-mono text-xs"
                     rows={3}
                   />
                 ) : (
                   <Input
                     value={raw}
                     onChange={(event) => setDrafts({ ...drafts, [setting.key]: event.target.value })}
-                    className="font-mono text-[11px]"
+                    className="font-mono text-xs"
                   />
                 )}
               </div>
@@ -416,31 +416,31 @@ export function AdminLogsPage() {
               >
                 {logs.map((log) => (
                   <TableRow key={log.id}>
-                    <Td className="whitespace-nowrap text-[9px] text-muted">
+                    <Td className="whitespace-nowrap text-xs text-muted">
                       <p>{formatDateTime(log.createdAt)}</p>
                       <p>{timeAgo(log.createdAt)}</p>
                     </Td>
                     <Td>
                       {log.actor ? (
                         <>
-                          <p className="text-[10px] font-semibold text-ink">{log.actor.name}</p>
-                          <p className="text-[8px] text-muted">{log.actor.email} · {log.actor.role}</p>
+                          <p className="text-xs font-semibold text-ink">{log.actor.name}</p>
+                          <p className="text-xs text-muted">{log.actor.email} · {log.actor.role}</p>
                         </>
-                      ) : <span className="text-[9px] text-muted">System</span>}
+                      ) : <span className="text-xs text-muted">System</span>}
                     </Td>
-                    <Td><code className="text-[10px] font-semibold text-ink">{log.action}</code></Td>
+                    <Td><code className="text-xs font-semibold text-ink">{log.action}</code></Td>
                     <Td>
-                      <p className="text-[9px] text-muted">{log.entityType ?? '-'}</p>
-                      {log.entityId ? <p className="font-mono text-[8px] text-muted/70">{log.entityId}</p> : null}
+                      <p className="text-xs text-muted">{log.entityType ?? '-'}</p>
+                      {log.entityId ? <p className="font-mono text-xs text-muted/70">{log.entityId}</p> : null}
                     </Td>
                     <Td className="max-w-[280px]">
                       {log.metadata ? (
-                        <pre className="max-h-20 overflow-auto whitespace-pre-wrap break-all rounded bg-black/20 px-2 py-1 font-mono text-[8px] text-muted">
+                        <pre className="max-h-20 overflow-auto whitespace-pre-wrap break-all rounded bg-black/20 px-2 py-1 font-mono text-xs text-muted">
                           {JSON.stringify(log.metadata, null, 1)}
                         </pre>
-                      ) : <span className="text-[9px] text-muted">-</span>}
+                      ) : <span className="text-xs text-muted">-</span>}
                     </Td>
-                    <Td className="font-mono text-[8px] text-muted">{log.ip ?? '-'}</Td>
+                    <Td className="font-mono text-xs text-muted">{log.ip ?? '-'}</Td>
                   </TableRow>
                 ))}
               </QueryState>

@@ -102,25 +102,25 @@ export function AdminPaymentsPage() {
       <PageHeader
         eyebrow="Finance"
         title="Payments"
-        description="QRIS gateway transactions. Non-sandbox settlement comes only from the official gateway status = there is no manual settlement."
+        description="QRIS gateway transactions. Non-sandbox settlement comes only from the official gateway status; there is no manual settlement."
         actions={<Button variant="outline" size="sm" onClick={() => void refetch()}>Reload</Button>}
       />
 
       <div className="mb-4 grid gap-2.5 sm:grid-cols-3">
         <div className="surface px-4 py-3">
-          <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Gross volume</p>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Gross volume</p>
           <p className="mt-1 text-lg font-extrabold text-ink">{formatIdr(data?.totals.grossVolume ?? 0)}</p>
-          <p className="text-[9px] text-muted">Current status filter</p>
+          <p className="text-xs text-muted">Current status filter</p>
         </div>
         <div className="surface px-4 py-3">
-          <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Platform revenue</p>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Platform revenue</p>
           <p className="mt-1 text-lg font-extrabold text-mint">{formatIdr(data?.totals.platformRevenue ?? 0)}</p>
-          <p className="text-[9px] text-muted">Platform fee from successful transactions</p>
+          <p className="text-xs text-muted">Platform fee from successful transactions</p>
         </div>
         <div className="surface px-4 py-3">
-          <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Total transactions</p>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Total transactions</p>
           <p className="mt-1 text-lg font-extrabold text-ink">{data?.pagination.total ?? 0}</p>
-          <p className="text-[9px] text-muted">Gateway fee 0.7%</p>
+          <p className="text-xs text-muted">Gateway fee 0.7%</p>
         </div>
       </div>
 
@@ -158,38 +158,38 @@ export function AdminPaymentsPage() {
                 {data?.payments.map((payment) => (
                   <TableRow key={payment.id}>
                     <Td>
-                      <p className="font-mono text-[9px] font-semibold text-ink">{payment.donation.reference}</p>
-                      <p className="text-[8px] text-muted">{payment.provider} · {payment.providerRef}</p>
+                      <p className="font-mono text-xs font-semibold text-ink">{payment.donation.reference}</p>
+                      <p className="text-xs text-muted">{payment.provider} · {payment.providerRef}</p>
                     </Td>
                     <Td>
-                      <p className="text-[10px] font-semibold text-ink">{payment.donation.donor}</p>
-                      <p className="text-[8px] text-muted">{payment.donation.donorEmail}</p>
-                      <p className="text-[8px] text-muted">{payment.donation.originalCurrency} {payment.donation.originalAmount.toLocaleString('id-ID')}</p>
+                      <p className="text-xs font-semibold text-ink">{payment.donation.donor}</p>
+                      <p className="text-xs text-muted">{payment.donation.donorEmail}</p>
+                      <p className="text-xs text-muted">{payment.donation.originalCurrency} {payment.donation.originalAmount.toLocaleString('id-ID')}</p>
                     </Td>
                     <Td>
-                      <a href={`/@${payment.creator.username}`} target="_blank" rel="noreferrer" className="text-[10px] font-semibold text-ink hover:underline">@{payment.creator.username}</a>
+                      <a href={`/@${payment.creator.username}`} target="_blank" rel="noreferrer" className="text-xs font-semibold text-ink hover:underline">@{payment.creator.username}</a>
                     </Td>
-                    <Td className="text-right font-mono text-[10px] font-semibold text-ink">{formatIdr(payment.grossAmount)}</Td>
-                    <Td className="text-right font-mono text-[9px] text-muted">
+                    <Td className="text-right font-mono text-xs font-semibold text-ink">{formatIdr(payment.grossAmount)}</Td>
+                    <Td className="text-right font-mono text-xs text-muted">
                       <p>GW {formatIdr(payment.gatewayFee)}</p>
                       <p>PL {formatIdr(payment.platformFee)}</p>
                     </Td>
-                    <Td className="text-right font-mono text-[10px] font-semibold text-mint">{formatIdr(payment.netAmount)}</Td>
+                    <Td className="text-right font-mono text-xs font-semibold text-mint">{formatIdr(payment.netAmount)}</Td>
                     <Td><StatusBadge status={payment.status} /></Td>
                     <Td>
-                      <Badge tone={payment.settlementStatus === 'SETTLED' ? 'success' : payment.settlementStatus === 'FAILED' ? 'danger' : 'warning'} className="text-[8px]">
+                      <Badge tone={payment.settlementStatus === 'SETTLED' ? 'success' : payment.settlementStatus === 'FAILED' ? 'danger' : 'warning'}>
                         {payment.settlementStatus}
                       </Badge>
-                      {payment.settledAt ? <p className="mt-1 text-[8px] text-muted">{timeAgo(payment.settledAt)}</p> : null}
+                      {payment.settledAt ? <p className="mt-1 text-xs text-muted">{timeAgo(payment.settledAt)}</p> : null}
                     </Td>
-                    <Td className="whitespace-nowrap text-[9px] text-muted">{formatDateTime(payment.createdAt)}</Td>
+                    <Td className="whitespace-nowrap text-xs text-muted">{formatDateTime(payment.createdAt)}</Td>
                     <Td>
                       {payment.provider === 'SANDBOX' && payment.status === 'PAID' && payment.settlementStatus !== 'SETTLED' ? (
                         <Button size="xs" variant="outline" loading={busyId === payment.id} onClick={() => void settle(payment)} leftIcon={<RotateCcw className="h-3 w-3" />}>
                           Settle
                         </Button>
                       ) : payment.provider !== 'SANDBOX' ? (
-                        <span className="text-[8px] text-muted">via gateway</span>
+                        <span className="text-xs text-muted">via gateway</span>
                       ) : null}
                     </Td>
                   </TableRow>
@@ -335,21 +335,21 @@ export function AdminPayoutsPage() {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/12 text-amber-300"><Clock3 className="h-4 w-4" /></span>
           <div>
             <p className="text-lg font-extrabold leading-none text-ink">{totals.pending}</p>
-            <p className="mt-0.5 text-[9px] text-muted">awaiting review in this filter</p>
+            <p className="mt-0.5 text-xs text-muted">awaiting review in this filter</p>
           </div>
         </div>
         <div className="surface flex items-center gap-3 px-4 py-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-coral/12 text-[#ffb4a8]"><Banknote className="h-4 w-4" /></span>
           <div>
             <p className="text-lg font-extrabold leading-none text-ink">{formatIdr(totals.amount)}</p>
-            <p className="mt-0.5 text-[9px] text-muted">value currently in progress</p>
+            <p className="mt-0.5 text-xs text-muted">value currently in progress</p>
           </div>
         </div>
         <div className="surface flex items-center gap-3 px-4 py-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-mint/12 text-[#8cebcc]"><ShieldCheck className="h-4 w-4" /></span>
           <div>
             <p className="text-lg font-extrabold leading-none text-ink">{data?.pagination.total ?? 0}</p>
-            <p className="mt-0.5 text-[9px] text-muted">total requests in this filter</p>
+            <p className="mt-0.5 text-xs text-muted">total requests in this filter</p>
           </div>
         </div>
       </div>
@@ -386,29 +386,29 @@ export function AdminPayoutsPage() {
                 {data?.payouts.map((payout) => (
                   <TableRow key={payout.id}>
                     <Td>
-                      <p className="text-[11px] font-semibold text-ink">@{payout.creator.username}</p>
-                      <p className="text-[9px] text-muted">{payout.creator.email}</p>
+                      <p className="text-xs font-semibold text-ink">@{payout.creator.username}</p>
+                      <p className="text-xs text-muted">{payout.creator.email}</p>
                     </Td>
                     <Td>
-                      <p className="text-[10px] font-semibold text-ink">{payout.account.provider} <span className="font-mono text-[9px] text-muted">{payout.account.accountNumber}</span></p>
-                      <p className="text-[9px] text-muted">Holder: {payout.account.accountName}</p>
-                      <Badge tone={payout.account.isVerified ? 'success' : 'warning'} className="mt-1 text-[8px]">{payout.account.isVerified ? 'Verified' : 'Unverified'}</Badge>
+                      <p className="text-xs font-semibold text-ink">{payout.account.provider} <span className="font-mono text-xs text-muted">{payout.account.accountNumber}</span></p>
+                      <p className="text-xs text-muted">Holder: {payout.account.accountName}</p>
+                      <Badge tone={payout.account.isVerified ? 'success' : 'warning'} className="mt-1">{payout.account.isVerified ? 'Verified' : 'Unverified'}</Badge>
                     </Td>
                     <Td className="text-right">
-                      <p className="font-mono text-[10px] font-semibold text-ink">{formatIdr(payout.amount)}</p>
-                      <p className="font-mono text-[9px] text-mint">net {formatIdr(payout.netAmount)}</p>
+                      <p className="font-mono text-xs font-semibold text-ink">{formatIdr(payout.amount)}</p>
+                      <p className="font-mono text-xs text-mint">net {formatIdr(payout.netAmount)}</p>
                     </Td>
                     <Td><StatusBadge status={payout.status} /></Td>
-                    <Td className="whitespace-nowrap text-[9px] text-muted">{timeAgo(payout.requestedAt)}</Td>
-                    <Td className="text-[9px] text-muted">
+                    <Td className="whitespace-nowrap text-xs text-muted">{timeAgo(payout.requestedAt)}</Td>
+                    <Td className="text-xs text-muted">
                       {payout.reviewedBy ? <p>{payout.reviewedBy}</p> : <p>-</p>}
                       {payout.reviewedAt ? <p>{formatDateTime(payout.reviewedAt)}</p> : null}
                     </Td>
                     <Td className="max-w-[180px]">
-                      {payout.rejectionReason ? <p className="text-[9px] text-coral">{payout.rejectionReason}</p> : null}
-                      {payout.note ? <p className="truncate text-[9px] text-muted" title={payout.note}>{payout.note}</p> : null}
-                      {payout.providerRef ? <p className="font-mono text-[8px] text-muted">Ref: {payout.providerRef}</p> : null}
-                      {!payout.rejectionReason && !payout.note && !payout.providerRef ? <span className="text-[9px] text-muted">-</span> : null}
+                      {payout.rejectionReason ? <p className="text-xs text-coral">{payout.rejectionReason}</p> : null}
+                      {payout.note ? <p className="truncate text-xs text-muted" title={payout.note}>{payout.note}</p> : null}
+                      {payout.providerRef ? <p className="font-mono text-xs text-muted">Ref: {payout.providerRef}</p> : null}
+                      {!payout.rejectionReason && !payout.note && !payout.providerRef ? <span className="text-xs text-muted">-</span> : null}
                     </Td>
                     <Td>
                       {actionsFor(payout.status).length ? (
@@ -416,7 +416,7 @@ export function AdminPayoutsPage() {
                           Process
                         </Button>
                       ) : (
-                        <span className="text-[8px] text-muted">Final</span>
+                        <span className="text-xs text-muted">Final</span>
                       )}
                     </Td>
                   </TableRow>
@@ -457,7 +457,7 @@ export function AdminPayoutsPage() {
                     key={option}
                     type="button"
                     onClick={() => setAction(option)}
-                    className={`rounded-xl border px-3 py-2.5 text-left text-[11px] font-semibold transition-colors ${action === option ? 'border-white/[0.28] bg-white/[0.08] text-ink' : 'border-white/[0.07] bg-white/[0.02] text-muted hover:border-white/[0.15]'}`}
+                    className={`rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-colors ${action === option ? 'border-white/[0.28] bg-white/[0.08] text-ink' : 'border-white/[0.07] bg-white/[0.02] text-muted hover:border-white/[0.15]'}`}
                   >
                     {actionLabels[option]}
                   </button>
@@ -475,10 +475,10 @@ export function AdminPayoutsPage() {
             )}
             {(action === 'COMPLETE' || action === 'PROCESS') ? (
               <Field label="Transfer reference" hint="Bank/e-wallet reference number for auditing.">
-                <Input value={providerRef} onChange={(event) => setProviderRef(event.target.value)} placeholder="TRX-…" maxLength={120} />
+                <Input value={providerRef} onChange={(event) => setProviderRef(event.target.value)} placeholder="Transfer reference" maxLength={120} />
               </Field>
             ) : null}
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-[10px] text-muted">
+            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-xs text-muted">
               <div className="flex items-center justify-between border-b border-white/[0.055] py-1.5">
                 <span>Current status</span>
                 <StatusBadge status={target.status} />

@@ -126,7 +126,7 @@ function mediaPreview(media: QueueMedia) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center text-muted">
       <Film className="h-8 w-8" />
-      <p className="text-[11px]">Inline preview is not available for this media. Open the source in a new tab.</p>
+      <p className="text-xs">Inline preview is not available for this media. Open the source in a new tab.</p>
     </div>
   )
 }
@@ -283,7 +283,7 @@ export function MediaPage() {
                 <ListMusic className="h-4 w-4 text-muted" />
                 Live queue
               </CardTitle>
-              <p className="mt-1 text-[10px] text-muted">One media item plays at a time. Skip and complete advance the queue automatically.</p>
+              <p className="mt-1 text-xs text-muted">One media item plays at a time. Skip and complete advance the queue automatically.</p>
             </div>
             <Badge tone={data?.queue.upcoming.length ? 'brand' : 'neutral'}>{data?.queue.upcoming.length ?? 0} queued</Badge>
           </CardHeader>
@@ -303,16 +303,16 @@ export function MediaPage() {
                     ) : (
                       <span className="flex h-full items-center justify-center text-muted"><Film className="h-5 w-5" /></span>
                     )}
-                    <span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[8px] font-bold uppercase text-mint">
+                    <span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-xs font-bold uppercase text-mint">
                       {data.queue.playing.status}
                     </span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12px] font-semibold text-ink">{data.queue.playing.media.title ?? 'Untitled media'}</p>
-                    <p className="mt-0.5 text-[9px] text-muted">
+                    <p className="truncate text-[13px] font-semibold text-ink">{data.queue.playing.media.title ?? 'Untitled media'}</p>
+                    <p className="mt-0.5 text-xs text-muted">
                       {mediaKindLabel(data.queue.playing.media.kind, data.queue.playing.media.provider)} · position #{data.queue.playing.position}
                     </p>
-                    {data.queue.playing.media.message ? <p className="mt-1 line-clamp-2 text-[10px] italic text-muted">“{data.queue.playing.media.message}”</p> : null}
+                    {data.queue.playing.media.message ? <p className="mt-1 line-clamp-2 text-xs italic text-muted">“{data.queue.playing.media.message}”</p> : null}
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <Button size="xs" variant="outline" onClick={() => setPreview(data!.queue.playing)} leftIcon={<ExternalLink className="h-3 w-3" />}>Preview</Button>
                       {data.queue.playing.status === 'PAUSED' ? (
@@ -330,26 +330,26 @@ export function MediaPage() {
             ) : (
               <div className="rounded-2xl border border-dashed border-white/[0.1] bg-white/[0.015] p-5 text-center">
                 <ListMusic className="mx-auto h-6 w-6 text-muted" />
-                <p className="mt-2 text-[11px] font-semibold text-ink">Nothing is playing right now</p>
-                <p className="mt-1 text-[10px] text-muted">Approve media from the moderation queue, then press Play on a queue item.</p>
+                <p className="mt-2 text-xs font-semibold text-ink">Nothing is playing right now</p>
+                <p className="mt-1 text-xs text-muted">Approve media from the moderation queue, then press Play on a queue item.</p>
               </div>
             )}
 
             <div className="border-t border-white/[0.06] pt-3">
               <div className="mb-2 flex items-center justify-between">
-                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted">Up next</p>
-                <span className="text-[9px] text-muted">{data?.queue.upcoming.length ?? 0} items</span>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Up next</p>
+                <span className="text-xs text-muted">{data?.queue.upcoming.length ?? 0} items</span>
               </div>
               {!isLoading && !data?.queue.upcoming.length ? (
-                <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-4 text-center text-[10px] text-muted">The queue is empty. Approved media will appear here.</p>
+                <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-4 text-center text-xs text-muted">The queue is empty. Approved media will appear here.</p>
               ) : (
                 <div className="space-y-1.5">
                   {data?.queue.upcoming.map((item, index) => (
                     <div key={item.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-[10px] font-bold text-muted">{index + 1}</span>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-xs font-bold text-muted">{index + 1}</span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-semibold text-ink">{item.media.title ?? 'Untitled media'}</p>
-                        <p className="text-[9px] text-muted">{mediaKindLabel(item.media.kind, item.media.provider)}{item.media.durationSec ? ` · ${Math.round(item.media.durationSec / 60)} min` : ''}</p>
+                        <p className="truncate text-xs font-semibold text-ink">{item.media.title ?? 'Untitled media'}</p>
+                        <p className="text-xs text-muted">{mediaKindLabel(item.media.kind, item.media.provider)}{item.media.durationSec ? ` · ${Math.round(item.media.durationSec / 60)} min` : ''}</p>
                       </div>
                       <div className="flex items-center gap-1">
                         <Button variant="ghost" size="icon" className="h-7 w-7" disabled={index === 0 || busyId === item.id} onClick={() => void move(item, -1)} aria-label="Move up">
@@ -389,7 +389,7 @@ export function MediaPage() {
                 <Rule label="Auto-approve" value={data?.settings?.mediaAutoApprove ? 'Enabled' : 'Manual'} />
                 <Rule label="Link platforms" value={(data?.settings?.enabledProviders ?? []).join(', ') || '-'} />
               </div>
-              <p className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[9px] leading-relaxed text-muted">
+              <p className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-xs leading-relaxed text-muted">
                 Update upload limits and permissions on the Settings page. Media that breaks the rules can be rejected with a reason that is sent to the supporter.
               </p>
             </CardContent>
@@ -409,14 +409,14 @@ export function MediaPage() {
                     <div key={item.id} className="flex items-center gap-2 py-2">
                       <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', item.completed ? 'bg-mint' : 'bg-amber-300')} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[10px] font-medium text-ink">{item.media.title ?? 'Untitled media'}</p>
-                        <p className="text-[8px] text-muted">{item.media.provider} · {timeAgo(item.playedAt)}</p>
+                        <p className="truncate text-xs font-medium text-ink">{item.media.title ?? 'Untitled media'}</p>
+                        <p className="text-xs text-muted">{item.media.provider} · {timeAgo(item.playedAt)}</p>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="py-4 text-center text-[10px] text-muted">No media has been played yet.</p>
+                <p className="py-4 text-center text-xs text-muted">No media has been played yet.</p>
               )}
             </CardContent>
           </Card>
@@ -474,14 +474,14 @@ export function MediaPage() {
                 </button>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="truncate text-[12px] font-semibold text-ink">{request.title ?? 'Untitled media'}</p>
-                    {request.isSuspicious ? <Badge tone="coral" className="ml-2 text-[8px]">Suspicious</Badge> : null}
-                    <Badge tone="neutral" className="inline-flex items-center gap-1 text-[8px]"><ProviderIcon provider={request.provider} className="h-3 w-3" />{mediaKindLabel(request.kind, request.provider)}</Badge>
+                    <p className="truncate text-[13px] font-semibold text-ink">{request.title ?? 'Untitled media'}</p>
+                    {request.isSuspicious ? <Badge tone="coral" className="ml-2">Suspicious</Badge> : null}
+                    <Badge tone="neutral" className="inline-flex items-center gap-1"><ProviderIcon provider={request.provider} className="h-3 w-3" />{mediaKindLabel(request.kind, request.provider)}</Badge>
                     <StatusBadge status={request.status} />
-                    {request.priority ? <Badge tone="brand" className="text-[8px]">Priority</Badge> : null}
-                    {request.sizeBytes ? <span className="text-[9px] text-muted">{formatNumber(Math.round(request.sizeBytes / 1024))} KB</span> : null}
+                    {request.priority ? <Badge tone="brand">Priority</Badge> : null}
+                    {request.sizeBytes ? <span className="text-xs text-muted">{formatNumber(Math.round(request.sizeBytes / 1024))} KB</span> : null}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] text-muted">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                     {request.supporter ? (
                       <span className="inline-flex items-center gap-1">{request.supporter.name}</span>
                     ) : <span>Anonymous supporter</span>}
@@ -490,9 +490,9 @@ export function MediaPage() {
                     <span>· {timeAgo(request.createdAt)}</span>
                     {request.status === 'APPROVED' ? <span>· approved</span> : null}
                   </div>
-                  {request.message ? <p className="mt-1 line-clamp-1 text-[10px] italic text-muted">“{request.message}”</p> : null}
-                  {request.rejectionReason ? <p className="mt-1 text-[9px] text-coral">Rejected: {request.rejectionReason}</p> : null}
-                  {request.isSuspicious ? <p className="mt-1 text-[9px] text-amber-300/80">Suspicious: {request.suspicionReason || 'Flagged by safety rules.'}</p> : null}
+                  {request.message ? <p className="mt-1 line-clamp-1 text-xs italic text-muted">“{request.message}”</p> : null}
+                  {request.rejectionReason ? <p className="mt-1 text-xs text-coral">Rejected: {request.rejectionReason}</p> : null}
+                  {request.isSuspicious ? <p className="mt-1 text-xs text-amber-300/80">Suspicious: {request.suspicionReason || 'Flagged by safety rules.'}</p> : null}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-1">
                   <Button variant="ghost" size="xs" onClick={() => openPreview(request)} leftIcon={<ExternalLink className="h-3 w-3" />}>
@@ -514,7 +514,7 @@ export function MediaPage() {
         )}
 
         <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="text-[10px] text-muted">{formatNumber(data?.pagination.total ?? 0)} media requests</p>
+          <p className="text-xs text-muted">{formatNumber(data?.pagination.total ?? 0)} media requests</p>
           <Pagination page={data?.pagination.page ?? 1} pages={data?.pagination.pages ?? 1} onChange={setPage} />
         </div>
       </div>
@@ -539,7 +539,7 @@ export function MediaPage() {
             <div className="aspect-video overflow-hidden rounded-xl border border-white/[0.08] bg-black">
               {mediaPreview(preview.media)}
             </div>
-            {preview.media.message ? <p className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-[11px] italic text-muted">“{preview.media.message}”</p> : null}
+            {preview.media.message ? <p className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs italic text-muted">“{preview.media.message}”</p> : null}
           </div>
         ) : null}
       </Modal>
@@ -580,7 +580,7 @@ function Count({ label, value, tone, icon }: { label: string; value: number; ton
       <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.04]', tone)}>{icon}</span>
       <div>
         <p className="text-base font-extrabold leading-none text-ink">{value}</p>
-        <p className="mt-0.5 text-[9px] text-muted">{label}</p>
+        <p className="mt-0.5 text-xs text-muted">{label}</p>
       </div>
     </div>
   )
@@ -588,7 +588,7 @@ function Count({ label, value, tone, icon }: { label: string; value: number; ton
 
 function Rule({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between border-b border-white/[0.055] py-2 text-[10px] last:border-0">
+    <div className="flex items-center justify-between border-b border-white/[0.055] py-2 text-xs last:border-0">
       <span className="text-muted">{label}</span>
       <span className="max-w-[60%] truncate text-right font-semibold text-ink">{value}</span>
     </div>
